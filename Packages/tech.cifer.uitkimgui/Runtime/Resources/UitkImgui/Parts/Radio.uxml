@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="part" class="uitkimgui-part">
+        <ui:Label name="label" class="uitkimgui-part__label" />
+        <ui:VisualElement name="items" class="uitkimgui-part__input uitkimgui-radio" />
+    </ui:VisualElement>
+</ui:UXML>

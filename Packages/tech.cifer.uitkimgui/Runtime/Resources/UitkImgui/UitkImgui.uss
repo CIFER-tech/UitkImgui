@@ -102,3 +102,104 @@
 .uitkimgui-tabs__window-button--shown {
     background-color: var(--uitkimgui-bg-button-active);
 }
+
+.uitkimgui-part {
+    flex-direction: row;
+    align-items: center;
+    min-height: var(--uitkimgui-row-height);
+    margin-bottom: var(--uitkimgui-gap);
+}
+
+.uitkimgui-part__label {
+    width: 40%;
+    min-width: 60px;
+    -unity-text-align: middle-left;
+}
+
+.uitkimgui-part__input {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0;
+}
+
+.uitkimgui-part__text {
+    flex-grow: 1;
+    white-space: normal;
+}
+
+.uitkimgui-part__button,
+.uitkimgui-part__row-button {
+    flex-grow: 1;
+    height: var(--uitkimgui-row-height);
+    margin: 1px;
+    padding: 0 4px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--uitkimgui-bg-button);
+    color: var(--uitkimgui-text);
+}
+
+.uitkimgui-part__button:hover,
+.uitkimgui-part__row-button:hover {
+    background-color: rgb(90, 90, 90);
+}
+
+.uitkimgui-part__row-button--selected {
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
+.uitkimgui-part__row {
+    flex-direction: row;
+    flex-grow: 1;
+    flex-wrap: wrap;
+}
+
+.uitkimgui-part__row-toggle {
+    margin-right: 8px;
+}
+
+.uitkimgui-part__header {
+    flex-direction: row;
+    align-items: center;
+}
+
+.uitkimgui-part:disabled {
+    opacity: 0.5;
+}
+
+.uitkimgui-radio {
+    flex-direction: column;
+}
+
+.uitkimgui-radio--horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.uitkimgui-radio__item {
+    flex-direction: row;
+    align-items: center;
+    margin-right: 10px;
+}
+
+.uitkimgui-radio__mark {
+    width: 12px;
+    height: 12px;
+    margin-right: 4px;
+    border-width: 1px;
+    border-color: rgb(160, 160, 160);
+    border-radius: 6px;
+}
+
+.uitkimgui-radio__item--selected .uitkimgui-radio__mark {
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
+.uitkimgui-multidropdown {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.uitkimgui-multidropdown__list {
+    padding-left: 8px;
+}

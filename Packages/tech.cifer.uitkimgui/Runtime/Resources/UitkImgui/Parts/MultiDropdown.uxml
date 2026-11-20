@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="part" class="uitkimgui-part uitkimgui-multidropdown">
+        <ui:VisualElement class="uitkimgui-part__header">
+            <ui:Label name="label" class="uitkimgui-part__label" />
+            <ui:Button name="header" class="uitkimgui-part__input" />
+        </ui:VisualElement>
+        <ui:VisualElement name="list" class="uitkimgui-multidropdown__list" />
+    </ui:VisualElement>
+</ui:UXML>

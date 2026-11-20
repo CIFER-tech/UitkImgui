@@ -1,11 +1,12 @@
 using System;
+using System.Collections.Generic;
 using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
-    public sealed class UIWindow : IDisposable
+    public sealed class UIWindow : IPartContainer, IDisposable
     {
         private const float DefaultWidth = 280f;
         private const float DefaultHeight = 240f;
@@ -19,6 +20,7 @@ namespace UitkImgui
 
         private readonly CompositeDisposable disposables = new();
         private readonly Subject<Unit> boundsChangedSubject = new();
+        private readonly List<UIPart> parts = new();
         private Vector2 position;
         private Vector2 size = new(DefaultWidth, DefaultHeight);
 
@@ -60,8 +62,20 @@ namespace UitkImgui
             ApplyBounds();
         }
 
+        public TPart Add<TPart>(TPart part) where TPart : UIPart
+        {
+            Content.Add(part.Root);
+            parts.Add(part);
+            return part;
+        }
+
         public void Dispose()
         {
+            foreach (var part in parts)
+            {
+                part.Dispose();
+            }
+            parts.Clear();
             disposables.Dispose();
             IsVisible.Dispose();
             boundsChangedSubject.Dispose();
