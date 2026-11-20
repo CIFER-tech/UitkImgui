@@ -1,0 +1,9 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="part" class="uitkimgui-part uitkimgui-foldout">
+        <ui:VisualElement name="header" class="uitkimgui-foldout__header">
+            <ui:Label name="arrow" class="uitkimgui-foldout__arrow" />
+            <ui:Label name="label" class="uitkimgui-foldout__title" />
+        </ui:VisualElement>
+        <ui:VisualElement name="content" class="uitkimgui-foldout__content" />
+    </ui:VisualElement>
+</ui:UXML>
