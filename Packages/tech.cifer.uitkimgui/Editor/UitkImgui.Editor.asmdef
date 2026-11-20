@@ -1,0 +1,12 @@
+{
+  "name": "UitkImgui.Editor",
+  "rootNamespace": "UitkImgui.Editor",
+  "references": [
+    "UitkImgui.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "autoReferenced": false
+}
