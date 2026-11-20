@@ -1,0 +1,19 @@
+{
+  "name": "tech.cifer.uitkimgui",
+  "displayName": "UitkImgui",
+  "version": "0.1.0",
+  "unity": "6000.0",
+  "description": "UI Toolkit で作る、IMGUI のように呼び出して並べる実行時 UI。",
+  "documentationUrl": "https://github.com/CIFER-tech/UitkImgui",
+  "keywords": [
+    "ui",
+    "uitoolkit",
+    "imgui",
+    "r3"
+  ],
+  "dependencies": {
+    "com.cysharp.r3": "1.3.1",
+    "org.nuget.r3": "1.3.1",
+    "com.cysharp.unitask": "2.5.11"
+  }
+}
