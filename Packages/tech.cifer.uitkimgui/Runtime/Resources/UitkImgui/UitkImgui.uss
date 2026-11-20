@@ -267,3 +267,11 @@
 .uitkimgui-log__line {
     white-space: normal;
 }
+
+.uitkimgui-curve {
+    flex-grow: 1;
+    height: 64px;
+    border-width: 1px;
+    border-color: rgb(90, 90, 90);
+    background-color: rgba(0, 0, 0, 0.3);
+}
