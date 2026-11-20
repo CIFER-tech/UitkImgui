@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -9,6 +11,7 @@ namespace UitkImgui
         private readonly Dictionary<string, UIWindow> windowsByKey = new();
         private VisualElement windowLayer;
         private GenreTabs genreTabs;
+        private WindowStateStore stateStore;
 
         private void OnDestroy()
         {
@@ -17,6 +20,7 @@ namespace UitkImgui
                 window.Dispose();
             }
             windowsByKey.Clear();
+            stateStore?.Dispose();
         }
 
         internal void Initialize(VisualElement documentRoot)
@@ -30,6 +34,9 @@ namespace UitkImgui
 
             genreTabs = new GenreTabs();
             documentRoot.Add(genreTabs.Root);
+
+            var stateFilePath = Path.Combine(Application.persistentDataPath, "UitkImgui", "windows.json");
+            stateStore = new WindowStateStore(stateFilePath, TimeSpan.FromSeconds(0.5));
         }
 
         internal UIWindow AddWindow(string genreName, string windowName)
@@ -42,6 +49,7 @@ namespace UitkImgui
 
             var window = new UIWindow(genreName, windowName, windowsByKey.Count);
             windowLayer.Add(window.Root);
+            stateStore.Attach(window);
             genreTabs.Add(window);
             windowsByKey.Add(key, window);
             return window;

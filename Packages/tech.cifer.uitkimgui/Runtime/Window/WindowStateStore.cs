@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using R3;
+using UnityEngine;
+
+namespace UitkImgui
+{
+    internal sealed class WindowStateStore : IDisposable
+    {
+        private readonly string filePath;
+        private readonly Dictionary<string, WindowState> statesByKey = new();
+        private readonly Subject<Unit> changedSubject = new();
+        private readonly CompositeDisposable disposables = new();
+        private bool hasUnsavedChanges;
+
+        internal WindowStateStore(string filePath, TimeSpan saveDelay)
+        {
+            this.filePath = filePath;
+            Load();
+            // 操作のたびに書かず、止まってから 1 回だけ書く
+            changedSubject.Debounce(saveDelay).Subscribe(_ => Save()).AddTo(disposables);
+        }
+
+        internal void Attach(UIWindow window)
+        {
+            if (statesByKey.TryGetValue(window.Key, out var state))
+            {
+                window.SetBounds(new Rect(state.x, state.y, state.width, state.height));
+                window.IsVisible.Value = state.isVisible;
+            }
+
+            window.BoundsChanged.Subscribe(_ => OnWindowChanged(window)).AddTo(disposables);
+            window.IsVisible.Skip(1).Subscribe(_ => OnWindowChanged(window)).AddTo(disposables);
+        }
+
+        public void Dispose()
+        {
+            disposables.Dispose();
+            changedSubject.Dispose();
+            if (hasUnsavedChanges)
+            {
+                Save();
+            }
+        }
+
+        internal void Save()
+        {
+            var file = new WindowStateFile();
+            file.windows.AddRange(statesByKey.Values);
+            Directory.CreateDirectory(Path.GetDirectoryName(filePath));
+            File.WriteAllText(filePath, JsonUtility.ToJson(file, true));
+            hasUnsavedChanges = false;
+        }
+
+        private void Load()
+        {
+            if (!File.Exists(filePath))
+            {
+                return;
+            }
+
+            var file = JsonUtility.FromJson<WindowStateFile>(File.ReadAllText(filePath));
+            foreach (var state in file.windows)
+            {
+                statesByKey[state.key] = state;
+            }
+        }
+
+        private void OnWindowChanged(UIWindow window)
+        {
+            var bounds = window.Bounds;
+            statesByKey[window.Key] = new WindowState
+            {
+                key = window.Key,
+                x = bounds.x,
+                y = bounds.y,
+                width = bounds.width,
+                height = bounds.height,
+                isVisible = window.IsVisible.Value,
+            };
+            hasUnsavedChanges = true;
+            changedSubject.OnNext(Unit.Default);
+        }
+    }
+}

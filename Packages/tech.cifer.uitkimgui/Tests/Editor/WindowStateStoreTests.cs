@@ -1,0 +1,66 @@
+using System;
+using System.IO;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace UitkImgui.Tests
+{
+    public sealed class WindowStateStoreTests
+    {
+        private string filePath;
+
+        [SetUp]
+        public void SetUp()
+        {
+            filePath = Path.Combine(Path.GetTempPath(), "UitkImguiTests", Guid.NewGuid() + ".json");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            File.Delete(filePath);
+        }
+
+        [Test]
+        public void 変更した位置と表示状態を次のストアが復元する()
+        {
+            using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
+            {
+                using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+                {
+                    firstStore.Attach(firstWindow);
+                    firstWindow.SetBounds(new Rect(30f, 40f, 300f, 200f));
+                    firstWindow.IsVisible.Value = false;
+                }
+            }
+
+            using (var secondWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var secondStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                secondStore.Attach(secondWindow);
+
+                Assert.AreEqual(new Rect(30f, 40f, 300f, 200f), secondWindow.Bounds, "位置と大きさが復元されない");
+                Assert.IsFalse(secondWindow.IsVisible.Value, "表示状態が復元されない");
+            }
+        }
+
+        [Test]
+        public void 別のキーの状態は復元しない()
+        {
+            using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                firstStore.Attach(firstWindow);
+                firstWindow.IsVisible.Value = false;
+            }
+
+            using (var otherWindow = new UIWindow("Camera", "Focus", 0))
+            using (var secondStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                secondStore.Attach(otherWindow);
+
+                Assert.IsTrue(otherWindow.IsVisible.Value);
+            }
+        }
+    }
+}
