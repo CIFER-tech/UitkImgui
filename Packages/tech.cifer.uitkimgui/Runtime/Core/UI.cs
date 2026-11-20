@@ -1,0 +1,38 @@
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace UitkImgui
+{
+    public static class UI
+    {
+        private static UIRoot root;
+
+        // 最初の AddWindow より前に設定したときだけ反映される
+        public static PanelSettings PanelSettings { get; set; }
+
+        public static UIWindow AddWindow(string genreName, string windowName)
+        {
+            if (root == null)
+            {
+                root = CreateRoot();
+            }
+            return root.AddWindow(genreName, windowName);
+        }
+
+        private static UIRoot CreateRoot()
+        {
+            var rootObject = new GameObject("UitkImgui");
+            rootObject.SetActive(false);
+            Object.DontDestroyOnLoad(rootObject);
+
+            // UIDocument は OnEnable で UI を組むので、panelSettings を入れてから有効にする
+            var document = rootObject.AddComponent<UIDocument>();
+            document.panelSettings = PanelSettings != null ? PanelSettings : PackageResources.Load<PanelSettings>("PanelSettings");
+            var newRoot = rootObject.AddComponent<UIRoot>();
+            rootObject.SetActive(true);
+
+            newRoot.Initialize(document.rootVisualElement);
+            return newRoot;
+        }
+    }
+}

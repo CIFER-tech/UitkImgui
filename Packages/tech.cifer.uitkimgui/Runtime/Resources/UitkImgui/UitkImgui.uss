@@ -1,0 +1,104 @@
+:root {
+    --uitkimgui-bg: rgba(32, 32, 32, 0.92);
+    --uitkimgui-bg-title: rgba(58, 58, 58, 0.95);
+    --uitkimgui-bg-button: rgb(70, 70, 70);
+    --uitkimgui-bg-button-active: rgb(52, 110, 170);
+    --uitkimgui-border: rgb(18, 18, 18);
+    --uitkimgui-text: rgb(220, 220, 220);
+    --uitkimgui-font-size: 12px;
+    --uitkimgui-row-height: 20px;
+    --uitkimgui-gap: 4px;
+}
+
+.uitkimgui-window-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.uitkimgui-window {
+    position: absolute;
+    background-color: var(--uitkimgui-bg);
+    border-width: 1px;
+    border-color: var(--uitkimgui-border);
+    color: var(--uitkimgui-text);
+    font-size: var(--uitkimgui-font-size);
+}
+
+.uitkimgui-window__titlebar {
+    flex-direction: row;
+    align-items: center;
+    height: var(--uitkimgui-row-height);
+    background-color: var(--uitkimgui-bg-title);
+}
+
+.uitkimgui-window__title {
+    flex-grow: 1;
+    padding-left: 6px;
+    -unity-text-align: middle-left;
+    height: 100%;
+}
+
+.uitkimgui-window__close {
+    width: var(--uitkimgui-row-height);
+    height: var(--uitkimgui-row-height);
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--uitkimgui-text);
+}
+
+.uitkimgui-window__close:hover {
+    background-color: rgb(170, 50, 50);
+}
+
+.uitkimgui-window__content {
+    flex-grow: 1;
+    padding: var(--uitkimgui-gap);
+}
+
+.uitkimgui-window__resize-handle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 14px;
+    height: 14px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-color: rgb(140, 140, 140);
+}
+
+.uitkimgui-tabs {
+    position: absolute;
+    left: 0;
+    top: 0;
+    flex-direction: row;
+    font-size: var(--uitkimgui-font-size);
+}
+
+.uitkimgui-tabs__genres,
+.uitkimgui-tabs__windows {
+    width: 96px;
+    background-color: var(--uitkimgui-bg);
+}
+
+.uitkimgui-tabs__genre,
+.uitkimgui-tabs__window-button {
+    height: var(--uitkimgui-row-height);
+    margin: 1px;
+    padding: 0 4px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--uitkimgui-bg-button);
+    color: var(--uitkimgui-text);
+    -unity-text-align: middle-left;
+}
+
+.uitkimgui-tabs__genre--selected,
+.uitkimgui-tabs__window-button--shown {
+    background-color: var(--uitkimgui-bg-button-active);
+}
