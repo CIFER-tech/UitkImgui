@@ -69,6 +69,7 @@
     font-size: var(--uitkimgui-font-size);
 }
 
+/* ジャンルが多く、画面の高さを超えても、ホイールでスクロールして、すべてのボタンへ届くようにする */
 .uitkimgui-tabs__genres {
     width: var(--uitkimgui-band-size);
     background-color: var(--uitkimgui-bg-band);

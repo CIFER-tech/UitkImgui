@@ -12,7 +12,7 @@ namespace UitkImgui
         // 回した文字の前後に空ける長さ
         private const float GenreButtonPadding = 8f;
 
-        private readonly VisualElement genreColumn;
+        private readonly ScrollView genreColumn;
         private readonly VisualElement windowColumn;
         private readonly Dictionary<string, Button> genreButtons = new();
         private readonly Dictionary<string, VisualElement> windowButtonLists = new();
@@ -25,7 +25,7 @@ namespace UitkImgui
             Root = PackageResources.InstantiateElement("Window/GenreTabs", "genre-tabs");
             // 帯と一覧の外側の空きが、ゲームへのクリックを遮らないようにする
             Root.pickingMode = PickingMode.Ignore;
-            genreColumn = Root.Q("genres");
+            genreColumn = Root.Q<ScrollView>("genres");
             windowColumn = Root.Q("windows");
             windowColumn.style.display = DisplayStyle.None;
         }
