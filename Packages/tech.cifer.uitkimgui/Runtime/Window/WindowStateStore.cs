@@ -60,10 +60,19 @@ namespace UitkImgui
                 return;
             }
 
-            var file = JsonUtility.FromJson<WindowStateFile>(File.ReadAllText(filePath));
-            foreach (var state in file.windows)
+            // 書き込み中の中断などで壊れたファイルがあっても、UI の起動は止めない
+            try
             {
-                statesByKey[state.key] = state;
+                var file = JsonUtility.FromJson<WindowStateFile>(File.ReadAllText(filePath));
+                foreach (var state in file?.windows ?? new List<WindowState>())
+                {
+                    statesByKey[state.key] = state;
+                }
+            }
+            catch (Exception exception) when (exception is ArgumentException || exception is IOException)
+            {
+                Debug.LogWarning($"UitkImgui: ウィンドウの状態を読めないため、既定の位置で始める ({filePath}): {exception.Message}");
+                statesByKey.Clear();
             }
         }
 
