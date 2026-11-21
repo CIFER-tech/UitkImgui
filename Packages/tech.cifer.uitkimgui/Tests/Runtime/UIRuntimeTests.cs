@@ -8,6 +8,17 @@ namespace UitkImgui.Tests
 {
     public sealed class UIRuntimeTests
     {
+        [TearDown]
+        public void TearDown()
+        {
+            // UI.AddWindow が作った DontDestroyOnLoad の GameObject を、次のテストへ持ち越さない
+            var document = Object.FindAnyObjectByType<UIDocument>();
+            if (document != null)
+            {
+                Object.Destroy(document.gameObject);
+            }
+        }
+
         [UnityTest]
         public IEnumerator AddWindow_はレイアウトされたウィンドウを作る()
         {
@@ -19,7 +30,7 @@ namespace UitkImgui.Tests
             yield return null;
 
             Assert.AreEqual(280f, window.Root.layout.width, "ウィンドウがレイアウトされていない");
-            var panelSettings = Object.FindFirstObjectByType<UIDocument>().panelSettings;
+            var panelSettings = Object.FindAnyObjectByType<UIDocument>().panelSettings;
             Assert.IsNotNull(panelSettings.textSettings.defaultFontAsset, "既定のフォントが設定されていない");
         }
     }
