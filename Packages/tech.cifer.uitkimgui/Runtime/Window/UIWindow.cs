@@ -88,12 +88,15 @@ namespace UitkImgui
         // 保存した位置が、解像度の変更などで画面の外に出たときに、つかめる位置へ戻す
         internal void ClampToLayer()
         {
-            var clampedPosition = position;
+            var previousPosition = position;
             ClampPosition();
-            if (position != clampedPosition)
+            if (position == previousPosition)
             {
-                ApplyBounds();
+                return;
             }
+            ApplyBounds();
+            // 戻した位置を保存し、次の起動でも同じ補正をしなくて済むようにする
+            NotifyBoundsChanged();
         }
 
         internal static string MakeKey(string genreName, string windowName)
