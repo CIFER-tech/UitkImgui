@@ -3,6 +3,7 @@
     --uitkimgui-bg-title: rgba(58, 58, 58, 0.95);
     --uitkimgui-bg-button: rgb(70, 70, 70);
     --uitkimgui-bg-button-active: rgb(52, 110, 170);
+    --uitkimgui-bg-input: rgb(48, 48, 48);
     --uitkimgui-border: rgb(18, 18, 18);
     --uitkimgui-text: rgb(220, 220, 220);
     --uitkimgui-font-size: 12px;
@@ -274,4 +275,31 @@
     border-width: 1px;
     border-color: rgb(90, 90, 90);
     background-color: rgba(0, 0, 0, 0.3);
+}
+
+/* ScrollView の中で、行が縮んで重ならないようにする */
+.uitkimgui-part {
+    flex-shrink: 0;
+}
+
+/* 既定のテーマは明るい配色なので、暗い窓に合わせて入力欄を塗り直す */
+.uitkimgui-window .unity-base-field__input,
+.uitkimgui-window .unity-base-text-field__input,
+.uitkimgui-window .unity-base-popup-field__input {
+    background-color: var(--uitkimgui-bg-input);
+    color: var(--uitkimgui-text);
+    border-color: var(--uitkimgui-border);
+    border-radius: 0;
+}
+
+.uitkimgui-window .unity-base-field__label,
+.uitkimgui-window .unity-label,
+.uitkimgui-window .unity-toggle__text,
+.uitkimgui-window .unity-text-element {
+    color: var(--uitkimgui-text);
+}
+
+.uitkimgui-window .unity-base-text-field__input:focus,
+.uitkimgui-window .unity-base-field__input:focus {
+    border-color: var(--uitkimgui-bg-button-active);
 }
