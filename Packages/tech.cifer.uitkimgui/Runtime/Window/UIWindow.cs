@@ -28,7 +28,7 @@ namespace UitkImgui
 
         public string GenreName { get; }
         public string WindowName { get; }
-        public string Key => MakeKey(GenreName, WindowName);
+        public string Key { get; }
         public ReactiveProperty<bool> IsVisible { get; } = new(true);
         public Observable<Unit> BoundsChanged => boundsChangedSubject;
         public Rect Bounds => new(position, size);
@@ -40,6 +40,7 @@ namespace UitkImgui
         {
             GenreName = genreName;
             WindowName = windowName;
+            Key = MakeKey(genreName, windowName);
             position = new Vector2(FirstWindowLeft, FirstWindowTop) + Vector2.one * (CascadeOffset * index);
 
             Root = PackageResources.InstantiateElement("Window/Window", "window");
