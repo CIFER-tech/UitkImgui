@@ -30,6 +30,7 @@ namespace UitkImgui
 
             windowLayer = new VisualElement { name = "window-layer", pickingMode = PickingMode.Ignore };
             windowLayer.AddToClassList("uitkimgui-window-layer");
+            windowLayer.RegisterCallback<GeometryChangedEvent>(_ => ClampWindows());
             documentRoot.Add(windowLayer);
 
             genreTabs = new GenreTabs();
@@ -37,6 +38,14 @@ namespace UitkImgui
 
             var stateFilePath = Path.Combine(Application.persistentDataPath, "UitkImgui", "windows.json");
             stateStore = new WindowStateStore(stateFilePath, TimeSpan.FromSeconds(0.5));
+        }
+
+        private void ClampWindows()
+        {
+            foreach (var window in windowsByKey.Values)
+            {
+                window.ClampToLayer();
+            }
         }
 
         internal UIWindow AddWindow(string genreName, string windowName)

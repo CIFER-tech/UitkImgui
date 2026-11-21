@@ -47,6 +47,7 @@ namespace UitkImgui
 
             Root.Q<Button>("close").clicked += Close;
             Root.RegisterCallback<PointerDownEvent>(_ => Root.BringToFront(), TrickleDown.TrickleDown);
+            Root.RegisterCallback<GeometryChangedEvent>(_ => ClampToLayer());
             titleLabel.AddManipulator(new PointerDragManipulator(Move, NotifyBoundsChanged));
             Root.Q("resize-handle").AddManipulator(new PointerDragManipulator(Resize, NotifyBoundsChanged));
 
@@ -80,6 +81,17 @@ namespace UitkImgui
             IsVisible.Dispose();
             boundsChangedSubject.Dispose();
             Root.RemoveFromHierarchy();
+        }
+
+        // 保存した位置が、解像度の変更などで画面の外に出たときに、つかめる位置へ戻す
+        internal void ClampToLayer()
+        {
+            var clampedPosition = position;
+            ClampPosition();
+            if (position != clampedPosition)
+            {
+                ApplyBounds();
+            }
         }
 
         internal static string MakeKey(string genreName, string windowName)
