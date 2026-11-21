@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NUnit.Framework;
 using R3;
 using UnityEngine;
@@ -69,7 +70,7 @@ namespace UitkImgui.Tests
 
         private static string[] ReadAxisLabels(UIPart vector)
         {
-            var labels = new System.Collections.Generic.List<string>();
+            var labels = new List<string>();
             foreach (var axisField in vector.Root.Q("input").Query<FloatField>().ToList())
             {
                 labels.Add(axisField.label);
