@@ -20,7 +20,7 @@ namespace UitkImgui
         // UIRoot を作る前に設定した値を、作ったときに反映するため、UIRoot とは別に持つ
         public static ReactiveProperty<bool> IsVisible { get; } = new(true);
 
-        // 既定は Tab。ApplyBindingOverride や AddBinding で、割り当てを変えられる
+        // 利用側が、キーの変更やゲームパッドの追加を、Input System の割り当てとして行えるよう、InputAction のまま公開する
         public static InputAction ToggleAction { get; } = new("UitkImgui.Toggle", InputActionType.Button, "<Keyboard>/tab");
 
         public static UIWindow AddWindow(string genreName, string windowName)
