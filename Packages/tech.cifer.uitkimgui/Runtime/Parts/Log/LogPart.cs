@@ -1,5 +1,6 @@
 using System;
 using R3;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -61,8 +62,7 @@ namespace UitkImgui
 
         private bool IsAtBottom()
         {
-            var scroller = scroll.verticalScroller;
-            return scroller.value >= scroller.highValue - 1f;
+            return scroll.scrollOffset.y >= BottomOffset() - 1f;
         }
 
         private void ScrollToBottomIfPending()
@@ -72,7 +72,13 @@ namespace UitkImgui
                 return;
             }
             isScrollPending = false;
-            scroll.verticalScroller.value = scroll.verticalScroller.highValue;
+            scroll.scrollOffset = new Vector2(0f, BottomOffset());
+        }
+
+        // highValue は、レイアウト直後だと、古い中身の高さのまま。高さから直接求める
+        private float BottomOffset()
+        {
+            return Mathf.Max(0f, scroll.contentContainer.layout.height - scroll.contentViewport.layout.height);
         }
 
         private void TrimOldLines()

@@ -303,3 +303,35 @@
 .uitkimgui-window .unity-base-field__input:focus {
     border-color: var(--uitkimgui-bg-button-active);
 }
+
+/* 窓が狭くても、Vector の X・Y・Z を縦に積まず、横に並べる */
+.uitkimgui-window .unity-composite-field__input {
+    flex-direction: row;
+}
+
+/* 複合フィールドの外枠は、中の各欄が背景を持つので、塗らない */
+.uitkimgui-window .unity-composite-field__input {
+    background-color: transparent;
+    border-width: 0;
+}
+
+/* Log の ScrollView が、行の高さのまま中央に置かれて上下にはみ出さないよう、枠の高さに合わせる */
+.uitkimgui-log {
+    overflow: hidden;
+}
+
+.uitkimgui-log > .unity-scroll-view {
+    align-self: stretch;
+}
+
+/* Vector の各欄を同じ幅で横に並べ、最初の欄が幅を取りすぎないようにする */
+.uitkimgui-window .unity-composite-field__field {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+}
+
+.uitkimgui-window .unity-composite-field__field .unity-base-field__label {
+    min-width: 12px;
+    width: auto;
+}
