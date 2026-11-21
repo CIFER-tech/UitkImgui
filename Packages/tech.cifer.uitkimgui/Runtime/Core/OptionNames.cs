@@ -25,7 +25,8 @@ namespace UitkImgui
         // 選択肢が空のあいだは、あとで選択肢が入ったときのために、番号を変えない
         internal static int Within(int index, int count)
         {
-            return count > 0 ? Math.Min(index, count - 1) : index;
+            // -1 は未選択として、そのまま許す
+            return count > 0 ? Math.Max(Math.Min(index, count - 1), -1) : index;
         }
 
         // 範囲に収まっていれば同じリストを返し、Value へ書き戻しても通知が出ないようにする
@@ -34,7 +35,7 @@ namespace UitkImgui
             var within = new List<int>(indices.Count);
             for (var i = 0; i < indices.Count; i++)
             {
-                if (indices[i] < count)
+                if (indices[i] >= 0 && indices[i] < count)
                 {
                     within.Add(indices[i]);
                 }
