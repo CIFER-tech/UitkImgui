@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using R3;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -8,10 +9,13 @@ namespace UitkImgui
     public sealed class MultiDropdownPart : ValuePart<IReadOnlyList<int>, IReadOnlyList<string>>
     {
         private const string NoneText = "-";
+        private const long HeaderWatchIntervalMs = 50;
 
         private readonly VisualElement list;
         private readonly Button header;
         private VisualElement panelRoot;
+        private IVisualElementScheduledItem headerWatch;
+        private Rect openedHeaderBounds;
         private bool isListOpen;
 
         public ReactiveProperty<IReadOnlyList<string>> Options { get; }
@@ -23,8 +27,6 @@ namespace UitkImgui
             list.style.display = DisplayStyle.None;
             header = Root.Q<Button>("header");
             header.clicked += ToggleList;
-            // 開いたあとに、見出しの位置や大きさが変わると、一覧だけが取り残される
-            header.RegisterCallback<GeometryChangedEvent>(_ => CloseList());
 
             Options = BindProperty(options);
             Options.Subscribe(names =>
@@ -83,6 +85,11 @@ namespace UitkImgui
             list.style.display = DisplayStyle.Flex;
             isListOpen = true;
 
+            // 見出しの上のパーツの高さが変わると、見出しの親の中の位置は同じまま、画面の位置だけが動き、イベントが来ない。
+            // 一覧だけが取り残されないよう、開いている間は、見出しの画面上の位置を確かめる
+            openedHeaderBounds = header.worldBound;
+            headerWatch = list.schedule.Execute(CloseIfHeaderMoved).Every(HeaderWatchIntervalMs);
+
             // 窓の外を押したときと、窓をスクロールしたときは、一覧だけが取り残されないよう閉じる
             panelRoot = host.panel?.visualTree;
             panelRoot?.RegisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
@@ -112,12 +119,22 @@ namespace UitkImgui
             }
 
             isListOpen = false;
+            headerWatch?.Pause();
+            headerWatch = null;
             panelRoot?.UnregisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
             panelRoot?.UnregisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
             panelRoot = null;
             list.style.display = DisplayStyle.None;
             list.RemoveFromHierarchy();
             Root.Add(list);
+        }
+
+        private void CloseIfHeaderMoved()
+        {
+            if (header.worldBound != openedHeaderBounds)
+            {
+                CloseList();
+            }
         }
 
         private void OnPanelInput(EventBase inputEvent)
