@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace UitkImgui
@@ -19,6 +20,12 @@ namespace UitkImgui
                 }
             }
             return false;
+        }
+
+        // 選択肢が空のあいだは、あとで選択肢が入ったときのために、番号を変えない
+        internal static int Within(int index, int count)
+        {
+            return count > 0 ? Math.Min(index, count - 1) : index;
         }
 
         // 範囲に収まっていれば同じリストを返し、Value へ書き戻しても通知が出ないようにする

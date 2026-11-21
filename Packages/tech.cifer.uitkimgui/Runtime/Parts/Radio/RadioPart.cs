@@ -19,7 +19,13 @@ namespace UitkImgui
             items = Root.Q("items");
             items.EnableInClassList(HorizontalClass, isHorizontal);
             Options = BindProperty(options);
-            Options.Subscribe(Rebuild).AddTo(Disposables);
+            Options.Subscribe(names =>
+                {
+                    Rebuild(names);
+                    // 選択肢が減ったとき、なくなった番号を指したままにしない
+                    Value.Value = OptionNames.Within(Value.Value, names.Count);
+                })
+                .AddTo(Disposables);
             Value.Subscribe(_ => ShowSelection()).AddTo(Disposables);
             BindCurrent(Value.CombineLatest(Options, (index, names) => OptionNames.At(names, index)));
         }

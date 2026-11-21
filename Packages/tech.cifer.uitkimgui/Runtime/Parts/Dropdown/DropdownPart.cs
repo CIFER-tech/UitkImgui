@@ -17,6 +17,8 @@ namespace UitkImgui
             Options.Subscribe(names =>
                 {
                     dropdown.choices = new List<string>(names);
+                    // 選択肢が減ったとき、なくなった番号を指したままにしない
+                    Value.Value = OptionNames.Within(Value.Value, names.Count);
                     ShowSelection(dropdown);
                 })
                 .AddTo(Disposables);

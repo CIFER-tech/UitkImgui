@@ -167,6 +167,18 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void Dropdown_の選択肢が減ると_Value_を最後の番号へ収める()
+        {
+            var options = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B", "C" });
+            var dropdown = window.AddDropdown("Mode", options, 2);
+
+            options.Value = new[] { "A", "B" };
+
+            Assert.AreEqual(1, dropdown.Value.Value);
+            Assert.AreEqual("B", dropdown.Current.CurrentValue);
+        }
+
+        [Test]
         public void Visible_を_false_にするとパーツが非表示になる()
         {
             var label = window.AddLabel("text");
