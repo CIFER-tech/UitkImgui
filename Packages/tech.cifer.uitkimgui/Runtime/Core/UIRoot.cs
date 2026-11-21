@@ -35,7 +35,10 @@ namespace UitkImgui
         internal void Initialize(VisualElement documentRoot)
         {
             documentRoot.pickingMode = PickingMode.Ignore;
-            documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui"));
+            // 窓の USS が変数を使うので、PanelSettings のテーマが UitkImgui.tss でなくても、変数が届くようにする。
+            // 「UitkImgui」だけだと、同じ名前のテーマ (.tss) と区別できないので、USS には Window を付けてある
+            documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Tokens"));
+            documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Window"));
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Controls"));
 
             windowLayer = new VisualElement { name = "window-layer", pickingMode = PickingMode.Ignore };

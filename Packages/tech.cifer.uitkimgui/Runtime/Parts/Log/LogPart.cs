@@ -80,6 +80,8 @@ namespace UitkImgui
                 return;
             }
             isScrollPending = false;
+            // ScrollView が highValue を更新するのは、この処理のあと。先に広げないと、古い highValue で止められる
+            scroll.verticalScroller.highValue = bottomOffset;
             scroll.scrollOffset = new Vector2(0f, bottomOffset);
         }
 
