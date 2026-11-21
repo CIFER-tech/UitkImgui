@@ -65,6 +65,11 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 - タイトルバーのドラッグで移動、右下のつまみでサイズを変える。
 - 位置・大きさ・表示状態は `Application.persistentDataPath/UitkImgui/windows.json` に保存し、次回起動時に戻す。パーツの値は保存しない。
 
+## 同じパネルにほかの UI がある場合
+
+ドロップダウンの一覧は、窓の外 (パネルの直下) に出るため、そのスタイルはパネル全体に掛かる。ホストのアプリのドロップダウンも、同じ見た目になる。
+ほかの UI と見た目を分けたいときは、UitkImgui だけの `PanelSettings` を使う (既定のまま)。
+
 ## サンプル
 
 Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unity` を開く。
@@ -72,6 +77,7 @@ Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unit
 ## パーツを足す
 
 `Runtime/Parts/<名前>/` に専用クラスと Add 系メソッド、`Runtime/Resources/UitkImgui/Parts/<名前>.uxml` に UXML を置く。スタイルは、窓の構造なら `UitkImgui.Window.uss`、既定のテーマの塗り直しなら `UitkImgui.Controls.uss` に足す。色と大きさの変数は `UitkImgui.Tokens.uss` にある。
+窓の外に出るもの (ドロップダウンの一覧) のスタイルは、`UitkImgui.Popup.uss` と `UitkImgui.Scroller.uss` に足す。`UitkImgui.Controls.uss` は窓の中だけに掛かるので、一覧には届かない。
 
 ## フォント
 
