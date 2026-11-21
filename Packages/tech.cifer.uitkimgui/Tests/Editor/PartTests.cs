@@ -167,6 +167,19 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiSelectButtons_の選択肢が空のあいだは選択を消さない()
+        {
+            var names = new ReactiveProperty<IReadOnlyList<string>>(new string[0]);
+            var buttons = window.AddMultiSelectButtons("Mode", names);
+            buttons.Value.Value = new[] { 1 };
+
+            names.Value = new[] { "A", "B", "C" };
+
+            CollectionAssert.AreEqual(new[] { 1 }, buttons.Value.Value, "選択肢が入る前に選択が消えている");
+            CollectionAssert.AreEqual(new[] { "B" }, buttons.Current.CurrentValue);
+        }
+
+        [Test]
         public void Dropdown_の選択肢が減ると_Value_を最後の番号へ収める()
         {
             var options = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B", "C" });

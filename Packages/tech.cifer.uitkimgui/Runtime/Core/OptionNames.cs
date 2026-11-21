@@ -32,6 +32,12 @@ namespace UitkImgui
         // 範囲に収まっていれば同じリストを返し、Value へ書き戻しても通知が出ないようにする
         internal static IReadOnlyList<int> Within(IReadOnlyList<int> indices, int count)
         {
+            // 選択肢が空のあいだは、あとで選択肢が入ったときのために、選択を消さない
+            if (count == 0)
+            {
+                return indices;
+            }
+
             var within = new List<int>(indices.Count);
             for (var i = 0; i < indices.Count; i++)
             {
