@@ -59,5 +59,19 @@ namespace UitkImgui.Tests
             Assert.Greater(bottomOffset, 0f, "行が表示領域に収まっていて、スクロールの検証にならない");
             Assert.AreEqual(bottomOffset, scroll.scrollOffset.y, 1f, "最新の行まで、スクロールが届いていない");
         }
+
+        [UnityTest]
+        public IEnumerator ジャンルのボタンは_回した文字の長さに合わせた高さになる()
+        {
+            var window = UI.AddWindow("LongGenreName", "Window");
+            yield return null;
+            yield return null;
+            yield return null;
+
+            var document = Object.FindAnyObjectByType<UIDocument>();
+            var genreButton = document.rootVisualElement.Q<VisualElement>(className: "uitkimgui-tabs__genre");
+            Assert.Greater(genreButton.layout.height, 60f, "ジャンルのボタンが、文字の長さに合わせて伸びていない");
+            Assert.GreaterOrEqual(window.Root.worldBound.y, document.rootVisualElement.Q("status-bar").layout.height, "窓が上の帯に重なっている");
+        }
     }
 }

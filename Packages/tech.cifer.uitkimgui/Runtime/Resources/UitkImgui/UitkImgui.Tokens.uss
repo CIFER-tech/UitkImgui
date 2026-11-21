@@ -13,5 +13,7 @@
     --uitkimgui-font-size: 11px;
     --uitkimgui-font-size-small: 10px;
     --uitkimgui-row-height: 18px;
+    --uitkimgui-band-size: 18px;
+    --uitkimgui-bg-band: rgba(20, 20, 24, 0.96);
     --uitkimgui-gap: 2px;
 }

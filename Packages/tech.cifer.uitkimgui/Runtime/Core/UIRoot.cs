@@ -17,6 +17,13 @@ namespace UitkImgui
         private VisualElement documentRoot;
         private readonly List<(VisualElement PanelRoot, StyleSheet StyleSheet)> addedPopupStyleSheets = new();
 
+        internal StatusBar StatusBar { get; private set; }
+
+        private void Update()
+        {
+            StatusBar.Tick(DateTime.Now, Time.realtimeSinceStartupAsDouble, Time.unscaledDeltaTime);
+        }
+
         // モバイルでは、バックグラウンドへ移ったあとに終了させられ、OnDestroy が呼ばれないことがある
         private void OnApplicationPause(bool isPaused)
         {
@@ -34,6 +41,7 @@ namespace UitkImgui
             }
             windowsByKey.Clear();
             stateStore?.Dispose();
+            StatusBar?.Dispose();
             RemovePopupStyleSheets();
         }
 
@@ -53,6 +61,9 @@ namespace UitkImgui
             windowLayer.AddToClassList("uitkimgui-window-layer");
             windowLayer.RegisterCallback<GeometryChangedEvent>(_ => ApplyWindowBounds());
             documentRoot.Add(windowLayer);
+
+            StatusBar = new StatusBar();
+            documentRoot.Add(StatusBar.Root);
 
             genreTabs = new GenreTabs();
             documentRoot.Add(genreTabs.Root);
