@@ -13,6 +13,7 @@ public sealed class UitkImguiSample : MonoBehaviour
         BuildSelectWindow();
         BuildNumberWindow();
         BuildDisplayWindow();
+        BuildInteractableWindow();
     }
 
     private void BuildControlsWindow()
@@ -70,6 +71,24 @@ public sealed class UitkImguiSample : MonoBehaviour
         var foldout = window.AddFoldout("Range", isExpanded: false);
         foldout.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
         window.AddSpace();
+    }
+
+    private void BuildInteractableWindow()
+    {
+        var window = UI.AddWindow("Basic", "Interactable");
+
+        window.AddHeader("Interactable = false");
+        window.AddTextField("Name", "Camera").Interactable.Value = false;
+        window.AddFloatField("Float", 1.5f).Interactable.Value = false;
+        window.AddSlider("Value", 0f, 100f, 40f).Interactable.Value = false;
+        window.AddToggle("Auto").Interactable.Value = false;
+        window.AddDropdown("Mode", Modes).Interactable.Value = false;
+        window.AddButton("Reset").Interactable.Value = false;
+
+        window.AddSeparator();
+        window.AddHeader("Interactable = true");
+        window.AddTextField("Name", "Camera");
+        window.AddSlider("Value", 0f, 100f, 40f);
     }
 
     private void BuildDisplayWindow()
