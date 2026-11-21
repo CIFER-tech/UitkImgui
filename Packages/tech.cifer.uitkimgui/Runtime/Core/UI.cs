@@ -10,13 +10,21 @@ namespace UitkImgui
         // 最初の AddWindow より前に設定したときだけ反映される
         public static PanelSettings PanelSettings { get; set; }
 
+        // 上の帯。最初に使われたときに、UI を作る
+        public static StatusBar StatusBar => GetRoot().StatusBar;
+
         public static UIWindow AddWindow(string genreName, string windowName)
+        {
+            return GetRoot().AddWindow(genreName, windowName);
+        }
+
+        private static UIRoot GetRoot()
         {
             if (root == null)
             {
                 root = CreateRoot();
             }
-            return root.AddWindow(genreName, windowName);
+            return root;
         }
 
         private static UIRoot CreateRoot()

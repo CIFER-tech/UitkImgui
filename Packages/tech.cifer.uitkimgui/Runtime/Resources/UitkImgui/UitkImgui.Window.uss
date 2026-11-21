@@ -1,7 +1,7 @@
 .uitkimgui-window-layer {
     position: absolute;
-    left: 0;
-    top: 0;
+    left: var(--uitkimgui-band-size);
+    top: var(--uitkimgui-band-size);
     right: 0;
     bottom: 0;
 }
@@ -63,18 +63,43 @@
 .uitkimgui-tabs {
     position: absolute;
     left: 0;
-    top: 0;
+    top: var(--uitkimgui-band-size);
+    bottom: 0;
     flex-direction: row;
     font-size: var(--uitkimgui-font-size);
 }
 
-.uitkimgui-tabs__genres,
+/* ジャンルが多く、画面の高さを超えても、ホイールでスクロールして、すべてのボタンへ届くようにする */
+.uitkimgui-tabs__genres {
+    width: var(--uitkimgui-band-size);
+    background-color: var(--uitkimgui-bg-band);
+}
+
 .uitkimgui-tabs__windows {
     width: 96px;
+    align-self: flex-start;
     background-color: var(--uitkimgui-bg);
 }
 
-.uitkimgui-tabs__genre,
+.uitkimgui-tabs__genre {
+    width: 100%;
+    height: 40px;
+    margin: 0 0 1px 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--uitkimgui-bg-button);
+}
+
+.uitkimgui-tabs__genre-label {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+    rotate: 90deg;
+    white-space: nowrap;
+    color: var(--uitkimgui-text);
+}
+
 .uitkimgui-tabs__window-button {
     height: var(--uitkimgui-row-height);
     margin: 1px;
@@ -89,6 +114,41 @@
 .uitkimgui-tabs__genre--selected,
 .uitkimgui-tabs__window-button--shown {
     background-color: var(--uitkimgui-bg-button-active);
+}
+
+/* Controls.uss の .uitkimgui-tabs .unity-label より詳細度を上げ、読み込みの順序に関わらず勝たせる */
+.uitkimgui-tabs .uitkimgui-tabs__genre--selected .uitkimgui-tabs__genre-label,
+.uitkimgui-tabs__window-button--shown {
+    color: white;
+}
+
+.uitkimgui-status-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: var(--uitkimgui-band-size);
+    flex-direction: row;
+    align-items: center;
+    padding: 0 8px;
+    background-color: var(--uitkimgui-bg-band);
+    font-size: var(--uitkimgui-font-size);
+}
+
+.uitkimgui-status-bar .uitkimgui-part {
+    min-height: 0;
+    margin: 0 12px 0 0;
+}
+
+.uitkimgui-status-bar .uitkimgui-part__text {
+    flex-grow: 0;
+    white-space: nowrap;
+    color: var(--uitkimgui-text-dim);
+}
+
+.uitkimgui-status-bar .uitkimgui-part__button {
+    flex-grow: 0;
+    height: 14px;
 }
 
 .uitkimgui-part {
