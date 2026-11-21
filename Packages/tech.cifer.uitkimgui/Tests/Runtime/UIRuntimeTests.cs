@@ -30,7 +30,12 @@ namespace UitkImgui.Tests
             yield return null;
 
             Assert.AreEqual(280f, window.Root.layout.width, "ウィンドウがレイアウトされていない");
-            var panelSettings = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var document = Object.FindAnyObjectByType<UIDocument>();
+            var panelRoot = document.rootVisualElement.panel.visualTree;
+            Assert.IsTrue(
+                panelRoot.styleSheets.Contains(PackageResources.Load<StyleSheet>("UitkImgui.Popup")),
+                "ドロップダウンの一覧のスタイルが、パネルに足されていない");
+            var panelSettings = document.panelSettings;
             Assert.IsNotNull(panelSettings.textSettings.defaultFontAsset, "既定のフォントが設定されていない");
         }
 

@@ -41,6 +41,8 @@ namespace UitkImgui
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Window"));
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Controls"));
 
+            AddPopupStyleSheets(documentRoot);
+
             windowLayer = new VisualElement { name = "window-layer", pickingMode = PickingMode.Ignore };
             windowLayer.AddToClassList("uitkimgui-window-layer");
             windowLayer.RegisterCallback<GeometryChangedEvent>(_ => ApplyWindowBounds());
@@ -51,6 +53,29 @@ namespace UitkImgui
 
             var stateFilePath = Path.Combine(Application.persistentDataPath, "UitkImgui", "windows.json");
             stateStore = new WindowStateStore(stateFilePath, TimeSpan.FromSeconds(0.5));
+        }
+
+        // ドロップダウンの一覧は、ドキュメントの外 (パネルの直下) に出るので、テーマが UitkImgui.tss でなくても届くよう、パネルへ足す
+        private static void AddPopupStyleSheets(VisualElement documentRoot)
+        {
+            if (documentRoot.panel != null)
+            {
+                AddStyleSheets(documentRoot.panel.visualTree);
+                return;
+            }
+            documentRoot.RegisterCallback<AttachToPanelEvent>(attachEvent => AddStyleSheets(attachEvent.destinationPanel.visualTree));
+        }
+
+        private static void AddStyleSheets(VisualElement panelRoot)
+        {
+            foreach (var name in new[] { "UitkImgui.Tokens", "UitkImgui.Scroller", "UitkImgui.Popup" })
+            {
+                var styleSheet = PackageResources.Load<StyleSheet>(name);
+                if (!panelRoot.styleSheets.Contains(styleSheet))
+                {
+                    panelRoot.styleSheets.Add(styleSheet);
+                }
+            }
         }
 
         private void ApplyWindowBounds()
