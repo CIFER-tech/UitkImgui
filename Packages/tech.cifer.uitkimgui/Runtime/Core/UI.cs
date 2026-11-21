@@ -24,20 +24,20 @@ namespace UitkImgui
             var rootObject = new GameObject("UitkImgui");
             rootObject.SetActive(false);
             Object.DontDestroyOnLoad(rootObject);
+            UIRoot newRoot;
 
-            // UIDocument は OnEnable で UI を組むので、panelSettings を入れてから有効にする
-            var document = rootObject.AddComponent<UIDocument>();
-            document.panelSettings = PanelSettings != null ? PanelSettings : PackageResources.Load<PanelSettings>("PanelSettings");
-            var newRoot = rootObject.AddComponent<UIRoot>();
-            rootObject.SetActive(true);
-
+            // 失敗した状態で残すと、次の AddWindow がもう 1 つ作ってしまう
             try
             {
+                // UIDocument は OnEnable で UI を組むので、panelSettings を入れてから有効にする
+                var document = rootObject.AddComponent<UIDocument>();
+                document.panelSettings = PanelSettings != null ? PanelSettings : PackageResources.Load<PanelSettings>("PanelSettings");
+                newRoot = rootObject.AddComponent<UIRoot>();
+                rootObject.SetActive(true);
                 newRoot.Initialize(document.rootVisualElement);
             }
             catch
             {
-                // 失敗した状態で残すと、次の AddWindow がもう 1 つ作ってしまう
                 Object.Destroy(rootObject);
                 throw;
             }
