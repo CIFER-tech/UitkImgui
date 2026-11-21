@@ -64,7 +64,7 @@ namespace UitkImgui
                 }
                 hasUnsavedChanges = false;
             }
-            catch (IOException exception)
+            catch (Exception exception)
             {
                 Debug.LogWarning($"UitkImgui: ウィンドウの状態を保存できない ({filePath}): {exception.Message}");
             }
@@ -83,10 +83,13 @@ namespace UitkImgui
                 var file = JsonUtility.FromJson<WindowStateFile>(File.ReadAllText(filePath));
                 foreach (var state in file?.windows ?? new List<WindowState>())
                 {
-                    statesByKey[state.key] = state;
+                    if (state?.key != null)
+                    {
+                        statesByKey[state.key] = state;
+                    }
                 }
             }
-            catch (Exception exception) when (exception is ArgumentException || exception is IOException)
+            catch (Exception exception)
             {
                 Debug.LogWarning($"UitkImgui: ウィンドウの状態を読めないため、既定の位置で始める ({filePath}): {exception.Message}");
                 statesByKey.Clear();
