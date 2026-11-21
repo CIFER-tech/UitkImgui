@@ -5,9 +5,11 @@ using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
-    public sealed class Vector3Part : ValuePart<Vector3, string>
+    public sealed class Vector3Part : VectorPart<Vector3>
     {
-        internal Vector3Part(Bindable<string> label, Vector3 initialValue) : base("Vector3", label, initialValue)
+        internal Vector3Part(
+            Bindable<string> label, Vector3 initialValue, Bindable<string> labelX, Bindable<string> labelY, Bindable<string> labelZ)
+            : base("Vector3", label, initialValue, new[] { labelX, labelY, labelZ })
         {
             BindField(Root.Q<Vector3Field>("input"));
             BindCurrent(Value.Select(value => FormattableString.Invariant($"({value.x:0.###}, {value.y:0.###}, {value.z:0.###})")));
