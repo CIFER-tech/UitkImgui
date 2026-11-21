@@ -22,6 +22,8 @@ namespace UitkImgui
             target.RegisterCallback<PointerDownEvent>(OnPointerDown);
             target.RegisterCallback<PointerMoveEvent>(OnPointerMove);
             target.RegisterCallback<PointerUpEvent>(OnPointerUp);
+            target.RegisterCallback<PointerCancelEvent>(OnPointerCancel);
+            target.RegisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
         }
 
         protected override void UnregisterCallbacksFromTarget()
@@ -29,6 +31,8 @@ namespace UitkImgui
             target.UnregisterCallback<PointerDownEvent>(OnPointerDown);
             target.UnregisterCallback<PointerMoveEvent>(OnPointerMove);
             target.UnregisterCallback<PointerUpEvent>(OnPointerUp);
+            target.UnregisterCallback<PointerCancelEvent>(OnPointerCancel);
+            target.UnregisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
         }
 
         private void OnPointerDown(PointerDownEvent evt)
@@ -56,11 +60,36 @@ namespace UitkImgui
 
         private void OnPointerUp(PointerUpEvent evt)
         {
-            if (evt.pointerId != activePointerId)
+            if (evt.pointerId != activePointerId || evt.button != 0)
             {
                 return;
             }
-            target.ReleasePointer(activePointerId);
+            // ReleasePointer が出す PointerCaptureOutEvent で、終了処理が 2 回走らないようにする
+            var releasedPointerId = activePointerId;
+            activePointerId = -1;
+            target.ReleasePointer(releasedPointerId);
+            onDragEnd();
+        }
+
+        private void OnPointerCancel(PointerCancelEvent evt)
+        {
+            if (evt.pointerId == activePointerId)
+            {
+                EndDrag();
+            }
+        }
+
+        // 他の要素にキャプチャを奪われたときも、ドラッグを終えて次の操作を受け付ける
+        private void OnPointerCaptureOut(PointerCaptureOutEvent evt)
+        {
+            if (evt.pointerId == activePointerId)
+            {
+                EndDrag();
+            }
+        }
+
+        private void EndDrag()
+        {
             activePointerId = -1;
             onDragEnd();
         }
