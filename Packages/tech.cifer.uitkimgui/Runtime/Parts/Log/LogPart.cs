@@ -7,7 +7,6 @@ namespace UitkImgui
     public sealed class LogPart : CurrentPart<string>
     {
         private readonly ScrollView scroll;
-        private readonly Action scrollToBottom;
         private bool isScrollPending;
 
         public ReactiveProperty<int> MaxLines { get; }
@@ -18,7 +17,8 @@ namespace UitkImgui
         internal LogPart(Bindable<int> maxLines) : base("Log", string.Empty)
         {
             scroll = Root.Q<ScrollView>("scroll");
-            scrollToBottom = ScrollToBottom;
+            // 行を足したあとのレイアウトで最大値が決まるので、その時点でスクロールする
+            scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToBottomIfPending());
             MaxLines = BindProperty(maxLines);
             MaxLines.Subscribe(_ => TrimOldLines()).AddTo(Disposables);
             SetCurrent(string.Empty);
@@ -42,16 +42,15 @@ namespace UitkImgui
             }
 
             SetCurrent(line);
-            // 1 フレームに何行足しても、スクロールの予約は 1 つにする
-            if (!isScrollPending)
-            {
-                isScrollPending = true;
-                scroll.schedule.Execute(scrollToBottom);
-            }
+            isScrollPending = true;
         }
 
-        private void ScrollToBottom()
+        private void ScrollToBottomIfPending()
         {
+            if (!isScrollPending)
+            {
+                return;
+            }
             isScrollPending = false;
             scroll.verticalScroller.value = scroll.verticalScroller.highValue;
         }
