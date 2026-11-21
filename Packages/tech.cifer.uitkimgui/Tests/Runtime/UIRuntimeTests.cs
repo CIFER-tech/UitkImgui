@@ -1,5 +1,7 @@
 using System.Collections;
 using NUnit.Framework;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -8,9 +10,20 @@ namespace UitkImgui.Tests
 {
     public sealed class UIRuntimeTests
     {
+        private InputSettings.BackgroundBehavior originalBackgroundBehavior;
+
+        [SetUp]
+        public void SetUp()
+        {
+            // Editor が前面にないとき、キーボードの入力が捨てられ、テストでキーを押せない
+            originalBackgroundBehavior = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        }
+
         [TearDown]
         public void TearDown()
         {
+            InputSystem.settings.backgroundBehavior = originalBackgroundBehavior;
             // UI.AddWindow が作った DontDestroyOnLoad の GameObject を、次のテストへ持ち越さない
             var document = Object.FindAnyObjectByType<UIDocument>();
             if (document != null)
@@ -32,6 +45,72 @@ namespace UitkImgui.Tests
             Assert.AreEqual(280f, window.Root.layout.width, "ウィンドウがレイアウトされていない");
             var panelSettings = Object.FindAnyObjectByType<UIDocument>().panelSettings;
             Assert.IsNotNull(panelSettings.textSettings.defaultFontAsset, "既定のフォントが設定されていない");
+        }
+
+        [UnityTest]
+        public IEnumerator 切り替えのキーで_UI_が隠れ_もう一度押すと戻る()
+        {
+            UI.AddWindow("Key", "Window");
+            var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            yield return null;
+
+            yield return PressAndRelease(keyboard, Key.Tab);
+            Assert.AreEqual(DisplayStyle.None, documentRoot.style.display.value, "Tab で UI が隠れない");
+
+            yield return PressAndRelease(keyboard, Key.Tab);
+            Assert.AreEqual(DisplayStyle.Flex, documentRoot.style.display.value, "もう一度 Tab を押しても、UI が戻らない");
+
+            InputSystem.RemoveDevice(keyboard);
+        }
+
+        [UnityTest]
+        public IEnumerator 割り当てを上書きすると_別のキーで切り替わる()
+        {
+            UI.ToggleAction.ApplyBindingOverride("<Keyboard>/f1");
+            var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            yield return null;
+
+            yield return PressAndRelease(keyboard, Key.Tab);
+            Assert.AreNotEqual(DisplayStyle.None, documentRoot.style.display.value, "上書きしたのに、Tab で隠れた");
+
+            yield return PressAndRelease(keyboard, Key.F1);
+            Assert.AreEqual(DisplayStyle.None, documentRoot.style.display.value, "上書きしたキーで隠れない");
+
+            InputSystem.RemoveDevice(keyboard);
+        }
+
+        [UnityTest]
+        public IEnumerator Input_System_のマウスで_閉じるボタンを押せる()
+        {
+            var window = UI.AddWindow("Mouse", "Window");
+            var mouse = InputSystem.AddDevice<Mouse>();
+            yield return null;
+            yield return null;
+
+            var closeButton = window.Root.Q<Button>("close");
+            var center = closeButton.worldBound.center;
+            // パネルの原点は左上で、画面の原点は左下
+            var screenPosition = new Vector2(center.x, Screen.height - center.y);
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = screenPosition });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = screenPosition }.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left));
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = screenPosition });
+            yield return null;
+            yield return null;
+
+            Assert.IsFalse(window.IsVisible.Value, "Input System のマウスの入力が、UI Toolkit に届いていない");
+            InputSystem.RemoveDevice(mouse);
+        }
+
+        private static IEnumerator PressAndRelease(Keyboard keyboard, Key key)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
         }
     }
 }

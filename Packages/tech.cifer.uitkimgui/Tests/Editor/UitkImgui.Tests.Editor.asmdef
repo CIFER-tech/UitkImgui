@@ -4,6 +4,7 @@
   "references": [
     "UitkImgui.Runtime",
     "R3.Unity",
+    "Unity.InputSystem",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

@@ -1,4 +1,6 @@
+using R3;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -10,13 +12,24 @@ namespace UitkImgui
         // 最初の AddWindow より前に設定したときだけ反映される
         public static PanelSettings PanelSettings { get; set; }
 
+        // UI 全体の表示。false で、すべての UI を隠す
+        public static ReactiveProperty<bool> IsVisible => GetRoot().IsVisible;
+
+        // 表示を切り替えるキー。既定は Tab。ApplyBindingOverride や AddBinding で、割り当てを変えられる
+        public static InputAction ToggleAction => GetRoot().ToggleAction;
+
         public static UIWindow AddWindow(string genreName, string windowName)
+        {
+            return GetRoot().AddWindow(genreName, windowName);
+        }
+
+        private static UIRoot GetRoot()
         {
             if (root == null)
             {
                 root = CreateRoot();
             }
-            return root.AddWindow(genreName, windowName);
+            return root;
         }
 
         private static UIRoot CreateRoot()
