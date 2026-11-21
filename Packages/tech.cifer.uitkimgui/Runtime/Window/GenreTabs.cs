@@ -75,7 +75,9 @@ namespace UitkImgui
             var label = new Label(genreName);
             label.AddToClassList("uitkimgui-tabs__genre-label");
             label.pickingMode = PickingMode.Ignore;
+            // ボタンの幅は、ラベルのあとに決まることがあるので、両方の大きさの変化で合わせ直す
             label.RegisterCallback<GeometryChangedEvent>(_ => FitToLabel(button, label));
+            button.RegisterCallback<GeometryChangedEvent>(_ => FitToLabel(button, label));
             button.Add(label);
             return button;
         }
@@ -96,7 +98,6 @@ namespace UitkImgui
             label.style.top = (buttonHeight - labelSize.y) / 2f;
         }
 
-        // 選ばれているジャンルをもう一度押すと、一覧を閉じる
         private void Select(string genreName)
         {
             selectedGenreName = genreName == selectedGenreName ? null : genreName;
