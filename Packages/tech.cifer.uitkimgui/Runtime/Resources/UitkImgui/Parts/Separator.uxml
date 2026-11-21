@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="part" class="uitkimgui-part uitkimgui-separator">
+
+    </ui:VisualElement>
+</ui:UXML>

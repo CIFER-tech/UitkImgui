@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="part" class="uitkimgui-part ">
+        <ui:Label name="label" class="uitkimgui-part__label" />
+        <ui:VisualElement name="swatch" class="uitkimgui-color__swatch" />
+        <ui:FloatField name="r" class="uitkimgui-color__channel" />
+        <ui:FloatField name="g" class="uitkimgui-color__channel" />
+        <ui:FloatField name="b" class="uitkimgui-color__channel" />
+        <ui:FloatField name="a" class="uitkimgui-color__channel" />
+    </ui:VisualElement>
+</ui:UXML>

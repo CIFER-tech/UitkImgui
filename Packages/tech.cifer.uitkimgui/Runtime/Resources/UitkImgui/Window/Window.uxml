@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="window" class="uitkimgui-window">
+        <ui:VisualElement class="uitkimgui-window__titlebar">
+            <ui:Label name="title" class="uitkimgui-window__title" />
+            <ui:Button name="close" text="x" class="uitkimgui-window__close" />
+        </ui:VisualElement>
+        <ui:ScrollView name="content" mode="Vertical" horizontal-scroller-visibility="Hidden" class="uitkimgui-window__content" />
+        <ui:VisualElement name="resize-handle" class="uitkimgui-window__resize-handle" />
+    </ui:VisualElement>
+</ui:UXML>

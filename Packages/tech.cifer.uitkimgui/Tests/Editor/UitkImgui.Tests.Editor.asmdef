@@ -1,0 +1,23 @@
+{
+  "name": "UitkImgui.Tests.Editor",
+  "rootNamespace": "UitkImgui.Tests",
+  "references": [
+    "UitkImgui.Runtime",
+    "R3.Unity",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "R3.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ]
+}

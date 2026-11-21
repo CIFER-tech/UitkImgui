@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="genre-tabs" class="uitkimgui-tabs">
+        <ui:VisualElement name="genres" class="uitkimgui-tabs__genres" />
+        <ui:VisualElement name="windows" class="uitkimgui-tabs__windows" />
+    </ui:VisualElement>
+</ui:UXML>
