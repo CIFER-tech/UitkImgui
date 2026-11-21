@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
@@ -14,7 +15,15 @@ namespace UitkImgui
 
         public static async UniTask<int> OnClickAsync(this ButtonRowPart buttonRow, CancellationToken cancellationToken = default)
         {
-            return await buttonRow.OnClick.FirstAsync(cancellationToken);
+            try
+            {
+                return await buttonRow.OnClick.FirstAsync(cancellationToken);
+            }
+            catch (InvalidOperationException)
+            {
+                // 押される前にパーツが破棄されたときは、エラーではなく、キャンセルとして扱う
+                throw new OperationCanceledException(cancellationToken);
+            }
         }
     }
 }
