@@ -21,6 +21,7 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 ## 必要なもの
 
 - Unity 6 (6000.0) 以降
+- Input System (`com.unity.inputsystem`)。Player Settings の `Active Input Handling` は `Input System Package (New)`。旧 Input Manager は使わない
 - R3 (`com.cysharp.r3`、`org.nuget.r3`) と UniTask (`com.cysharp.unitask`)
 
 依存は OpenUPM にある。使うプロジェクトの `Packages/manifest.json` に、次の `scopedRegistries` を足す。
@@ -39,6 +40,19 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
   }
 ]
 ```
+
+## UI の表示切り替え
+
+Tab キーで、すべての UI を隠し、もう一度押すと戻す。キーは `InputAction` で、Input System の割り当てとして変えられる。
+
+```csharp
+UI.ToggleAction.ApplyBindingOverride("<Keyboard>/f1");       // キーを変える
+UI.ToggleAction.AddBinding("<Gamepad>/select");               // ゲームパッドも足す
+UI.IsVisible.Value = false;                                   // コードから隠す
+UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化を受ける
+```
+
+隠しても、窓の位置や値は保たれる。
 
 ## パーツ
 
