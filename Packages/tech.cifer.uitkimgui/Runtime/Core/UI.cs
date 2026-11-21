@@ -40,6 +40,11 @@ namespace UitkImgui
             IsVisible.Value = true;
             ToggleAction.Disable();
             ToggleAction.RemoveAllBindingOverrides();
+            // AddBinding で足された割り当てが、再生のたびに積み重ならないよう、既定の 1 つだけを残す
+            for (var i = ToggleAction.bindings.Count - 1; i > 0; i--)
+            {
+                ToggleAction.ChangeBinding(i).Erase();
+            }
             UIRoot.ResetEnabledRootCount();
         }
 

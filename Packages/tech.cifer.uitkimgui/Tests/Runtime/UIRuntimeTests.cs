@@ -13,13 +13,16 @@ namespace UitkImgui.Tests
     {
         private readonly List<InputDevice> addedDevices = new();
         private InputSettings.BackgroundBehavior originalBackgroundBehavior;
+        private InputSettings.EditorInputBehaviorInPlayMode originalEditorInputBehavior;
 
         [SetUp]
         public void SetUp()
         {
-            // Editor が前面にないとき、キーボードの入力が捨てられ、テストでキーを押せない
+            // Editor や Game ビューが前面にないとき、キーボードの入力が捨てられ、テストでキーを押せない
             originalBackgroundBehavior = InputSystem.settings.backgroundBehavior;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            originalEditorInputBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
         }
 
         [TearDown]
@@ -34,6 +37,7 @@ namespace UitkImgui.Tests
             UI.ToggleAction.RemoveAllBindingOverrides();
             UI.IsVisible.Value = true;
             InputSystem.settings.backgroundBehavior = originalBackgroundBehavior;
+            InputSystem.settings.editorInputBehaviorInPlayMode = originalEditorInputBehavior;
             // UI.AddWindow が作った DontDestroyOnLoad の GameObject を、次のテストへ持ち越さない
             var document = Object.FindAnyObjectByType<UIDocument>();
             if (document != null)
@@ -96,7 +100,6 @@ namespace UitkImgui.Tests
 
             yield return PressAndRelease(keyboard, Key.Tab);
             Assert.AreEqual(DisplayStyle.Flex, documentRoot.style.display.value, "もう一度 Tab を押しても、UI が戻らない");
-
         }
 
         [UnityTest]
@@ -113,7 +116,6 @@ namespace UitkImgui.Tests
 
             yield return PressAndRelease(keyboard, Key.F1);
             Assert.AreEqual(DisplayStyle.None, documentRoot.style.display.value, "上書きしたキーで隠れない");
-
         }
 
         [UnityTest]
