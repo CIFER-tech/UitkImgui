@@ -62,7 +62,9 @@ namespace UitkImgui
 
         private bool IsAtBottom()
         {
-            return scroll.scrollOffset.y >= BottomOffset() - 1f;
+            var bottomOffset = BottomOffset();
+            // レイアウト前は高さが NaN で、スクロールするものがないので、末尾にいるものとして扱う
+            return float.IsNaN(bottomOffset) || scroll.scrollOffset.y >= bottomOffset - 1f;
         }
 
         private void ScrollToBottomIfPending()
@@ -71,14 +73,21 @@ namespace UitkImgui
             {
                 return;
             }
+            var bottomOffset = BottomOffset();
+            if (float.IsNaN(bottomOffset))
+            {
+                // レイアウトが済むまで予約を残し、次の GeometryChangedEvent でやり直す
+                return;
+            }
             isScrollPending = false;
-            scroll.scrollOffset = new Vector2(0f, BottomOffset());
+            scroll.scrollOffset = new Vector2(0f, bottomOffset);
         }
 
         // highValue は、レイアウト直後だと、古い中身の高さのまま。高さから直接求める
         private float BottomOffset()
         {
-            return Mathf.Max(0f, scroll.contentContainer.layout.height - scroll.contentViewport.layout.height);
+            var overflowHeight = scroll.contentContainer.layout.height - scroll.contentViewport.layout.height;
+            return float.IsNaN(overflowHeight) ? float.NaN : Mathf.Max(0f, overflowHeight);
         }
 
         private void TrimOldLines()
