@@ -44,6 +44,14 @@ namespace UitkImgui
             }
         }
 
+        internal void SaveIfChanged()
+        {
+            if (hasUnsavedChanges)
+            {
+                Save();
+            }
+        }
+
         internal void Save()
         {
             var file = new WindowStateFile();

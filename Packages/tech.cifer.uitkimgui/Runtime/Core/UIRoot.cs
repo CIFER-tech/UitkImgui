@@ -13,6 +13,15 @@ namespace UitkImgui
         private GenreTabs genreTabs;
         private WindowStateStore stateStore;
 
+        // モバイルでは、バックグラウンドへ移ったあとに終了させられ、OnDestroy が呼ばれないことがある
+        private void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused)
+            {
+                stateStore?.SaveIfChanged();
+            }
+        }
+
         private void OnDestroy()
         {
             foreach (var window in windowsByKey.Values)
