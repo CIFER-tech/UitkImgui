@@ -206,13 +206,13 @@
     flex-grow: 0;
 }
 
-/* スライダのつまみと線を、行の中央へ揃える */
+/* 行の高さ 18px、つまみの高さ 12px に合わせて、線とつまみを中央へ置く。スクロールバーのスライダは縦向きなので除く */
 .uitkimgui-window .unity-base-slider__drag-container {
     align-self: stretch;
     justify-content: center;
 }
 
-.uitkimgui-window .unity-base-slider__tracker {
+.uitkimgui-window .unity-base-slider--horizontal .unity-base-slider__tracker {
     position: absolute;
     left: 0;
     right: 0;
@@ -220,7 +220,7 @@
     margin: 0;
 }
 
-.uitkimgui-window .unity-base-slider__dragger {
+.uitkimgui-window .unity-base-slider--horizontal .unity-base-slider__dragger {
     top: 2px;
     margin: 0;
 }
