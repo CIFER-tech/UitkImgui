@@ -129,13 +129,17 @@ namespace UitkImgui
 
         private void OnPanelInput(EventBase inputEvent)
         {
-            var target = inputEvent.target as VisualElement;
-            var isInsideList = target == list || list.Contains(target);
-            var isInsideHeader = target == header || header.Contains(target);
-            // 見出しのボタンは、自分で開閉するので、ここでは閉じない
-            if (isInsideList || isInsideHeader)
+            // ホイールは、見出しの上でも ScrollView を動かし、見出しだけが動いて一覧が取り残されるので、常に閉じる
+            if (inputEvent is PointerDownEvent)
             {
-                return;
+                var target = inputEvent.target as VisualElement;
+                var isInsideList = target == list || list.Contains(target);
+                var isInsideHeader = target == header || header.Contains(target);
+                // 見出しのボタンは、自分で開閉するので、ここでは閉じない
+                if (isInsideList || isInsideHeader)
+                {
+                    return;
+                }
             }
             CloseList();
         }
