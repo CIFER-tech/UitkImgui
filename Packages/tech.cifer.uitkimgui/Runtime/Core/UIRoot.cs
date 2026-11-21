@@ -39,7 +39,7 @@ namespace UitkImgui
 
             windowLayer = new VisualElement { name = "window-layer", pickingMode = PickingMode.Ignore };
             windowLayer.AddToClassList("uitkimgui-window-layer");
-            windowLayer.RegisterCallback<GeometryChangedEvent>(_ => ClampWindows());
+            windowLayer.RegisterCallback<GeometryChangedEvent>(_ => ApplyWindowBounds());
             documentRoot.Add(windowLayer);
 
             genreTabs = new GenreTabs();
@@ -49,11 +49,11 @@ namespace UitkImgui
             stateStore = new WindowStateStore(stateFilePath, TimeSpan.FromSeconds(0.5));
         }
 
-        private void ClampWindows()
+        private void ApplyWindowBounds()
         {
             foreach (var window in windowsByKey.Values)
             {
-                window.ClampToLayer();
+                window.ApplyBounds();
             }
         }
 
