@@ -48,9 +48,26 @@ namespace UitkImgui
         {
             var file = new WindowStateFile();
             file.windows.AddRange(statesByKey.Values);
-            Directory.CreateDirectory(Path.GetDirectoryName(filePath));
-            File.WriteAllText(filePath, JsonUtility.ToJson(file, true));
-            hasUnsavedChanges = false;
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(filePath));
+                // 書き込み中に中断しても、元のファイルを壊さないよう、一時ファイルを経由する
+                var temporaryPath = filePath + ".tmp";
+                File.WriteAllText(temporaryPath, JsonUtility.ToJson(file, true));
+                if (File.Exists(filePath))
+                {
+                    File.Replace(temporaryPath, filePath, null);
+                }
+                else
+                {
+                    File.Move(temporaryPath, filePath);
+                }
+                hasUnsavedChanges = false;
+            }
+            catch (IOException exception)
+            {
+                Debug.LogWarning($"UitkImgui: ウィンドウの状態を保存できない ({filePath}): {exception.Message}");
+            }
         }
 
         private void Load()
