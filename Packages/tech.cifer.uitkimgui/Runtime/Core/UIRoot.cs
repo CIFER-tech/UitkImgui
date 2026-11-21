@@ -8,10 +8,14 @@ namespace UitkImgui
 {
     internal sealed class UIRoot : MonoBehaviour
     {
+        private static readonly string[] PopupStyleSheetNames = { "UitkImgui.Tokens", "UitkImgui.Scroller", "UitkImgui.Popup" };
+
         private readonly Dictionary<string, UIWindow> windowsByKey = new();
         private VisualElement windowLayer;
         private GenreTabs genreTabs;
         private WindowStateStore stateStore;
+        private VisualElement documentRoot;
+        private readonly List<(VisualElement PanelRoot, StyleSheet StyleSheet)> addedPopupStyleSheets = new();
 
         // モバイルでは、バックグラウンドへ移ったあとに終了させられ、OnDestroy が呼ばれないことがある
         private void OnApplicationPause(bool isPaused)
@@ -30,10 +34,12 @@ namespace UitkImgui
             }
             windowsByKey.Clear();
             stateStore?.Dispose();
+            RemovePopupStyleSheets();
         }
 
         internal void Initialize(VisualElement documentRoot)
         {
+            this.documentRoot = documentRoot;
             documentRoot.pickingMode = PickingMode.Ignore;
             // 窓の USS が変数を使うので、PanelSettings のテーマが UitkImgui.tss でなくても、変数が届くようにする。
             // 「UitkImgui」だけだと、同じ名前のテーマ (.tss) と区別できないので、USS には Window を付けてある
@@ -41,7 +47,7 @@ namespace UitkImgui
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Window"));
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Controls"));
 
-            AddPopupStyleSheets(documentRoot);
+            AddPopupStyleSheets();
 
             windowLayer = new VisualElement { name = "window-layer", pickingMode = PickingMode.Ignore };
             windowLayer.AddToClassList("uitkimgui-window-layer");
@@ -56,26 +62,44 @@ namespace UitkImgui
         }
 
         // ドロップダウンの一覧は、ドキュメントの外 (パネルの直下) に出るので、テーマが UitkImgui.tss でなくても届くよう、パネルへ足す
-        private static void AddPopupStyleSheets(VisualElement documentRoot)
+        private void AddPopupStyleSheets()
         {
             if (documentRoot.panel != null)
             {
                 AddStyleSheets(documentRoot.panel.visualTree);
                 return;
             }
-            documentRoot.RegisterCallback<AttachToPanelEvent>(attachEvent => AddStyleSheets(attachEvent.destinationPanel.visualTree));
+            documentRoot.RegisterCallback<AttachToPanelEvent>(OnAttachToPanel);
         }
 
-        private static void AddStyleSheets(VisualElement panelRoot)
+        private void OnAttachToPanel(AttachToPanelEvent attachEvent)
         {
-            foreach (var name in new[] { "UitkImgui.Tokens", "UitkImgui.Scroller", "UitkImgui.Popup" })
+            AddStyleSheets(attachEvent.destinationPanel.visualTree);
+        }
+
+        private void AddStyleSheets(VisualElement panelRoot)
+        {
+            foreach (var name in PopupStyleSheetNames)
             {
                 var styleSheet = PackageResources.Load<StyleSheet>(name);
-                if (!panelRoot.styleSheets.Contains(styleSheet))
+                if (panelRoot.styleSheets.Contains(styleSheet))
                 {
-                    panelRoot.styleSheets.Add(styleSheet);
+                    continue;
                 }
+                panelRoot.styleSheets.Add(styleSheet);
+                addedPopupStyleSheets.Add((panelRoot, styleSheet));
             }
+        }
+
+        // 自分が足したものだけを外し、UIRoot がなくなったあとに、ほかの UI を塗り替え続けないようにする
+        private void RemovePopupStyleSheets()
+        {
+            documentRoot?.UnregisterCallback<AttachToPanelEvent>(OnAttachToPanel);
+            foreach (var (panelRoot, styleSheet) in addedPopupStyleSheets)
+            {
+                panelRoot.styleSheets.Remove(styleSheet);
+            }
+            addedPopupStyleSheets.Clear();
         }
 
         private void ApplyWindowBounds()
