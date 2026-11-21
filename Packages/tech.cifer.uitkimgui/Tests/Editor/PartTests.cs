@@ -66,6 +66,14 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void Slider_の初期値が範囲の外なら_Value_も範囲に収まる()
+        {
+            var slider = window.AddSlider("Value", 0f, 10f, 50f);
+
+            Assert.AreEqual(10f, slider.Value.Value, "UI だけが範囲に収まり、Value が範囲の外に残っている");
+        }
+
+        [Test]
         public void Dropdown_の_Value_は番号で_Current_は選んだ名前()
         {
             var dropdown = window.AddDropdown("Mode", new[] { "OptionA", "OptionB" });

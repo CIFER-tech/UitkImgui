@@ -24,6 +24,8 @@ namespace UitkImgui
                 {
                     slider.lowLimit = limits.minValue;
                     slider.highLimit = limits.maxValue;
+                    // UI だけが範囲に収まり、Value が範囲の外に残らないようにする
+                    Value.Value = ClampToOrder(Value.Value.x, Value.Value.y);
                     slider.SetValueWithoutNotify(Value.Value);
                 })
                 .AddTo(Disposables);

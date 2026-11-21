@@ -1,4 +1,5 @@
 using R3;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -21,6 +22,8 @@ namespace UitkImgui
                 {
                     slider.lowValue = range.minValue;
                     slider.highValue = range.maxValue;
+                    // UI だけが範囲に収まり、Value が範囲の外に残らないようにする
+                    Value.Value = Mathf.Clamp(Value.Value, range.minValue, range.maxValue);
                     slider.SetValueWithoutNotify(Value.Value);
                 })
                 .AddTo(Disposables);
