@@ -33,7 +33,8 @@ namespace UitkImgui.Editor
                 font, SamplingPointSize, AtlasPadding, GlyphRenderMode.SDFAA, AtlasSize, AtlasSize, AtlasPopulationMode.Dynamic);
             AssetDatabase.CreateAsset(fontAsset, assetPath);
 
-            // 実行時に足した文字は、アセットに残さない
+            // Dynamic なので、Editor で文字を表示すると、字形とアトラスがこのアセットへ追加される。
+            // その変更はコミットせず、必要なら Generate Resources で作り直す
             AssetDatabase.AddObjectToAsset(fontAsset.material, fontAsset);
             foreach (var atlasTexture in fontAsset.atlasTextures)
             {
