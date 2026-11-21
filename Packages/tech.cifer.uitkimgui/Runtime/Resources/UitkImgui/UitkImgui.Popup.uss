@@ -15,35 +15,6 @@
     background-color: transparent;
 }
 
-/* 一覧のスクロールバーも、窓の中と同じ細い 1 本にする */
-.unity-base-dropdown .unity-scroller__low-button,
-.unity-base-dropdown .unity-scroller__high-button {
-    display: none;
-}
-
-.unity-base-dropdown .unity-scroller {
-    border-width: 0;
-    background-color: transparent;
-}
-
-.unity-base-dropdown .unity-scroller--vertical {
-    width: 8px;
-}
-
-.unity-base-dropdown .unity-scroller .unity-base-slider__tracker {
-    width: 100%;
-    height: 100%;
-    background-color: transparent;
-}
-
-.unity-base-dropdown .unity-scroller .unity-base-slider__dragger {
-    width: 6px;
-    margin-left: 1px;
-    border-radius: 0;
-    border-width: 0;
-    background-color: var(--uitkimgui-border);
-}
-
 .unity-base-dropdown .unity-base-slider__dragger-border {
     display: none;
 }
