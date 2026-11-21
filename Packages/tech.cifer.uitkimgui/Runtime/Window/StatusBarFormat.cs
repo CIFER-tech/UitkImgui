@@ -5,6 +5,8 @@ namespace UitkImgui
 {
     internal static class StatusBarFormat
     {
+        internal const string FpsPlaceholder = "-- FPS";
+
         internal static string Clock(DateTime time)
         {
             return time.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
@@ -19,8 +21,6 @@ namespace UitkImgui
             return "Up " + hours.ToString("00", CultureInfo.InvariantCulture) + ":" + minutes.ToString("00", CultureInfo.InvariantCulture)
                 + ":" + (totalSeconds % 60).ToString("00", CultureInfo.InvariantCulture);
         }
-
-        internal const string FpsPlaceholder = "-- FPS";
 
         internal static string Fps(int framesPerSecond)
         {

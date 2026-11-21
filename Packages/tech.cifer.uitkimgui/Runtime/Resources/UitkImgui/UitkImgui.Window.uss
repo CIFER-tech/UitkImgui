@@ -75,7 +75,6 @@
     background-color: var(--uitkimgui-bg-band);
 }
 
-/* 窓名の一覧は、上詰めで、一覧の高さだけの枠にする */
 .uitkimgui-tabs__windows {
     width: 96px;
     align-self: flex-start;
