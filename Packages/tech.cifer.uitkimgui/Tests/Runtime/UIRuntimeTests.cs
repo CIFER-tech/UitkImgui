@@ -13,7 +13,9 @@ namespace UitkImgui.Tests
     {
         private readonly List<InputDevice> addedDevices = new();
         private InputSettings.BackgroundBehavior originalBackgroundBehavior;
+#if UNITY_EDITOR
         private InputSettings.EditorInputBehaviorInPlayMode originalEditorInputBehavior;
+#endif
 
         [SetUp]
         public void SetUp()
@@ -21,8 +23,10 @@ namespace UitkImgui.Tests
             // Editor や Game ビューが前面にないとき、キーボードの入力が捨てられ、テストでキーを押せない
             originalBackgroundBehavior = InputSystem.settings.backgroundBehavior;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
             originalEditorInputBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
         }
 
         [TearDown]
@@ -37,7 +41,9 @@ namespace UitkImgui.Tests
             UI.ToggleAction.RemoveAllBindingOverrides();
             UI.IsVisible.Value = true;
             InputSystem.settings.backgroundBehavior = originalBackgroundBehavior;
+#if UNITY_EDITOR
             InputSystem.settings.editorInputBehaviorInPlayMode = originalEditorInputBehavior;
+#endif
             // UI.AddWindow が作った DontDestroyOnLoad の GameObject を、次のテストへ持ち越さない
             var document = Object.FindAnyObjectByType<UIDocument>();
             if (document != null)
