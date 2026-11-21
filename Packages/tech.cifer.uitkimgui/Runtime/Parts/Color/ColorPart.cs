@@ -21,7 +21,7 @@ namespace UitkImgui
             };
             foreach (var field in channelFields)
             {
-                field.AddManipulator(NumberDragManipulator.ForFloat(field));
+                field.AddManipulator(NumberDragManipulator.ForUnitRange(field));
                 field.RegisterValueChangedCallback(_ => Value.Value = ReadChannels());
             }
 
