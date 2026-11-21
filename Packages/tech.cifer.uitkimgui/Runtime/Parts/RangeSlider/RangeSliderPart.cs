@@ -1,3 +1,4 @@
+using System;
 using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -39,7 +40,7 @@ namespace UitkImgui
                 .AddTo(Disposables);
             lowerField.RegisterValueChangedCallback(changeEvent => Value.Value = ClampToOrder(changeEvent.newValue, Value.Value.y));
             upperField.RegisterValueChangedCallback(changeEvent => Value.Value = ClampToOrder(Value.Value.x, changeEvent.newValue));
-            BindCurrent(Value.Select(value => $"{value.x:0.###} - {value.y:0.###}"));
+            BindCurrent(Value.Select(value => FormattableString.Invariant($"{value.x:0.###} - {value.y:0.###}")));
         }
 
         private Vector2 ClampToOrder(float lower, float upper)

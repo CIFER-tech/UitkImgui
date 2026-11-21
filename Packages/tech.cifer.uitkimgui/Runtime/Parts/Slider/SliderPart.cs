@@ -1,3 +1,4 @@
+using System.Globalization;
 using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -28,7 +29,7 @@ namespace UitkImgui
                 })
                 .AddTo(Disposables);
             BindField(slider);
-            BindCurrent(Value.Select(value => value.ToString("0.###")));
+            BindCurrent(Value.Select(value => value.ToString("0.###", CultureInfo.InvariantCulture)));
         }
     }
 }
