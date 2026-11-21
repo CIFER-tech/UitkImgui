@@ -23,6 +23,8 @@ namespace UitkImgui
             list.style.display = DisplayStyle.None;
             header = Root.Q<Button>("header");
             header.clicked += ToggleList;
+            // 開いたあとに、見出しの位置や大きさが変わると、一覧だけが取り残される
+            header.RegisterCallback<GeometryChangedEvent>(_ => CloseList());
 
             Options = BindProperty(options);
             Options.Subscribe(names =>
@@ -79,8 +81,9 @@ namespace UitkImgui
             // 窓の外へ広がる一覧が、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
             host.BringToFront();
             var headerBounds = host.WorldToLocal(header.worldBound);
-            list.style.left = headerBounds.x;
-            list.style.top = headerBounds.yMax;
+            // 絶対配置の座標は、枠の内側から測るので、枠の太さのぶんを引く
+            list.style.left = headerBounds.x - host.resolvedStyle.borderLeftWidth;
+            list.style.top = headerBounds.yMax - host.resolvedStyle.borderTopWidth;
             list.style.width = headerBounds.width;
             list.RemoveFromHierarchy();
             host.Add(list);
