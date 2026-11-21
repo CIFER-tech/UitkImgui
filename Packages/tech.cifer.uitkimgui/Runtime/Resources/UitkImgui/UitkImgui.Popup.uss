@@ -6,8 +6,8 @@
 .unity-base-dropdown__container-outer {
     border-width: 1px;
     border-radius: 0;
-    border-color: rgb(58, 58, 68);
-    background-color: rgb(27, 27, 31);
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-popup);
 }
 
 .unity-base-dropdown__container-inner {
@@ -41,7 +41,7 @@
     margin-left: 1px;
     border-radius: 0;
     border-width: 0;
-    background-color: rgb(58, 58, 68);
+    background-color: var(--uitkimgui-border);
 }
 
 .unity-base-dropdown .unity-base-slider__dragger-border {
@@ -50,15 +50,15 @@
 
 .unity-base-dropdown__item {
     min-height: 0;
-    height: 18px;
+    height: var(--uitkimgui-row-height);
     padding: 0 4px;
     border-radius: 0;
-    color: rgb(207, 207, 212);
-    font-size: 11px;
+    color: var(--uitkimgui-text);
+    font-size: var(--uitkimgui-font-size);
 }
 
 .unity-base-dropdown__item:hover {
-    background-color: rgb(91, 141, 239);
+    background-color: var(--uitkimgui-bg-button-active);
 }
 
 .unity-base-dropdown__checkmark {
@@ -70,12 +70,12 @@
 
 .unity-base-dropdown__item--selected .unity-base-dropdown__checkmark,
 .unity-base-dropdown__checkmark:checked {
-    background-color: rgb(91, 141, 239);
+    background-color: var(--uitkimgui-bg-button-active);
 }
 
 .unity-base-dropdown__label {
     margin: 0;
     padding: 0;
-    color: rgb(207, 207, 212);
-    font-size: 11px;
+    color: var(--uitkimgui-text);
+    font-size: var(--uitkimgui-font-size);
 }
