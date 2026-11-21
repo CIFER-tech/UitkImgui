@@ -74,6 +74,11 @@ namespace UitkImgui
 
         protected override void UnregisterCallbacksFromTarget()
         {
+            // ドラッグ中に窓が閉じたりパーツが破棄されたりしても、捕捉を残さない
+            if (activePointerId >= 0)
+            {
+                EndTracking(activePointerId);
+            }
             target.UnregisterCallback<PointerDownEvent>(OnPointerDown, TrickleDown.TrickleDown);
             target.UnregisterCallback<PointerMoveEvent>(OnPointerMove, TrickleDown.TrickleDown);
             target.UnregisterCallback<PointerUpEvent>(OnPointerUp, TrickleDown.TrickleDown);
