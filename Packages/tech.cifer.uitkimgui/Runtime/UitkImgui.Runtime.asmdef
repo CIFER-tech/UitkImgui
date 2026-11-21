@@ -3,7 +3,8 @@
   "rootNamespace": "UitkImgui",
   "references": [
     "R3.Unity",
-    "UniTask"
+    "UniTask",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
