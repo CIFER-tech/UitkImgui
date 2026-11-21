@@ -1,29 +1,35 @@
 /*
  * スクロールバーは、窓の中と、窓の外に出るドロップダウンの一覧の両方にあるので、
- * 窓のクラスに限らず、テーマとして塗り直す。
+ * 窓と一覧のどちらかの中だけに限って、テーマとして塗り直す。ホストのアプリのスクロールバーは変えない。
  */
 
-.unity-scroller__low-button,
-.unity-scroller__high-button {
+.uitkimgui-window .unity-scroller__low-button,
+.unity-base-dropdown .unity-scroller__low-button,
+.uitkimgui-window .unity-scroller__high-button,
+.unity-base-dropdown .unity-scroller__high-button {
     display: none;
 }
 
-.unity-scroller {
+.uitkimgui-window .unity-scroller,
+.unity-base-dropdown .unity-scroller {
     border-width: 0;
     background-color: transparent;
 }
 
-.unity-scroller--vertical {
+.uitkimgui-window .unity-scroller--vertical,
+.unity-base-dropdown .unity-scroller--vertical {
     width: 8px;
 }
 
-.unity-scroller .unity-base-slider__tracker {
+.uitkimgui-window .unity-scroller .unity-base-slider__tracker,
+.unity-base-dropdown .unity-scroller .unity-base-slider__tracker {
     width: 100%;
     height: 100%;
     background-color: transparent;
 }
 
-.unity-scroller .unity-base-slider__dragger {
+.uitkimgui-window .unity-scroller .unity-base-slider__dragger,
+.unity-base-dropdown .unity-scroller .unity-base-slider__dragger {
     width: 6px;
     margin-left: 1px;
     border-width: 0;
@@ -31,10 +37,12 @@
     background-color: var(--uitkimgui-border);
 }
 
-.unity-scroller .unity-base-slider__dragger:hover {
+.uitkimgui-window .unity-scroller .unity-base-slider__dragger:hover,
+.unity-base-dropdown .unity-scroller .unity-base-slider__dragger:hover {
     background-color: var(--uitkimgui-bg-button-hover);
 }
 
-.unity-scroller .unity-base-slider__dragger-border {
+.uitkimgui-window .unity-scroller .unity-base-slider__dragger-border,
+.unity-base-dropdown .unity-scroller .unity-base-slider__dragger-border {
     display: none;
 }
