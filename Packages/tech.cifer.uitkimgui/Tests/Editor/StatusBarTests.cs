@@ -49,6 +49,16 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void 時刻は_60_秒の倍数のあいだ_Tick_がなくても更新する()
+        {
+            statusBar.Tick(new DateTime(2026, 11, 21, 10, 0, 5), 0d, 0.016f);
+
+            statusBar.Tick(new DateTime(2026, 11, 21, 10, 3, 5), 0d, 0.016f);
+
+            Assert.AreEqual("10:03:05", statusBar.Clock.Current.CurrentValue);
+        }
+
+        [Test]
         public void FPS_は_0_5_秒たってから整数で出す()
         {
             var now = new DateTime(2026, 11, 21, 14, 30, 59);

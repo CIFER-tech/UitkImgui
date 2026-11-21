@@ -9,7 +9,7 @@ namespace UitkImgui
         private const float FpsWindowSeconds = 0.5f;
 
         private readonly List<UIPart> parts = new();
-        private int lastClockSecond = -1;
+        private long lastClockSecond = -1;
         private long lastUptimeSecond = -1;
         private int frameCount;
         private float fpsElapsedSeconds;
@@ -54,9 +54,11 @@ namespace UitkImgui
         // 文字列を作るのは、表示が変わるときだけ。毎フレームは、数を数えるだけにする
         internal void Tick(DateTime now, double uptimeSeconds, float unscaledDeltaSeconds)
         {
-            if (now.Second != lastClockSecond)
+            // 秒の欄どうしの比較だと、60 秒の倍数のあいだ Tick がなかったとき、古い時刻が残る
+            var clockSecond = now.Ticks / TimeSpan.TicksPerSecond;
+            if (clockSecond != lastClockSecond)
             {
-                lastClockSecond = now.Second;
+                lastClockSecond = clockSecond;
                 Clock.Label.Value = StatusBarFormat.Clock(now);
             }
 
