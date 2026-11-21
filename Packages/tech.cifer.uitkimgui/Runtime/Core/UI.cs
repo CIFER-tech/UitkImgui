@@ -7,7 +7,7 @@ namespace UitkImgui
     {
         private static UIRoot root;
 
-        // 最初の AddWindow より前に設定したときだけ反映される
+        // 最初の AddWindow か StatusBar より前に設定したときだけ反映される
         public static PanelSettings PanelSettings { get; set; }
 
         // 上の帯。最初に使われたときに、UI を作る
