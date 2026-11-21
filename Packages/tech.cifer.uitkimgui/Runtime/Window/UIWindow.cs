@@ -17,6 +17,8 @@ namespace UitkImgui
         private const float FirstWindowTop = 16f;
         // 画面端に寄せたとき、つかんで戻せるように残すタイトルバーの大きさ
         private const float GrabMargin = 48f;
+        // 名前に使われない文字にして、("a/b", "c") と ("a", "b/c") を区別する
+        private const char KeySeparator = '\u001f';
 
         private readonly CompositeDisposable disposables = new();
         private readonly Subject<Unit> boundsChangedSubject = new();
@@ -96,7 +98,7 @@ namespace UitkImgui
 
         internal static string MakeKey(string genreName, string windowName)
         {
-            return genreName + "/" + windowName;
+            return genreName + KeySeparator + windowName;
         }
 
         private void NotifyBoundsChanged()

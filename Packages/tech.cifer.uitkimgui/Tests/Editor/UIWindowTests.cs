@@ -21,9 +21,12 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Key_はジャンル名とウィンドウ名をつなぐ()
+        public void Key_はスラッシュを含む名前でも別のウィンドウを区別する()
         {
-            Assert.AreEqual("Camera/Exposure", window.Key);
+            using var first = new UIWindow("a/b", "c", 0);
+            using var second = new UIWindow("a", "b/c", 0);
+
+            Assert.AreNotEqual(first.Key, second.Key);
         }
 
         [Test]
