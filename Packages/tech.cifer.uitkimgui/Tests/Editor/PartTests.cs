@@ -55,6 +55,17 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void Slider_の_Value_を範囲の外へ直接書いても範囲に収まる()
+        {
+            var slider = window.AddSlider("Value", 0f, 10f, 5f);
+
+            slider.Value.Value = 100f;
+
+            Assert.AreEqual(10f, slider.Value.Value);
+            Assert.AreEqual("10", slider.Current.CurrentValue);
+        }
+
+        [Test]
         public void Slider_の最大を後から変えられる()
         {
             var max = new ReactiveProperty<float>(10f);

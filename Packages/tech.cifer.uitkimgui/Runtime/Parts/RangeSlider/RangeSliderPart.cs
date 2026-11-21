@@ -33,12 +33,23 @@ namespace UitkImgui
                     slider.SetValueWithoutNotify(Value.Value);
                 })
                 .AddTo(Disposables);
+            // Value を直接書かれて範囲の外になったときも、UI と同じく範囲に収める
+            Value.Subscribe(value =>
+                {
+                    var clamped = ClampToOrder(value.x, value.y);
+                    if (clamped != value)
+                    {
+                        Value.Value = clamped;
+                    }
+                })
+                .AddTo(Disposables);
             BindField(slider);
 
             Value.Subscribe(_ => ShowFieldValues()).AddTo(Disposables);
             lowerField.RegisterValueChangedCallback(changeEvent => SetValueFromField(changeEvent.newValue, Value.Value.y));
             upperField.RegisterValueChangedCallback(changeEvent => SetValueFromField(Value.Value.x, changeEvent.newValue));
-            BindCurrent(Value.Select(value => FormattableString.Invariant($"{value.x:0.###} - {value.y:0.###}")));
+            // 範囲に収める入れ子の通知で、古い値があとから届くので、通知された値ではなく今の Value から作る
+            BindCurrent(Value.Select(_ => FormattableString.Invariant($"{Value.Value.x:0.###} - {Value.Value.y:0.###}")));
         }
 
         // 範囲の外の数値を入力されて Value が変わらないときは、Value が流れず、欄だけが入力のまま残る

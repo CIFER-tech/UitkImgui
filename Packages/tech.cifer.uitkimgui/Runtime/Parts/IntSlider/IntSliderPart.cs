@@ -29,8 +29,19 @@ namespace UitkImgui
                     slider.SetValueWithoutNotify(Value.Value);
                 })
                 .AddTo(Disposables);
+            // Value を直接書かれて範囲の外になったときも、UI と同じく範囲に収める
+            Value.Subscribe(value =>
+                {
+                    var clamped = Mathf.Clamp(value, Mathf.Min(Min.Value, Max.Value), Mathf.Max(Min.Value, Max.Value));
+                    if (clamped != value)
+                    {
+                        Value.Value = clamped;
+                    }
+                })
+                .AddTo(Disposables);
             BindField(slider);
-            BindCurrent(Value.Select(value => value.ToString()));
+            // 範囲に収める入れ子の通知で、古い値があとから届くので、通知された値ではなく今の Value から作る
+            BindCurrent(Value.Select(_ => Value.Value.ToString()));
         }
     }
 }
