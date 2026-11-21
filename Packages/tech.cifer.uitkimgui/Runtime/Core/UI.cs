@@ -31,7 +31,16 @@ namespace UitkImgui
             var newRoot = rootObject.AddComponent<UIRoot>();
             rootObject.SetActive(true);
 
-            newRoot.Initialize(document.rootVisualElement);
+            try
+            {
+                newRoot.Initialize(document.rootVisualElement);
+            }
+            catch
+            {
+                // 失敗した状態で残すと、次の AddWindow がもう 1 つ作ってしまう
+                Object.Destroy(rootObject);
+                throw;
+            }
             return newRoot;
         }
     }
