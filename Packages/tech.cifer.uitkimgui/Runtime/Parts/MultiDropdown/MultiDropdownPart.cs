@@ -41,17 +41,10 @@ namespace UitkImgui
             Disposable.Create(CloseList).AddTo(Disposables);
 
             // 開いた一覧は Root の外にあり、Visible と Interactable が掛かる対象から外れるので、閉じる
-            Visible.Subscribe(isVisible =>
+            Visible.CombineLatest(Interactable, (isVisible, isInteractable) => isVisible && isInteractable)
+                .Subscribe(isAvailable =>
                 {
-                    if (!isVisible)
-                    {
-                        CloseList();
-                    }
-                })
-                .AddTo(Disposables);
-            Interactable.Subscribe(isInteractable =>
-                {
-                    if (!isInteractable)
+                    if (!isAvailable)
                     {
                         CloseList();
                     }
