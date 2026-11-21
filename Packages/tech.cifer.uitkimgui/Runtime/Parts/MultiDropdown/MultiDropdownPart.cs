@@ -70,31 +70,42 @@ namespace UitkImgui
         // 他のパーツを押し下げず、ScrollView にも切られないよう、窓の直下へ移して重ねる
         private void OpenList()
         {
-            var windowRoot = Root.parent;
-            while (windowRoot != null && !windowRoot.ClassListContains("uitkimgui-window"))
-            {
-                windowRoot = windowRoot.parent;
-            }
-            if (windowRoot == null)
+            var host = FindOverlayHost();
+            if (host == null)
             {
                 return;
             }
 
             // 窓の外へ広がる一覧が、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
-            windowRoot.BringToFront();
-            var headerBounds = windowRoot.WorldToLocal(header.worldBound);
+            host.BringToFront();
+            var headerBounds = host.WorldToLocal(header.worldBound);
             list.style.left = headerBounds.x;
             list.style.top = headerBounds.yMax;
             list.style.width = headerBounds.width;
             list.RemoveFromHierarchy();
-            windowRoot.Add(list);
+            host.Add(list);
             list.style.display = DisplayStyle.Flex;
             isListOpen = true;
 
             // 窓の外を押したときと、窓をスクロールしたときは、一覧だけが取り残されないよう閉じる
-            panelRoot = windowRoot.panel?.visualTree;
+            panelRoot = host.panel?.visualTree;
             panelRoot?.RegisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
             panelRoot?.RegisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
+        }
+
+        // 窓の外 (上の帯など) にあるパーツでも開けるよう、窓がなければ、いちばん上の親へ重ねる
+        private VisualElement FindOverlayHost()
+        {
+            VisualElement topmost = null;
+            for (var ancestor = Root.parent; ancestor != null; ancestor = ancestor.parent)
+            {
+                if (ancestor.ClassListContains("uitkimgui-window"))
+                {
+                    return ancestor;
+                }
+                topmost = ancestor;
+            }
+            return topmost;
         }
 
         private void CloseList()
@@ -116,8 +127,10 @@ namespace UitkImgui
         private void OnPanelInput(EventBase inputEvent)
         {
             var target = inputEvent.target as VisualElement;
+            var isInsideList = target == list || list.Contains(target);
+            var isInsideHeader = target == header || header.Contains(target);
             // 見出しのボタンは、自分で開閉するので、ここでは閉じない
-            if (target != null && (target == list || target == header || list.Contains(target) || header.Contains(target)))
+            if (isInsideList || isInsideHeader)
             {
                 return;
             }
