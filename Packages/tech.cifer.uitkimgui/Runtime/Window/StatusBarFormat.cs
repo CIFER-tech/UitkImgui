@@ -12,7 +12,6 @@ namespace UitkImgui
             return time.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
         }
 
-        // 24 時間を超えても、日に繰り上げず、時間の桁を増やす
         internal static string Uptime(double seconds)
         {
             var totalSeconds = (long)Math.Max(seconds, 0d);

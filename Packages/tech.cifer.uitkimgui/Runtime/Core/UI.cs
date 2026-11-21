@@ -10,7 +10,6 @@ namespace UitkImgui
         // 最初の AddWindow か StatusBar より前に設定したときだけ反映される
         public static PanelSettings PanelSettings { get; set; }
 
-        // 上の帯。最初に使われたときに、UI を作る
         public static StatusBar StatusBar => GetRoot().StatusBar;
 
         public static UIWindow AddWindow(string genreName, string windowName)

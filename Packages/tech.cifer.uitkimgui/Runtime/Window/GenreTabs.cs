@@ -9,7 +9,6 @@ namespace UitkImgui
     {
         private const string SelectedClass = "uitkimgui-tabs__genre--selected";
         private const string ShownClass = "uitkimgui-tabs__window-button--shown";
-        // 回した文字の前後に空ける長さ
         private const float GenreButtonPadding = 8f;
 
         private readonly ScrollView genreColumn;
