@@ -71,7 +71,7 @@ Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unit
 
 ## パーツを足す
 
-`Runtime/Parts/<名前>/` に専用クラスと Add 系メソッド、`Runtime/Resources/UitkImgui/Parts/<名前>.uxml` に UXML を置く。スタイルは `UitkImgui.uss` に足す。
+`Runtime/Parts/<名前>/` に専用クラスと Add 系メソッド、`Runtime/Resources/UitkImgui/Parts/<名前>.uxml` に UXML を置く。スタイルは、窓の構造なら `UitkImgui.Window.uss`、既定のテーマの塗り直しなら `UitkImgui.Controls.uss` に足す。色と大きさの変数は `UitkImgui.Tokens.uss` にある。
 
 ## フォント
 
