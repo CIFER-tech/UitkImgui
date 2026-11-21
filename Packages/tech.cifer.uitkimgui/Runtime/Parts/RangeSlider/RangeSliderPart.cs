@@ -26,8 +26,8 @@ namespace UitkImgui
             Min.CombineLatest(Max, (minValue, maxValue) => (minValue, maxValue))
                 .Subscribe(limits =>
                 {
-                    slider.lowLimit = limits.minValue;
-                    slider.highLimit = limits.maxValue;
+                    slider.lowLimit = Mathf.Min(limits.minValue, limits.maxValue);
+                    slider.highLimit = Mathf.Max(limits.minValue, limits.maxValue);
                     // UI だけが範囲に収まり、Value が範囲の外に残らないようにする
                     Value.Value = ClampToOrder(Value.Value.x, Value.Value.y);
                     slider.SetValueWithoutNotify(Value.Value);
@@ -56,8 +56,11 @@ namespace UitkImgui
 
         private Vector2 ClampToOrder(float lower, float upper)
         {
-            var clampedLower = Mathf.Clamp(lower, Min.Value, Max.Value);
-            var clampedUpper = Mathf.Clamp(upper, clampedLower, Max.Value);
+            // Min と Max を順に変える途中で逆になっても、範囲の端が入れ替わるだけにする
+            var lowest = Mathf.Min(Min.Value, Max.Value);
+            var highest = Mathf.Max(Min.Value, Max.Value);
+            var clampedLower = Mathf.Clamp(lower, lowest, highest);
+            var clampedUpper = Mathf.Clamp(upper, clampedLower, highest);
             return new Vector2(clampedLower, clampedUpper);
         }
     }

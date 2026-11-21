@@ -21,10 +21,13 @@ namespace UitkImgui
             Min.CombineLatest(Max, (minValue, maxValue) => (minValue, maxValue))
                 .Subscribe(range =>
                 {
-                    slider.lowValue = range.minValue;
-                    slider.highValue = range.maxValue;
+                    // Min と Max を順に変える途中で逆になっても、範囲の端が入れ替わるだけにする
+                    var lowest = Mathf.Min(range.minValue, range.maxValue);
+                    var highest = Mathf.Max(range.minValue, range.maxValue);
+                    slider.lowValue = lowest;
+                    slider.highValue = highest;
                     // UI だけが範囲に収まり、Value が範囲の外に残らないようにする
-                    Value.Value = Mathf.Clamp(Value.Value, range.minValue, range.maxValue);
+                    Value.Value = Mathf.Clamp(Value.Value, lowest, highest);
                     slider.SetValueWithoutNotify(Value.Value);
                 })
                 .AddTo(Disposables);
