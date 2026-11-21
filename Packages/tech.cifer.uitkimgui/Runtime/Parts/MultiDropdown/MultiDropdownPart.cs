@@ -10,6 +10,8 @@ namespace UitkImgui
         private const string NoneText = "-";
 
         private readonly VisualElement list;
+        private readonly Button header;
+        private VisualElement panelRoot;
         private bool isListOpen;
 
         public ReactiveProperty<IReadOnlyList<string>> Options { get; }
@@ -19,7 +21,7 @@ namespace UitkImgui
         {
             list = Root.Q("list");
             list.style.display = DisplayStyle.None;
-            var header = Root.Q<Button>("header");
+            header = Root.Q<Button>("header");
             header.clicked += ToggleList;
 
             Options = BindProperty(options);
@@ -34,13 +36,74 @@ namespace UitkImgui
             BindCurrent(Value.CombineLatest(Options, (indices, names) => OptionNames.Pick(names, indices)));
             Current.Subscribe(names => header.text = names.Count > 0 ? string.Join(", ", names) : NoneText)
                 .AddTo(Disposables);
+            Disposable.Create(CloseList).AddTo(Disposables);
         }
 
-        // 選択肢の一覧は、ScrollView に切られないよう、ウィンドウ内にそのまま広げる
-        private void ToggleList()
+        internal void ToggleList()
         {
-            isListOpen = !isListOpen;
-            list.style.display = isListOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            if (isListOpen)
+            {
+                CloseList();
+                return;
+            }
+            OpenList();
+        }
+
+        // 他のパーツを押し下げず、ScrollView にも切られないよう、窓の直下へ移して重ねる
+        private void OpenList()
+        {
+            var windowRoot = Root.parent;
+            while (windowRoot != null && !windowRoot.ClassListContains("uitkimgui-window"))
+            {
+                windowRoot = windowRoot.parent;
+            }
+            if (windowRoot == null)
+            {
+                return;
+            }
+
+            // 窓の外へ広がる一覧が、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
+            windowRoot.BringToFront();
+            var headerBounds = windowRoot.WorldToLocal(header.worldBound);
+            list.style.left = headerBounds.x;
+            list.style.top = headerBounds.yMax;
+            list.style.width = headerBounds.width;
+            list.RemoveFromHierarchy();
+            windowRoot.Add(list);
+            list.style.display = DisplayStyle.Flex;
+            isListOpen = true;
+
+            // 窓の外を押したときと、窓をスクロールしたときは、一覧だけが取り残されないよう閉じる
+            panelRoot = windowRoot.panel?.visualTree;
+            panelRoot?.RegisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
+            panelRoot?.RegisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
+        }
+
+        private void CloseList()
+        {
+            if (!isListOpen)
+            {
+                return;
+            }
+
+            isListOpen = false;
+            panelRoot?.UnregisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
+            panelRoot?.UnregisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
+            panelRoot = null;
+            list.style.display = DisplayStyle.None;
+            list.RemoveFromHierarchy();
+            Root.Add(list);
+        }
+
+        private void OnPanelInput(EventBase inputEvent)
+        {
+            var target = inputEvent.target as VisualElement;
+            // 見出しのボタンは、自分で開閉するので、ここでは閉じない
+            if (target != null && (target == list || target == header || list.Contains(target) || header.Contains(target)))
+            {
+                return;
+            }
+            CloseList();
         }
 
         private void Rebuild(IReadOnlyList<string> names)

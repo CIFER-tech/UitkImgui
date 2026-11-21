@@ -189,7 +189,11 @@
 }
 
 .uitkimgui-multidropdown__list {
-    padding-left: 8px;
+    position: absolute;
+    padding: 2px 4px;
+    border-width: 1px;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-input);
 }
 
 .uitkimgui-separator {
