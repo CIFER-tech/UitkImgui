@@ -18,8 +18,9 @@ namespace UitkImgui
         {
             this.filePath = filePath;
             Load();
-            // 操作のたびに書かず、止まってから 1 回だけ書く
-            changedSubject.Debounce(saveDelay).Subscribe(_ => Save()).AddTo(disposables);
+            // 操作のたびに書かず、止まってから 1 回だけ書く。
+            // 一時停止のメニューなどで timeScale が 0 でも保存が進むよう、実時間で数える
+            changedSubject.Debounce(saveDelay, UnityTimeProvider.UpdateIgnoreTimeScale).Subscribe(_ => Save()).AddTo(disposables);
         }
 
         internal void Attach(UIWindow window)
