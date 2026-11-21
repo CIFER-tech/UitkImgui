@@ -39,6 +39,7 @@ namespace UitkImgui
                 return;
             }
 
+            // 描画の座標は枠の左上が原点なので、枠線や余白のぶん、中身の領域の位置を足す
             var area = canvas.contentRect;
             var beginTime = curve[0].time;
             var endTime = curve[curve.length - 1].time;
@@ -58,8 +59,8 @@ namespace UitkImgui
             {
                 var ratio = i / (float)SampleCount;
                 var value = curve.Evaluate(Mathf.Lerp(beginTime, endTime, ratio));
-                var x = Mathf.Lerp(Padding, area.width - Padding, ratio);
-                var y = Mathf.Lerp(area.height - Padding, Padding, (value - minValue) / valueSpan);
+                var x = area.x + Mathf.Lerp(Padding, area.width - Padding, ratio);
+                var y = area.y + Mathf.Lerp(area.height - Padding, Padding, (value - minValue) / valueSpan);
                 if (i == 0)
                 {
                     painter.MoveTo(new Vector2(x, y));
@@ -82,12 +83,12 @@ namespace UitkImgui
                 return;
             }
 
-            var y = Mathf.Lerp(area.height - Padding, Padding, zeroRatio);
+            var y = area.y + Mathf.Lerp(area.height - Padding, Padding, zeroRatio);
             painter.lineWidth = 1f;
             painter.strokeColor = ZeroLineColor;
             painter.BeginPath();
-            painter.MoveTo(new Vector2(Padding, y));
-            painter.LineTo(new Vector2(area.width - Padding, y));
+            painter.MoveTo(new Vector2(area.x + Padding, y));
+            painter.LineTo(new Vector2(area.x + area.width - Padding, y));
             painter.Stroke();
         }
 
