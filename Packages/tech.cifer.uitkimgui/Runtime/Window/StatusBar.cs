@@ -27,6 +27,11 @@ namespace UitkImgui
             Clock = Add(new LabelPart(string.Empty));
             Uptime = Add(new LabelPart(string.Empty));
             Fps = Add(new LabelPart(string.Empty));
+
+            // 最初の Tick までの間、帯が空に見えないようにする。FPS は 0.5 秒たつまで値がない
+            Clock.Label.Value = StatusBarFormat.Clock(DateTime.Now);
+            Uptime.Label.Value = StatusBarFormat.Uptime(0d);
+            Fps.Label.Value = StatusBarFormat.FpsPlaceholder;
         }
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart

@@ -53,15 +53,13 @@ namespace UitkImgui.Tests
         {
             var now = new DateTime(2026, 11, 21, 14, 30, 59);
 
-            for (var i = 0; i < 29; i++)
-            {
-                statusBar.Tick(now, 0d, 1f / 60f);
-            }
-            Assert.IsTrue(string.IsNullOrEmpty(statusBar.Fps.Current.CurrentValue), "0.5 秒たつ前に FPS が出ている");
+            // 2 進数で正確に足せる 0.25 秒で、0.5 秒の境目を確かめる
+            statusBar.Tick(now, 0d, 0.25f);
+            Assert.AreEqual("-- FPS", statusBar.Fps.Current.CurrentValue, "0.5 秒たつ前に FPS が出ている");
 
-            statusBar.Tick(now, 0d, 1f / 60f);
+            statusBar.Tick(now, 0d, 0.25f);
 
-            Assert.AreEqual("60 FPS", statusBar.Fps.Current.CurrentValue);
+            Assert.AreEqual("4 FPS", statusBar.Fps.Current.CurrentValue);
         }
 
         [Test]

@@ -20,6 +20,8 @@ namespace UitkImgui
                 + ":" + (totalSeconds % 60).ToString("00", CultureInfo.InvariantCulture);
         }
 
+        internal const string FpsPlaceholder = "-- FPS";
+
         internal static string Fps(int framesPerSecond)
         {
             return framesPerSecond.ToString(CultureInfo.InvariantCulture) + " FPS";
