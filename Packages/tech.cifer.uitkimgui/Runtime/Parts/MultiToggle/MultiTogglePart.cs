@@ -10,6 +10,7 @@ namespace UitkImgui
         private readonly List<ReactiveProperty<bool>> values = new();
         // 選択肢を作り直すたびに、古い Toggle への購読だけを捨てる
         private readonly CompositeDisposable itemSubscriptions = new();
+        private bool isRebuilding;
 
         public ReactiveProperty<IReadOnlyList<string>> Options { get; }
         public IReadOnlyList<ReactiveProperty<bool>> Values => values;
@@ -18,6 +19,7 @@ namespace UitkImgui
             : base("MultiToggle", label)
         {
             Disposables.Add(itemSubscriptions);
+            Disposables.Add(Disposable.Create(DisposeValues));
             row = Root.Q("row");
             Options = BindProperty(options);
             Options.Subscribe(Rebuild).AddTo(Disposables);
@@ -25,6 +27,7 @@ namespace UitkImgui
 
         private void Rebuild(IReadOnlyList<string> names)
         {
+            isRebuilding = true;
             itemSubscriptions.Clear();
             row.Clear();
             while (values.Count > names.Count)
@@ -41,6 +44,8 @@ namespace UitkImgui
             {
                 AddToggle(names[i], values[i]);
             }
+            // 項目ごとの購読が最初の値を流すたびに作り直さず、最後に 1 回だけ更新する
+            isRebuilding = false;
             UpdateCurrent(names);
         }
 
@@ -52,10 +57,21 @@ namespace UitkImgui
             value.Subscribe(isOn =>
                 {
                     toggle.SetValueWithoutNotify(isOn);
-                    UpdateCurrent(Options.Value);
+                    if (!isRebuilding)
+                    {
+                        UpdateCurrent(Options.Value);
+                    }
                 })
                 .AddTo(itemSubscriptions);
             row.Add(toggle);
+        }
+
+        private void DisposeValues()
+        {
+            foreach (var value in values)
+            {
+                value.Dispose();
+            }
         }
 
         private void UpdateCurrent(IReadOnlyList<string> names)
