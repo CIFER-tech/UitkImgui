@@ -80,7 +80,8 @@ namespace UitkImgui
                 return;
             }
             isScrollPending = false;
-            // ScrollView が highValue を更新するのは、この処理のあと。先に広げないと、古い highValue で止められる
+            // ScrollView が highValue を更新するのは、この処理のあと。先に広げないと、古い highValue で止められる。
+            // ScrollView の内部の順序に頼るので、Unity が変わったときは、PlayMode のテストで確かめる (6000.6.9f1 で確認)
             scroll.verticalScroller.highValue = bottomOffset;
             scroll.scrollOffset = new Vector2(0f, bottomOffset);
         }
