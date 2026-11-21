@@ -173,8 +173,15 @@ namespace UitkImgui
             {
                 if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(TextInputBaseField<>))
                 {
-                    // 読み取り専用の欄は、入力できないので、入力中とは見なさない
-                    return type.GetProperty("isReadOnly")?.GetValue(element) is not true;
+                    // 読み取り専用の欄は、入力できないので、入力中とは見なさない。内側の入力の要素が、読み取り専用かを持つ
+                    foreach (var inner in element.Query<VisualElement>().Build())
+                    {
+                        if (inner is ITextEdition edition)
+                        {
+                            return !edition.isReadOnly;
+                        }
+                    }
+                    return true;
                 }
             }
             return false;
