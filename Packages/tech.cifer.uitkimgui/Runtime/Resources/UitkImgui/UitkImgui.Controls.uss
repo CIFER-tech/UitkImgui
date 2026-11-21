@@ -122,7 +122,14 @@
     display: none;
 }
 
+.uitkimgui-window .unity-progress-bar {
+    align-self: center;
+    height: 12px;
+}
+
 .uitkimgui-window .unity-progress-bar__container {
+    min-height: 0;
+    height: 100%;
     margin: 0;
     padding: 0;
 }
