@@ -89,7 +89,13 @@ namespace UitkImgui
         // highValue は、レイアウト直後だと、古い中身の高さのまま。高さから直接求める
         private float BottomOffset()
         {
-            var overflowHeight = scroll.contentContainer.layout.height - scroll.contentViewport.layout.height;
+            var viewportHeight = scroll.contentViewport.layout.height;
+            // 閉じた窓や、まだ大きさのない状態では、高さが 0 や NaN。このときの値でスクロールせず、レイアウトを待つ
+            if (float.IsNaN(viewportHeight) || viewportHeight <= 0f)
+            {
+                return float.NaN;
+            }
+            var overflowHeight = scroll.contentContainer.layout.height - viewportHeight;
             return float.IsNaN(overflowHeight) ? float.NaN : Mathf.Max(0f, overflowHeight);
         }
 
