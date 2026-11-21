@@ -16,6 +16,7 @@ namespace UitkImgui.Tests
             rootObject = new GameObject("UIRootVisibilityTests");
             uiRoot = rootObject.AddComponent<UIRoot>();
             documentRoot = new VisualElement();
+            UI.IsVisible.Value = true;
             uiRoot.Initialize(documentRoot);
         }
 
@@ -23,19 +24,20 @@ namespace UitkImgui.Tests
         public void TearDown()
         {
             Object.DestroyImmediate(rootObject);
+            UI.IsVisible.Value = true;
         }
 
         [Test]
         public void 既定では表示されている()
         {
-            Assert.IsTrue(uiRoot.IsVisible.Value);
+            Assert.IsTrue(UI.IsVisible.Value);
             Assert.AreNotEqual(DisplayStyle.None, documentRoot.style.display.value);
         }
 
         [Test]
         public void IsVisible_を_false_にするとルートが非表示になる()
         {
-            uiRoot.IsVisible.Value = false;
+            UI.IsVisible.Value = false;
 
             Assert.AreEqual(DisplayStyle.None, documentRoot.style.display.value);
         }
@@ -43,17 +45,31 @@ namespace UitkImgui.Tests
         [Test]
         public void IsVisible_を_true_に戻すと表示される()
         {
-            uiRoot.IsVisible.Value = false;
+            UI.IsVisible.Value = false;
 
-            uiRoot.IsVisible.Value = true;
+            UI.IsVisible.Value = true;
 
             Assert.AreEqual(DisplayStyle.Flex, documentRoot.style.display.value);
         }
 
         [Test]
+        public void UIRoot_を作る前に_IsVisible_を変えても_作ったあとに反映される()
+        {
+            Object.DestroyImmediate(rootObject);
+            UI.IsVisible.Value = false;
+            rootObject = new GameObject("UIRootVisibilityTests");
+            uiRoot = rootObject.AddComponent<UIRoot>();
+            documentRoot = new VisualElement();
+
+            uiRoot.Initialize(documentRoot);
+
+            Assert.AreEqual(DisplayStyle.None, documentRoot.style.display.value);
+        }
+
+        [Test]
         public void 切り替えの既定のキーは_Tab()
         {
-            Assert.AreEqual("<Keyboard>/tab", uiRoot.ToggleAction.bindings[0].path);
+            Assert.AreEqual("<Keyboard>/tab", UI.ToggleAction.bindings[0].path);
         }
     }
 }

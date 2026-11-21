@@ -15,19 +15,26 @@ namespace UitkImgui
         private GenreTabs genreTabs;
         private WindowStateStore stateStore;
 
-        internal ReactiveProperty<bool> IsVisible { get; } = new(true);
-        internal InputAction ToggleAction { get; } = new("UitkImgui.Toggle", InputActionType.Button, "<Keyboard>/tab");
+        // 破棄される前の UIRoot と、作り直した UIRoot が重なっても、共有のアクションを無効にしてしまわないよう、数える
+        private static int enabledRootCount;
+
+        private VisualElement documentRoot;
+        private IDisposable visibilitySubscription;
 
         private void OnEnable()
         {
-            ToggleAction.performed += OnTogglePerformed;
-            ToggleAction.Enable();
+            if (enabledRootCount++ == 0)
+            {
+                UI.ToggleAction.Enable();
+            }
         }
 
         private void OnDisable()
         {
-            ToggleAction.Disable();
-            ToggleAction.performed -= OnTogglePerformed;
+            if (--enabledRootCount == 0)
+            {
+                UI.ToggleAction.Disable();
+            }
         }
 
         // モバイルでは、バックグラウンドへ移ったあとに終了させられ、OnDestroy が呼ばれないことがある
@@ -41,8 +48,7 @@ namespace UitkImgui
 
         private void OnDestroy()
         {
-            ToggleAction.Dispose();
-            IsVisible.Dispose();
+            visibilitySubscription?.Dispose();
             foreach (var window in windowsByKey.Values)
             {
                 window.Dispose();
@@ -53,9 +59,11 @@ namespace UitkImgui
 
         internal void Initialize(VisualElement documentRoot)
         {
+            this.documentRoot = documentRoot;
             documentRoot.pickingMode = PickingMode.Ignore;
-            // 隠すのは、窓、帯、ジャンルのボタンをまとめて含むルート。窓の位置や値は、そのまま残る
-            IsVisible.Subscribe(isVisible => documentRoot.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None);
+            // 窓だけでなく、帯やジャンルのボタンも含むルートを隠す。窓の位置や値は、そのまま残る
+            visibilitySubscription = UI.IsVisible.Subscribe(
+                isVisible => documentRoot.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None);
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui"));
 
             windowLayer = new VisualElement { name = "window-layer", pickingMode = PickingMode.Ignore };
@@ -78,9 +86,34 @@ namespace UitkImgui
             }
         }
 
-        private void OnTogglePerformed(InputAction.CallbackContext context)
+        internal bool IsEditingText()
         {
-            IsVisible.Value = !IsVisible.Value;
+            var focused = documentRoot?.panel?.focusController?.focusedElement as VisualElement;
+            for (var element = focused; element != null; element = element.parent)
+            {
+                if (IsTextInput(element))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Button や Label も ITextEdition だが、読み取り専用。TextField などの入力欄は、フォーカスを欄の要素が持つので、基底の型で見分ける
+        private static bool IsTextInput(VisualElement element)
+        {
+            if (element is ITextEdition { isReadOnly: false })
+            {
+                return true;
+            }
+            for (var type = element.GetType(); type != null; type = type.BaseType)
+            {
+                if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(TextInputBaseField<>))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         internal UIWindow AddWindow(string genreName, string windowName)

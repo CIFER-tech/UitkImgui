@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -10,6 +11,7 @@ namespace UitkImgui.Tests
 {
     public sealed class UIRuntimeTests
     {
+        private readonly List<InputDevice> addedDevices = new();
         private InputSettings.BackgroundBehavior originalBackgroundBehavior;
 
         [SetUp]
@@ -23,6 +25,14 @@ namespace UitkImgui.Tests
         [TearDown]
         public void TearDown()
         {
+            // 失敗したテストの仮想デバイスや、上書きした割り当てが、次のテストへ残らないようにする
+            foreach (var device in addedDevices)
+            {
+                InputSystem.RemoveDevice(device);
+            }
+            addedDevices.Clear();
+            UI.ToggleAction.RemoveAllBindingOverrides();
+            UI.IsVisible.Value = true;
             InputSystem.settings.backgroundBehavior = originalBackgroundBehavior;
             // UI.AddWindow が作った DontDestroyOnLoad の GameObject を、次のテストへ持ち越さない
             var document = Object.FindAnyObjectByType<UIDocument>();
@@ -52,7 +62,7 @@ namespace UitkImgui.Tests
         {
             UI.AddWindow("Key", "Window");
             var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
-            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var keyboard = AddDevice<Keyboard>();
             yield return null;
 
             yield return PressAndRelease(keyboard, Key.Tab);
@@ -61,15 +71,15 @@ namespace UitkImgui.Tests
             yield return PressAndRelease(keyboard, Key.Tab);
             Assert.AreEqual(DisplayStyle.Flex, documentRoot.style.display.value, "もう一度 Tab を押しても、UI が戻らない");
 
-            InputSystem.RemoveDevice(keyboard);
         }
 
         [UnityTest]
         public IEnumerator 割り当てを上書きすると_別のキーで切り替わる()
         {
+            UI.AddWindow("Key", "Rebind");
             UI.ToggleAction.ApplyBindingOverride("<Keyboard>/f1");
             var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
-            var keyboard = InputSystem.AddDevice<Keyboard>();
+            var keyboard = AddDevice<Keyboard>();
             yield return null;
 
             yield return PressAndRelease(keyboard, Key.Tab);
@@ -78,14 +88,13 @@ namespace UitkImgui.Tests
             yield return PressAndRelease(keyboard, Key.F1);
             Assert.AreEqual(DisplayStyle.None, documentRoot.style.display.value, "上書きしたキーで隠れない");
 
-            InputSystem.RemoveDevice(keyboard);
         }
 
         [UnityTest]
         public IEnumerator Input_System_のマウスで_閉じるボタンを押せる()
         {
             var window = UI.AddWindow("Mouse", "Window");
-            var mouse = InputSystem.AddDevice<Mouse>();
+            var mouse = AddDevice<Mouse>();
             yield return null;
             yield return null;
 
@@ -102,7 +111,30 @@ namespace UitkImgui.Tests
             yield return null;
 
             Assert.IsFalse(window.IsVisible.Value, "Input System のマウスの入力が、UI Toolkit に届いていない");
-            InputSystem.RemoveDevice(mouse);
+        }
+
+        [UnityTest]
+        public IEnumerator 文字の入力中は_切り替えのキーで隠れない()
+        {
+            var window = UI.AddWindow("Key", "Typing");
+            var textField = window.AddTextField("Name", "Camera");
+            var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            var keyboard = AddDevice<Keyboard>();
+            yield return null;
+            yield return null;
+            textField.Root.Q<TextField>("input").Focus();
+            yield return null;
+
+            yield return PressAndRelease(keyboard, Key.Tab);
+
+            Assert.AreNotEqual(DisplayStyle.None, documentRoot.style.display.value, "文字の入力中に、UI が隠れた");
+        }
+
+        private TDevice AddDevice<TDevice>() where TDevice : InputDevice
+        {
+            var device = InputSystem.AddDevice<TDevice>();
+            addedDevices.Add(device);
+            return device;
         }
 
         private static IEnumerator PressAndRelease(Keyboard keyboard, Key key)
