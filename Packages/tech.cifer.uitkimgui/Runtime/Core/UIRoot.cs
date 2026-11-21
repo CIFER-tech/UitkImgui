@@ -66,8 +66,7 @@ namespace UitkImgui
             this.documentRoot = documentRoot;
             documentRoot.pickingMode = PickingMode.Ignore;
             // 窓だけでなく、帯やジャンルのボタンも含むルートを隠す。窓の位置や値は、そのまま残る
-            visibilitySubscription = UI.IsVisible.Subscribe(
-                isVisible => documentRoot.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None);
+            visibilitySubscription = UI.IsVisible.Subscribe(ApplyVisibility);
             // 窓の USS が変数を使うので、PanelSettings のテーマが UitkImgui.tss でなくても、変数が届くようにする。
             // 「UitkImgui」だけだと、同じ名前のテーマ (.tss) と区別できないので、USS には Window を付けてある
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Tokens"));
@@ -86,6 +85,16 @@ namespace UitkImgui
 
             var stateFilePath = Path.Combine(Application.persistentDataPath, "UitkImgui", "windows.json");
             stateStore = new WindowStateStore(stateFilePath, TimeSpan.FromSeconds(0.5));
+        }
+
+        private void ApplyVisibility(bool isVisible)
+        {
+            documentRoot.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!isVisible)
+            {
+                // 隠れた欄にフォーカスが残ると、キー入力が届き続ける。ドロップダウンの一覧は display では隠れないので、フォーカスも外す
+                (documentRoot.panel?.focusController?.focusedElement as VisualElement)?.Blur();
+            }
         }
 
         // ドロップダウンの一覧は、ドキュメントの外 (パネルの直下) に出るので、テーマが UitkImgui.tss でなくても届くよう、パネルへ足す

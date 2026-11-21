@@ -166,6 +166,21 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator 隠すと_入力欄のフォーカスが外れる()
+        {
+            var window = UI.AddWindow("Key", "Blur");
+            var textField = window.AddTextField("Name", "Camera");
+            yield return null;
+            yield return null;
+            var input = textField.Root.Q<TextField>("input");
+            input.Focus();
+
+            UI.IsVisible.Value = false;
+
+            Assert.IsNull(input.panel.focusController.focusedElement, "隠したのに、入力欄にフォーカスが残っている");
+        }
+
+        [UnityTest]
         public IEnumerator 文字の入力中は_切り替えのキーで隠れない()
         {
             var window = UI.AddWindow("Key", "Typing");
