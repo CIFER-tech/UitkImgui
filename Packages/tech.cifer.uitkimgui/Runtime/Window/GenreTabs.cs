@@ -35,8 +35,10 @@ namespace UitkImgui
             windowButton.AddToClassList("uitkimgui-tabs__window-button");
             windowButtonList.Add(windowButton);
 
-            // IsVisible は window と同じ寿命なので、購読は window の破棄で終わる
-            window.IsVisible.Subscribe(isVisible => windowButton.EnableInClassList(ShownClass, isVisible));
+            // window が破棄されると IsVisible が完了するので、そのとき購読を終え、タブのボタンも外す
+            window.IsVisible.Subscribe(
+                isVisible => windowButton.EnableInClassList(ShownClass, isVisible),
+                _ => windowButton.RemoveFromHierarchy());
         }
 
         private VisualElement AddGenre(string genreName)
