@@ -1,13 +1,16 @@
 using System;
 using R3;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
     public sealed class LogPart : CurrentPart<string>
     {
+        private const int NoScrollRequest = int.MinValue / 2;
+
         private readonly ScrollView scroll;
-        private bool isScrollPending;
+        private int scrollRequestedFrame = NoScrollRequest;
 
         public ReactiveProperty<int> MaxLines { get; }
 
@@ -18,7 +21,7 @@ namespace UitkImgui
         {
             scroll = Root.Q<ScrollView>("scroll");
             // 行を足したあとのレイアウトで最大値が決まるので、その時点でスクロールする
-            scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToBottomIfPending());
+            scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToBottomIfRequested());
             MaxLines = BindProperty(maxLines);
             MaxLines.Subscribe(_ => TrimOldLines()).AddTo(Disposables);
             SetCurrent(string.Empty);
@@ -33,6 +36,8 @@ namespace UitkImgui
                 var oldest = (Label)scroll.contentContainer[0];
                 oldest.text = line;
                 oldest.BringToFront();
+                // 行の高さが同じなら、中身の大きさが変わらず、レイアウトのイベントが出ない
+                ScrollToBottom();
             }
             else
             {
@@ -42,16 +47,22 @@ namespace UitkImgui
             }
 
             SetCurrent(line);
-            isScrollPending = true;
+            scrollRequestedFrame = Time.frameCount;
         }
 
-        private void ScrollToBottomIfPending()
+        private void ScrollToBottomIfRequested()
         {
-            if (!isScrollPending)
+            // 行を足したフレームのレイアウトだけが対象。あとの無関係なレイアウトで、読み返している位置を動かさない
+            if (Time.frameCount - scrollRequestedFrame > 1)
             {
                 return;
             }
-            isScrollPending = false;
+            scrollRequestedFrame = NoScrollRequest;
+            ScrollToBottom();
+        }
+
+        private void ScrollToBottom()
+        {
             scroll.verticalScroller.value = scroll.verticalScroller.highValue;
         }
 
