@@ -178,6 +178,30 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdown_は_Visible_を_false_にすると一覧を閉じる()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            var list = dropdown.Root.Q("list");
+            dropdown.ToggleList();
+
+            dropdown.Visible.Value = false;
+
+            Assert.AreSame(dropdown.Root, list.parent, "非表示にしたのに、一覧が窓の直下に残っている");
+        }
+
+        [Test]
+        public void MultiDropdown_は_Interactable_を_false_にすると一覧を閉じる()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            var list = dropdown.Root.Q("list");
+            dropdown.ToggleList();
+
+            dropdown.Interactable.Value = false;
+
+            Assert.AreSame(dropdown.Root, list.parent, "無効にしたのに、一覧が窓の直下に残っている");
+        }
+
+        [Test]
         public void MultiSelectButtons_の選択肢が減ると_なくなった番号を選択から外す()
         {
             var names = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B", "C" });

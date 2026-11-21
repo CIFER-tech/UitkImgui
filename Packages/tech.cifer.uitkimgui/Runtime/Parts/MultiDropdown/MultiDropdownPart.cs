@@ -37,6 +37,24 @@ namespace UitkImgui
             Current.Subscribe(names => header.text = names.Count > 0 ? string.Join(", ", names) : NoneText)
                 .AddTo(Disposables);
             Disposable.Create(CloseList).AddTo(Disposables);
+
+            // 開いた一覧は Root の外にあり、Visible と Interactable が掛かる対象から外れるので、閉じる
+            Visible.Subscribe(isVisible =>
+                {
+                    if (!isVisible)
+                    {
+                        CloseList();
+                    }
+                })
+                .AddTo(Disposables);
+            Interactable.Subscribe(isInteractable =>
+                {
+                    if (!isInteractable)
+                    {
+                        CloseList();
+                    }
+                })
+                .AddTo(Disposables);
         }
 
         internal void ToggleList()
