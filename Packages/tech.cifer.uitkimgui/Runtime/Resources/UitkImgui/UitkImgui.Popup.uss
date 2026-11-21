@@ -15,10 +15,6 @@
     background-color: transparent;
 }
 
-.unity-base-dropdown .unity-base-slider__dragger-border {
-    display: none;
-}
-
 .unity-base-dropdown__item {
     min-height: 0;
     height: var(--uitkimgui-row-height);
