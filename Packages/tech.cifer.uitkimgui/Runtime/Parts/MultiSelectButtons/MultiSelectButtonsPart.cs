@@ -18,7 +18,13 @@ namespace UitkImgui
         {
             row = Root.Q("row");
             Options = BindProperty(options);
-            Options.Subscribe(Rebuild).AddTo(Disposables);
+            Options.Subscribe(names =>
+                {
+                    Rebuild(names);
+                    // 選択肢が減ったとき、なくなった番号を選択から外す
+                    Value.Value = OptionNames.Within(Value.Value, names.Count);
+                })
+                .AddTo(Disposables);
             Value.Subscribe(_ => ShowSelection()).AddTo(Disposables);
             BindCurrent(Value.CombineLatest(Options, (indices, names) => OptionNames.Pick(names, indices)));
         }

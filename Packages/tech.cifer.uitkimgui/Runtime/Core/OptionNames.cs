@@ -21,6 +21,20 @@ namespace UitkImgui
             return false;
         }
 
+        // 範囲に収まっていれば同じリストを返し、Value へ書き戻しても通知が出ないようにする
+        internal static IReadOnlyList<int> Within(IReadOnlyList<int> indices, int count)
+        {
+            var within = new List<int>(indices.Count);
+            for (var i = 0; i < indices.Count; i++)
+            {
+                if (indices[i] < count)
+                {
+                    within.Add(indices[i]);
+                }
+            }
+            return within.Count == indices.Count ? indices : within;
+        }
+
         internal static IReadOnlyList<string> Pick(IReadOnlyList<string> names, IReadOnlyList<int> indices)
         {
             var picked = new List<string>(indices.Count);

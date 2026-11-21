@@ -154,6 +154,19 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiSelectButtons_の選択肢が減ると_なくなった番号を選択から外す()
+        {
+            var names = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B", "C" });
+            var buttons = window.AddMultiSelectButtons("Mode", names);
+            buttons.Value.Value = new[] { 0, 2 };
+
+            names.Value = new[] { "A", "B" };
+
+            CollectionAssert.AreEqual(new[] { 0 }, buttons.Value.Value);
+            CollectionAssert.AreEqual(new[] { "A" }, buttons.Current.CurrentValue);
+        }
+
+        [Test]
         public void Visible_を_false_にするとパーツが非表示になる()
         {
             var label = window.AddLabel("text");
