@@ -19,8 +19,9 @@ namespace UitkImgui
             Value.CombineLatest(Min, Max, (value, minValue, maxValue) => (value, minValue, maxValue))
                 .Subscribe(state =>
                 {
-                    bar.lowValue = state.minValue;
-                    bar.highValue = state.maxValue;
+                    // Min と Max を順に変える途中で逆になっても、範囲の端が入れ替わるだけにする
+                    bar.lowValue = Mathf.Min(state.minValue, state.maxValue);
+                    bar.highValue = Mathf.Max(state.minValue, state.maxValue);
                     bar.value = state.value;
                 })
                 .AddTo(Disposables);
@@ -29,7 +30,9 @@ namespace UitkImgui
 
         private static string ToPercentText(float value, float min, float max)
         {
-            var ratio = Mathf.Approximately(max, min) ? 0f : (value - min) / (max - min);
+            var lowest = Mathf.Min(min, max);
+            var highest = Mathf.Max(min, max);
+            var ratio = Mathf.Approximately(highest, lowest) ? 0f : (value - lowest) / (highest - lowest);
             return Mathf.RoundToInt(ratio * 100f) + "%";
         }
     }
