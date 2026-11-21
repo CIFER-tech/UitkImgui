@@ -8,6 +8,9 @@ namespace UitkImgui
     // Value の x が下限、y が上限
     public sealed class RangeSliderPart : ValuePart<Vector2, string>
     {
+        private readonly FloatField lowerField;
+        private readonly FloatField upperField;
+
         public ReactiveProperty<float> Min { get; }
         public ReactiveProperty<float> Max { get; }
 
@@ -15,8 +18,8 @@ namespace UitkImgui
             : base("RangeSlider", label, initialValue)
         {
             var slider = Root.Q<MinMaxSlider>("input");
-            var lowerField = Root.Q<FloatField>("lower");
-            var upperField = Root.Q<FloatField>("upper");
+            lowerField = Root.Q<FloatField>("lower");
+            upperField = Root.Q<FloatField>("upper");
             Min = BindProperty(min);
             Max = BindProperty(max);
 
@@ -32,15 +35,23 @@ namespace UitkImgui
                 .AddTo(Disposables);
             BindField(slider);
 
-            Value.Subscribe(value =>
-                {
-                    lowerField.SetValueWithoutNotify(value.x);
-                    upperField.SetValueWithoutNotify(value.y);
-                })
-                .AddTo(Disposables);
-            lowerField.RegisterValueChangedCallback(changeEvent => Value.Value = ClampToOrder(changeEvent.newValue, Value.Value.y));
-            upperField.RegisterValueChangedCallback(changeEvent => Value.Value = ClampToOrder(Value.Value.x, changeEvent.newValue));
+            Value.Subscribe(_ => ShowFieldValues()).AddTo(Disposables);
+            lowerField.RegisterValueChangedCallback(changeEvent => SetValueFromField(changeEvent.newValue, Value.Value.y));
+            upperField.RegisterValueChangedCallback(changeEvent => SetValueFromField(Value.Value.x, changeEvent.newValue));
             BindCurrent(Value.Select(value => FormattableString.Invariant($"{value.x:0.###} - {value.y:0.###}")));
+        }
+
+        // 範囲の外の数値を入力されて Value が変わらないときは、Value が流れず、欄だけが入力のまま残る
+        private void SetValueFromField(float lower, float upper)
+        {
+            Value.Value = ClampToOrder(lower, upper);
+            ShowFieldValues();
+        }
+
+        private void ShowFieldValues()
+        {
+            lowerField.SetValueWithoutNotify(Value.Value.x);
+            upperField.SetValueWithoutNotify(Value.Value.y);
         }
 
         private Vector2 ClampToOrder(float lower, float upper)
