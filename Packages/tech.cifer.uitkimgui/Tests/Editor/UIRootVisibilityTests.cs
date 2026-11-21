@@ -23,6 +23,7 @@ namespace UitkImgui.Tests
         [TearDown]
         public void TearDown()
         {
+            uiRoot.StopApplyingVisibility();
             Object.DestroyImmediate(rootObject);
             UI.IsVisible.Value = true;
         }
@@ -55,6 +56,7 @@ namespace UitkImgui.Tests
         [Test]
         public void UIRoot_を作る前に_IsVisible_を変えても_作ったあとに反映される()
         {
+            uiRoot.StopApplyingVisibility();
             Object.DestroyImmediate(rootObject);
             UI.IsVisible.Value = false;
             rootObject = new GameObject("UIRootVisibilityTests");

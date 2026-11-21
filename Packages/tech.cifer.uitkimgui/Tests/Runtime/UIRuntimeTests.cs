@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
-using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
@@ -137,6 +137,24 @@ namespace UitkImgui.Tests
             yield return null;
 
             Assert.IsFalse(window.IsVisible.Value, "Input System のマウスの入力が、UI Toolkit に届いていない");
+        }
+
+        [UnityTest]
+        public IEnumerator 隠したあとは_入力欄にフォーカスが残っていても_キーで戻せる()
+        {
+            var window = UI.AddWindow("Key", "Hidden");
+            var textField = window.AddTextField("Name", "Camera");
+            var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            var keyboard = AddDevice<Keyboard>();
+            yield return null;
+            yield return null;
+            textField.Root.Q<TextField>("input").Focus();
+            UI.IsVisible.Value = false;
+            yield return null;
+
+            yield return PressAndRelease(keyboard, Key.Tab);
+
+            Assert.AreNotEqual(DisplayStyle.None, documentRoot.style.display.value, "隠れているのに、キーで戻らない");
         }
 
         [UnityTest]

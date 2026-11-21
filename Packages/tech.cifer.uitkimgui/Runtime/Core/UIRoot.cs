@@ -51,7 +51,7 @@ namespace UitkImgui
 
         private void OnDestroy()
         {
-            visibilitySubscription?.Dispose();
+            StopApplyingVisibility();
             foreach (var window in windowsByKey.Values)
             {
                 window.Dispose();
@@ -137,6 +137,18 @@ namespace UitkImgui
             }
         }
 
+        internal static void ResetEnabledRootCount()
+        {
+            enabledRootCount = 0;
+        }
+
+        // EditMode では OnDestroy が呼ばれないので、テストからも呼べるようにしてある
+        internal void StopApplyingVisibility()
+        {
+            visibilitySubscription?.Dispose();
+            visibilitySubscription = null;
+        }
+
         internal bool IsEditingText()
         {
             var focused = documentRoot?.panel?.focusController?.focusedElement as VisualElement;
@@ -161,7 +173,8 @@ namespace UitkImgui
             {
                 if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(TextInputBaseField<>))
                 {
-                    return true;
+                    // 読み取り専用の欄は、入力できないので、入力中とは見なさない
+                    return type.GetProperty("isReadOnly")?.GetValue(element) is not true;
                 }
             }
             return false;
