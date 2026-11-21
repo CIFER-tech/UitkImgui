@@ -18,6 +18,7 @@ namespace UitkImgui
             for (var i = 0; i < axisFields.Count; i++)
             {
                 var axisField = axisFields[i];
+                axisField.AddManipulator(NumberDragManipulator.ForFloat(axisField));
                 var axisLabel = BindProperty(axisNames[i]);
                 axisLabel.Subscribe(text => axisField.label = text).AddTo(Disposables);
                 axisLabels.Add(axisLabel);

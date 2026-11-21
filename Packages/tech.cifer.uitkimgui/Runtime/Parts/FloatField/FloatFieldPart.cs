@@ -8,7 +8,9 @@ namespace UitkImgui
     {
         internal FloatFieldPart(Bindable<string> label, float initialValue) : base("FloatField", label, initialValue)
         {
-            BindField(Root.Q<FloatField>("input"));
+            var field = Root.Q<FloatField>("input");
+            BindField(field);
+            field.AddManipulator(NumberDragManipulator.ForFloat(field));
             BindCurrent(Value.Select(value => value.ToString("0.###", CultureInfo.InvariantCulture)));
         }
     }
