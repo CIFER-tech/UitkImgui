@@ -1,0 +1,81 @@
+/*
+ * ドロップダウンの一覧は、窓の外の層に出るので、テーマとして読み込んで塗り直す。
+ * 窓の中の見た目は UitkImgui.Controls.uss にある。
+ */
+
+.unity-base-dropdown__container-outer {
+    border-width: 1px;
+    border-radius: 0;
+    border-color: rgb(58, 58, 68);
+    background-color: rgb(27, 27, 31);
+}
+
+.unity-base-dropdown__container-inner {
+    padding: 0;
+    background-color: transparent;
+}
+
+/* 一覧のスクロールバーも、窓の中と同じ細い 1 本にする */
+.unity-base-dropdown .unity-scroller__low-button,
+.unity-base-dropdown .unity-scroller__high-button {
+    display: none;
+}
+
+.unity-base-dropdown .unity-scroller {
+    border-width: 0;
+    background-color: transparent;
+}
+
+.unity-base-dropdown .unity-scroller--vertical {
+    width: 8px;
+}
+
+.unity-base-dropdown .unity-scroller .unity-base-slider__tracker {
+    width: 100%;
+    height: 100%;
+    background-color: transparent;
+}
+
+.unity-base-dropdown .unity-scroller .unity-base-slider__dragger {
+    width: 6px;
+    margin-left: 1px;
+    border-radius: 0;
+    border-width: 0;
+    background-color: rgb(58, 58, 68);
+}
+
+.unity-base-dropdown .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.unity-base-dropdown__item {
+    min-height: 0;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 0;
+    color: rgb(207, 207, 212);
+    font-size: 11px;
+}
+
+.unity-base-dropdown__item:hover {
+    background-color: rgb(91, 141, 239);
+}
+
+.unity-base-dropdown__checkmark {
+    width: 8px;
+    height: 8px;
+    margin: 0 4px 0 0;
+    background-image: none;
+}
+
+.unity-base-dropdown__item--selected .unity-base-dropdown__checkmark,
+.unity-base-dropdown__checkmark:checked {
+    background-color: rgb(91, 141, 239);
+}
+
+.unity-base-dropdown__label {
+    margin: 0;
+    padding: 0;
+    color: rgb(207, 207, 212);
+    font-size: 11px;
+}

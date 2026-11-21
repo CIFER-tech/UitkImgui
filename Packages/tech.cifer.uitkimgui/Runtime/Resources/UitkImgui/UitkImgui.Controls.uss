@@ -211,3 +211,16 @@
     align-self: stretch;
     justify-content: center;
 }
+
+.uitkimgui-window .unity-base-slider__tracker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 7px;
+    margin: 0;
+}
+
+.uitkimgui-window .unity-base-slider__dragger {
+    top: 2px;
+    margin: 0;
+}
