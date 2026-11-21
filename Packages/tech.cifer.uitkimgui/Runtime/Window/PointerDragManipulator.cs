@@ -10,6 +10,7 @@ namespace UitkImgui
         private readonly Action onDragEnd;
         private int activePointerId = -1;
         private Vector2 lastPosition;
+        private bool hasMoved;
 
         internal PointerDragManipulator(Action<Vector2> onDragDelta, Action onDragEnd)
         {
@@ -43,6 +44,7 @@ namespace UitkImgui
             }
             activePointerId = evt.pointerId;
             lastPosition = evt.position;
+            hasMoved = false;
             target.CapturePointer(activePointerId);
             evt.StopPropagation();
         }
@@ -54,6 +56,7 @@ namespace UitkImgui
                 return;
             }
             var position = (Vector2)evt.position;
+            hasMoved = true;
             onDragDelta(position - lastPosition);
             lastPosition = position;
         }
@@ -68,7 +71,7 @@ namespace UitkImgui
             var releasedPointerId = activePointerId;
             activePointerId = -1;
             target.ReleasePointer(releasedPointerId);
-            onDragEnd();
+            NotifyDragEnd();
         }
 
         private void OnPointerCancel(PointerCancelEvent evt)
@@ -91,7 +94,16 @@ namespace UitkImgui
         private void EndDrag()
         {
             activePointerId = -1;
-            onDragEnd();
+            NotifyDragEnd();
+        }
+
+        // 動かさずに離しただけのクリックでは、保存を走らせない
+        private void NotifyDragEnd()
+        {
+            if (hasMoved)
+            {
+                onDragEnd();
+            }
         }
     }
 }
