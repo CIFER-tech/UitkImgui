@@ -44,7 +44,11 @@ namespace UitkImgui
 
         internal static NumberDragManipulator ForInt(IntegerField field)
         {
-            return new NumberDragManipulator(() => field.value, delta => field.value += (int)delta, true);
+            // int の範囲を超えると、反対側の端へ回り込むので、long で足してから収める
+            return new NumberDragManipulator(
+                () => field.value,
+                delta => field.value = (int)Math.Clamp(field.value + (long)delta, int.MinValue, int.MaxValue),
+                true);
         }
 
         // 0 から 1 の範囲を、200px ほどで動かせる細かさにし、範囲の外へ出さない

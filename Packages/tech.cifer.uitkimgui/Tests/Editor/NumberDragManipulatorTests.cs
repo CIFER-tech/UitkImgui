@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine.UIElements;
 
 namespace UitkImgui.Tests
 {
@@ -69,6 +70,16 @@ namespace UitkImgui.Tests
             manipulator.DragBy(10f, false);
 
             Assert.AreEqual(1d, value, "合計が 1.2 になっても、整数が 1 動かない");
+        }
+
+        [Test]
+        public void 整数の欄は_int_の上限を超えても_負の数へ回り込まない()
+        {
+            var field = new IntegerField { value = int.MaxValue - 1 };
+
+            NumberDragManipulator.ForInt(field).DragBy(1000f, false);
+
+            Assert.AreEqual(int.MaxValue, field.value, "上限を超えて、負の数に回り込んだ");
         }
 
         [Test]
