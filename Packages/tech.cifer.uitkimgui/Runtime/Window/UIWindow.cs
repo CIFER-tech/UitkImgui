@@ -63,6 +63,7 @@ namespace UitkImgui
             position = bounds.position;
             size = new Vector2(Mathf.Max(bounds.width, MinWidth), Mathf.Max(bounds.height, MinHeight));
             ApplyBounds();
+            NotifyBoundsChanged();
         }
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart

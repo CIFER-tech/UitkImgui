@@ -45,6 +45,25 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void SetBounds_だけの変更も次のストアが復元する()
+        {
+            using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                firstStore.Attach(firstWindow);
+                firstWindow.SetBounds(new Rect(30f, 40f, 300f, 200f));
+            }
+
+            using (var secondWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var secondStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                secondStore.Attach(secondWindow);
+
+                Assert.AreEqual(new Rect(30f, 40f, 300f, 200f), secondWindow.Bounds, "SetBounds の変更が保存されていない");
+            }
+        }
+
+        [Test]
         public void 別のキーの状態は復元しない()
         {
             using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
