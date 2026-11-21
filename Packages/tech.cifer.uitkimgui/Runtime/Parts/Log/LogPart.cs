@@ -1,16 +1,13 @@
 using System;
 using R3;
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
     public sealed class LogPart : CurrentPart<string>
     {
-        private const int NoScrollRequest = int.MinValue / 2;
-
         private readonly ScrollView scroll;
-        private int scrollRequestedFrame = NoScrollRequest;
+        private bool isScrollPending;
 
         public ReactiveProperty<int> MaxLines { get; }
 
@@ -21,7 +18,7 @@ namespace UitkImgui
         {
             scroll = Root.Q<ScrollView>("scroll");
             // 行を足したあとのレイアウトで最大値が決まるので、その時点でスクロールする
-            scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToBottomIfRequested());
+            scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToBottomIfPending());
             MaxLines = BindProperty(maxLines);
             MaxLines.Subscribe(_ => TrimOldLines()).AddTo(Disposables);
             SetCurrent(string.Empty);
@@ -29,15 +26,17 @@ namespace UitkImgui
 
         public void Add(string line)
         {
+            // 末尾を見ているときだけ追従し、読み返している位置は動かさない
+            var wasAtBottom = IsAtBottom();
+
             // 行数が上限に達したら、いちばん古い Label を使い回して確保を避ける
             var lineCount = scroll.contentContainer.childCount;
-            if (lineCount > 0 && lineCount >= EffectiveMaxLines)
+            var isReusingLabel = lineCount > 0 && lineCount >= EffectiveMaxLines;
+            if (isReusingLabel)
             {
                 var oldest = (Label)scroll.contentContainer[0];
                 oldest.text = line;
                 oldest.BringToFront();
-                // 行の高さが同じなら、中身の大きさが変わらず、レイアウトのイベントが出ない
-                ScrollToBottom();
             }
             else
             {
@@ -47,22 +46,32 @@ namespace UitkImgui
             }
 
             SetCurrent(line);
-            scrollRequestedFrame = Time.frameCount;
-        }
-
-        private void ScrollToBottomIfRequested()
-        {
-            // 行を足したフレームのレイアウトだけが対象。あとの無関係なレイアウトで、読み返している位置を動かさない
-            if (Time.frameCount - scrollRequestedFrame > 1)
+            if (!wasAtBottom)
             {
                 return;
             }
-            scrollRequestedFrame = NoScrollRequest;
-            ScrollToBottom();
+            // 行の高さが同じなら中身の大きさが変わらず、レイアウトのイベントが出ないので、使い回すときは直ちに動かす。
+            // ウィンドウが閉じているあいだは、レイアウトが走らないので、開いたときまで予約を残す
+            isScrollPending = true;
+            if (isReusingLabel)
+            {
+                ScrollToBottomIfPending();
+            }
         }
 
-        private void ScrollToBottom()
+        private bool IsAtBottom()
         {
+            var scroller = scroll.verticalScroller;
+            return scroller.value >= scroller.highValue - 1f;
+        }
+
+        private void ScrollToBottomIfPending()
+        {
+            if (!isScrollPending)
+            {
+                return;
+            }
+            isScrollPending = false;
             scroll.verticalScroller.value = scroll.verticalScroller.highValue;
         }
 
