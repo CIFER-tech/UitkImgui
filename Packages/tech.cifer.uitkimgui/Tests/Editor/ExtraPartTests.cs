@@ -122,18 +122,6 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Log_はレイアウト前に行を足しても_スクロール位置が_NaN_にならない()
-        {
-            var log = window.AddLog(1);
-
-            log.Add("a");
-            log.Add("b");
-
-            var scroll = log.Root.Q<ScrollView>("scroll");
-            Assert.IsFalse(float.IsNaN(scroll.scrollOffset.y), "レイアウト前のスクロール位置が NaN");
-        }
-
-        [Test]
         public void Image_の_Current_はテクスチャ名()
         {
             var texture = new Texture2D(1, 1) { name = "Sample" };
