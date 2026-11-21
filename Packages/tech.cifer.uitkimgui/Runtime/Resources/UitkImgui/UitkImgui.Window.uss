@@ -116,7 +116,8 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-.uitkimgui-tabs__genre--selected .uitkimgui-tabs__genre-label,
+/* Controls.uss の .uitkimgui-tabs .unity-label より詳細度を上げ、読み込みの順序に関わらず勝たせる */
+.uitkimgui-tabs .uitkimgui-tabs__genre--selected .uitkimgui-tabs__genre-label,
 .uitkimgui-tabs__window-button--shown {
     color: white;
 }
