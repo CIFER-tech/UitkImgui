@@ -55,6 +55,7 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 - `Value` は書き込みも購読もできる。Dropdown なら選んだ番号。
 - `Current` はいま表示している文字列。読み取り専用。
 - Add 系の引数は、固定値でも `ReactiveProperty` でも渡せる (`Bindable<T>`)。
+- Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
 - `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる。
 
