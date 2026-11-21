@@ -1,0 +1,189 @@
+/*
+ * UI Toolkit の既定のテーマは、Unity の Editor に似た見た目と余白を持つ。
+ * 窓の中だけ、平らで詰まった見た目に塗り直す。
+ */
+
+.uitkimgui-window .unity-label,
+.uitkimgui-window .unity-text-element,
+.uitkimgui-window .unity-base-field__label {
+    margin: 0;
+    padding: 0;
+    color: var(--uitkimgui-text);
+    font-size: var(--uitkimgui-font-size);
+}
+
+.uitkimgui-window .uitkimgui-part__label {
+    color: var(--uitkimgui-text-dim);
+}
+
+.uitkimgui-window .unity-base-field {
+    margin: 0;
+    min-height: 0;
+}
+
+.uitkimgui-window .unity-base-field__input,
+.uitkimgui-window .unity-base-text-field__input,
+.uitkimgui-window .unity-base-popup-field__input {
+    height: var(--uitkimgui-row-height);
+    min-height: 0;
+    margin: 0;
+    padding: 0 4px;
+    border-width: 1px;
+    border-radius: 0;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-input);
+    color: var(--uitkimgui-text);
+}
+
+.uitkimgui-window .unity-base-text-field__input:focus,
+.uitkimgui-window .unity-base-popup-field__input:focus {
+    border-color: var(--uitkimgui-bg-button-active);
+}
+
+/* Vector の外枠は、中の各欄が背景を持つので塗らず、各欄を同じ幅で横に並べる */
+
+.uitkimgui-window .unity-composite-field__input {
+    flex-direction: row;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+}
+
+.uitkimgui-window .unity-composite-field__field {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+}
+
+.uitkimgui-window .unity-composite-field__field .unity-base-field__label {
+    min-width: 12px;
+    width: auto;
+    padding-right: 2px;
+}
+
+.uitkimgui-window .unity-button {
+    min-height: 0;
+    margin: 0;
+    padding: 0 4px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--uitkimgui-bg-button);
+    color: var(--uitkimgui-text);
+}
+
+.uitkimgui-window .unity-button:hover {
+    background-color: var(--uitkimgui-bg-button-hover);
+}
+
+.uitkimgui-window .unity-toggle {
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+}
+
+.uitkimgui-window .unity-toggle__input {
+    margin: 0;
+    padding: 0;
+}
+
+.uitkimgui-window .unity-toggle__checkmark {
+    width: 12px;
+    height: 12px;
+    margin: 0 4px 0 0;
+    border-width: 1px;
+    border-radius: 0;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-input);
+    background-image: none;
+}
+
+.uitkimgui-window .unity-toggle__input:checked > .unity-toggle__checkmark {
+    border-color: var(--uitkimgui-bg-button-active);
+    background-color: var(--uitkimgui-bg-button-active);
+    background-image: none;
+}
+
+.uitkimgui-window .uitkimgui-part__input .unity-base-slider__tracker {
+    height: 2px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--uitkimgui-border);
+}
+
+.uitkimgui-window .uitkimgui-part__input .unity-base-slider__dragger {
+    width: 8px;
+    height: 12px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
+.uitkimgui-window .uitkimgui-part__input .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.uitkimgui-window .unity-progress-bar__container {
+    margin: 0;
+    padding: 0;
+}
+
+.uitkimgui-window .unity-progress-bar__background {
+    height: 12px;
+    border-width: 1px;
+    border-radius: 0;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-input);
+}
+
+.uitkimgui-window .unity-progress-bar__progress {
+    border-radius: 0;
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
+.uitkimgui-window .unity-progress-bar__title {
+    font-size: var(--uitkimgui-font-size-small);
+}
+
+.uitkimgui-window .unity-min-max-slider__tracker {
+    height: 2px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--uitkimgui-border);
+}
+
+.uitkimgui-window .unity-min-max-slider__dragger {
+    border-radius: 0;
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
+.uitkimgui-window .unity-min-max-slider__min-thumb,
+.uitkimgui-window .unity-min-max-slider__max-thumb {
+    border-radius: 0;
+    background-color: var(--uitkimgui-text);
+}
+
+.uitkimgui-window .uitkimgui-part__row-toggle {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    flex-grow: 0;
+}
+
+/* 行の高さ 18px、つまみの高さ 12px に合わせて、線とつまみを中央へ置く。スクロールバーのスライダは縦向きなので除く */
+
+.uitkimgui-window .uitkimgui-part__input .unity-base-slider__drag-container {
+    align-self: stretch;
+    justify-content: center;
+}
+
+.uitkimgui-window .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__tracker {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 7px;
+    margin: 0;
+}
+
+.uitkimgui-window .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__dragger {
+    top: 2px;
+    margin: 0;
+}

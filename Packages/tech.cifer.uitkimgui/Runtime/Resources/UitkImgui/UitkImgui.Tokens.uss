@@ -1,0 +1,17 @@
+/* 窓の中と、窓の外に出るドロップダウンの一覧の両方で使う値。テーマとして読み込む */
+:root {
+    --uitkimgui-bg: rgba(27, 27, 31, 0.94);
+    --uitkimgui-bg-popup: rgb(27, 27, 31);
+    --uitkimgui-bg-title: rgb(38, 38, 44);
+    --uitkimgui-bg-button: rgb(52, 52, 60);
+    --uitkimgui-bg-button-hover: rgb(66, 66, 76);
+    --uitkimgui-bg-button-active: rgb(91, 141, 239);
+    --uitkimgui-bg-input: rgb(19, 19, 22);
+    --uitkimgui-border: rgb(58, 58, 68);
+    --uitkimgui-text: rgb(207, 207, 212);
+    --uitkimgui-text-dim: rgb(140, 140, 150);
+    --uitkimgui-font-size: 11px;
+    --uitkimgui-font-size-small: 10px;
+    --uitkimgui-row-height: 18px;
+    --uitkimgui-gap: 2px;
+}

@@ -30,8 +30,34 @@ namespace UitkImgui.Tests
             yield return null;
 
             Assert.AreEqual(280f, window.Root.layout.width, "ウィンドウがレイアウトされていない");
-            var panelSettings = Object.FindAnyObjectByType<UIDocument>().panelSettings;
+            var document = Object.FindAnyObjectByType<UIDocument>();
+            var panelRoot = document.rootVisualElement.panel.visualTree;
+            Assert.IsTrue(
+                panelRoot.styleSheets.Contains(PackageResources.Load<StyleSheet>("UitkImgui.Popup")),
+                "ドロップダウンの一覧のスタイルが、パネルに足されていない");
+            var panelSettings = document.panelSettings;
             Assert.IsNotNull(panelSettings.textSettings.defaultFontAsset, "既定のフォントが設定されていない");
+        }
+
+        [UnityTest]
+        public IEnumerator Log_は行を足し続けても_末尾までスクロールする()
+        {
+            var window = UI.AddWindow("Smoke", "Log");
+            var log = window.AddLog(100);
+            yield return null;
+            yield return null;
+
+            for (var i = 0; i < 60; i++)
+            {
+                log.Add("line " + i);
+                yield return null;
+            }
+            yield return null;
+
+            var scroll = log.Root.Q<ScrollView>("scroll");
+            var bottomOffset = scroll.contentContainer.layout.height - scroll.contentViewport.layout.height;
+            Assert.Greater(bottomOffset, 0f, "行が表示領域に収まっていて、スクロールの検証にならない");
+            Assert.AreEqual(bottomOffset, scroll.scrollOffset.y, 1f, "最新の行まで、スクロールが届いていない");
         }
     }
 }
