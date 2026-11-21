@@ -140,7 +140,7 @@
     margin: 0 12px 0 0;
 }
 
-.uitkimgui-status-bar .uitkimgui-part__text {
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__text {
     flex-grow: 0;
     white-space: nowrap;
     color: var(--uitkimgui-text-dim);
