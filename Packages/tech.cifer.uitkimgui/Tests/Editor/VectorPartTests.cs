@@ -31,6 +31,16 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void Vector2_と_Vector3_も_ラベルを指定しなければ_X_Y_Z_になる()
+        {
+            var vector2 = window.AddVector2("A");
+            var vector3 = window.AddVector3("B");
+
+            CollectionAssert.AreEqual(new[] { "X", "Y" }, ReadAxisLabels(vector2));
+            CollectionAssert.AreEqual(new[] { "X", "Y", "Z" }, ReadAxisLabels(vector3));
+        }
+
+        [Test]
         public void 軸のラベルを指定できる()
         {
             var vector = window.AddVector2("Size", new Vector2(1f, 2f), "Width", "Height");
@@ -48,6 +58,17 @@ namespace UitkImgui.Tests
 
             Assert.AreEqual("Height", vector.AxisLabels[1].Value);
             CollectionAssert.AreEqual(new[] { "X", "Height", "Z" }, ReadAxisLabels(vector));
+        }
+
+        [Test]
+        public void Vector4_の軸のラベルを後から変えられる()
+        {
+            var labelW = new ReactiveProperty<string>("W");
+            var vector = window.AddVector4("Quaternion", Vector4.zero, "X", "Y", "Z", labelW);
+
+            labelW.Value = "Scalar";
+
+            CollectionAssert.AreEqual(new[] { "X", "Y", "Z", "Scalar" }, ReadAxisLabels(vector));
         }
 
         [Test]
