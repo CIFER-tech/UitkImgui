@@ -11,6 +11,9 @@ namespace UitkImgui
 
         public ReactiveProperty<int> MaxLines { get; }
 
+        // 0 以下を指定されても、行が際限なく増えないよう 1 行は残す
+        private int EffectiveMaxLines => Math.Max(MaxLines.Value, 1);
+
         internal LogPart(Bindable<int> maxLines) : base("Log", string.Empty)
         {
             scroll = Root.Q<ScrollView>("scroll");
@@ -24,7 +27,7 @@ namespace UitkImgui
         {
             // 行数が上限に達したら、いちばん古い Label を使い回して確保を避ける
             var lineCount = scroll.contentContainer.childCount;
-            if (lineCount > 0 && lineCount >= MaxLines.Value)
+            if (lineCount > 0 && lineCount >= EffectiveMaxLines)
             {
                 var oldest = (Label)scroll.contentContainer[0];
                 oldest.text = line;
@@ -43,7 +46,7 @@ namespace UitkImgui
 
         private void TrimOldLines()
         {
-            while (scroll.contentContainer.childCount > Math.Max(MaxLines.Value, 0))
+            while (scroll.contentContainer.childCount > EffectiveMaxLines)
             {
                 scroll.contentContainer.RemoveAt(0);
             }
