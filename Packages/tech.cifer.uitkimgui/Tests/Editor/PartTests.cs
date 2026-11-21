@@ -190,6 +190,18 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdown_は一覧を開いたまま破棄すると_一覧をパーツへ戻す()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            var list = dropdown.Root.Q("list");
+            dropdown.ToggleList();
+
+            dropdown.Dispose();
+
+            Assert.AreSame(dropdown.Root, list.parent, "破棄したのに、一覧が窓の直下に残っている");
+        }
+
+        [Test]
         public void MultiDropdown_は_Interactable_を_false_にすると一覧を閉じる()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
