@@ -187,3 +187,30 @@
     top: 2px;
     margin: 0;
 }
+
+/*
+ * 上の .unity-base-field__input の塗り直しは、スクロールバーのスライダーの入力部にも当たり、余白と枠と背景が付く。
+ * 8px のスクロールバーが窓の外へはみ出すので、スクロールバーの中では打ち消す。
+ */
+.uitkimgui-window .unity-scroller .unity-slider__input {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+}
+
+.uitkimgui-window .unity-scroller .unity-base-slider__drag-container {
+    margin: 0;
+    padding: 0;
+}
+
+.uitkimgui-window .unity-scroller .unity-scroller__slider {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.uitkimgui-window .unity-scroller .unity-base-slider__dragger {
+    left: 0;
+}
