@@ -6,7 +6,18 @@ namespace UitkImgui
     {
         public static Vector3Part AddVector3(this IPartContainer container, Bindable<string> label, Vector3 initialValue = default)
         {
-            return container.Add(new Vector3Part(label, initialValue));
+            return container.AddVector3(label, initialValue, "X", "Y", "Z");
+        }
+
+        public static Vector3Part AddVector3(
+            this IPartContainer container,
+            Bindable<string> label,
+            Vector3 initialValue,
+            Bindable<string> labelX,
+            Bindable<string> labelY,
+            Bindable<string> labelZ)
+        {
+            return container.Add(new Vector3Part(label, initialValue, labelX, labelY, labelZ));
         }
     }
 }

@@ -63,12 +63,13 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 | 基本 | Button、Label、Toggle、Slider、IntSlider、Dropdown、TextField |
 | マルチ・選択 | ButtonRow、SelectButtons、MultiSelectButtons、MultiToggle、Radio、MultiDropdown |
 | 区切り・見出し | Separator、Header、Space、Foldout |
-| 数値入力 | IntField、FloatField、Vector2、Vector3、Color、RangeSlider |
+| 数値入力 | IntField、FloatField、Vector2、Vector3、Vector4、Color、RangeSlider |
 | 表示 | ProgressBar、Image、Log、AnimationCurve |
 
 - `Value` は書き込みも購読もできる。Dropdown なら選んだ番号。
 - `Current` はいま表示している文字列。読み取り専用。
 - Add 系の引数は、固定値でも `ReactiveProperty` でも渡せる (`Bindable<T>`)。
+- Vector2、Vector3、Vector4 は、軸のラベル (X、Y、Z、W) を、`AddVector3(label, value, "Width", "Height", "Depth")` のように渡して変えられる。`AxisLabels` で、後からも変えられる。
 - Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
 - `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる。
@@ -79,13 +80,19 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 - タイトルバーのドラッグで移動、右下のつまみでサイズを変える。
 - 位置・大きさ・表示状態は `Application.persistentDataPath/UitkImgui/windows.json` に保存し、次回起動時に戻す。パーツの値は保存しない。
 
+## 同じパネルにほかの UI がある場合
+
+ドロップダウンの一覧は、窓の外 (パネルの直下) に出るため、そのスタイルはパネル全体に掛かる。ホストのアプリのドロップダウンも、同じ見た目になる。
+ほかの UI と見た目を分けたいときは、UitkImgui だけの `PanelSettings` を使う (既定のまま)。
+
 ## サンプル
 
 Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unity` を開く。
 
 ## パーツを足す
 
-`Runtime/Parts/<名前>/` に専用クラスと Add 系メソッド、`Runtime/Resources/UitkImgui/Parts/<名前>.uxml` に UXML を置く。スタイルは `UitkImgui.uss` に足す。
+`Runtime/Parts/<名前>/` に専用クラスと Add 系メソッド、`Runtime/Resources/UitkImgui/Parts/<名前>.uxml` に UXML を置く。スタイルは、窓の構造なら `UitkImgui.Window.uss`、既定のテーマの塗り直しなら `UitkImgui.Controls.uss` に足す。色と大きさの変数は `UitkImgui.Tokens.uss` にある。
+窓の外に出るもの (ドロップダウンの一覧) のスタイルは、`UitkImgui.Popup.uss` と `UitkImgui.Scroller.uss` に足す。`UitkImgui.Controls.uss` は窓の中だけに掛かるので、一覧には届かない。
 
 ## フォント
 

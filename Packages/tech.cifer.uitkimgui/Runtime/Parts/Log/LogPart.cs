@@ -1,5 +1,6 @@
 using System;
 using R3;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -61,8 +62,9 @@ namespace UitkImgui
 
         private bool IsAtBottom()
         {
-            var scroller = scroll.verticalScroller;
-            return scroller.value >= scroller.highValue - 1f;
+            var bottomOffset = BottomOffset();
+            // レイアウト前は高さが NaN で、スクロールするものがないので、末尾にいるものとして扱う
+            return float.IsNaN(bottomOffset) || scroll.scrollOffset.y >= bottomOffset - 1f;
         }
 
         private void ScrollToBottomIfPending()
@@ -71,8 +73,30 @@ namespace UitkImgui
             {
                 return;
             }
+            var bottomOffset = BottomOffset();
+            if (float.IsNaN(bottomOffset))
+            {
+                // レイアウトが済むまで予約を残し、次の GeometryChangedEvent でやり直す
+                return;
+            }
             isScrollPending = false;
-            scroll.verticalScroller.value = scroll.verticalScroller.highValue;
+            // ScrollView が highValue を更新するのは、この処理のあと。先に広げないと、古い highValue で止められる。
+            // ScrollView の内部の順序に頼るので、Unity が変わったときは、PlayMode のテストで確かめる (6000.6.9f1 で確認)
+            scroll.verticalScroller.highValue = bottomOffset;
+            scroll.scrollOffset = new Vector2(0f, bottomOffset);
+        }
+
+        // highValue は、レイアウト直後だと、古い中身の高さのまま。高さから直接求める
+        private float BottomOffset()
+        {
+            var viewportHeight = scroll.contentViewport.layout.height;
+            // 閉じた窓や、まだ大きさのない状態では、高さが 0 や NaN。このときの値でスクロールせず、レイアウトを待つ
+            if (float.IsNaN(viewportHeight) || viewportHeight <= 0f)
+            {
+                return float.NaN;
+            }
+            var overflowHeight = scroll.contentContainer.layout.height - viewportHeight;
+            return float.IsNaN(overflowHeight) ? float.NaN : Mathf.Max(0f, overflowHeight);
         }
 
         private void TrimOldLines()
