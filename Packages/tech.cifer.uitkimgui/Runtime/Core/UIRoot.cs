@@ -36,6 +36,7 @@ namespace UitkImgui
         {
             documentRoot.pickingMode = PickingMode.Ignore;
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui"));
+            documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Controls"));
 
             windowLayer = new VisualElement { name = "window-layer", pickingMode = PickingMode.Ignore };
             windowLayer.AddToClassList("uitkimgui-window-layer");
