@@ -90,10 +90,15 @@ namespace UitkImgui
         private void ApplyVisibility(bool isVisible)
         {
             documentRoot.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
-            if (!isVisible)
+            if (isVisible)
             {
-                // 隠れた欄にフォーカスが残ると、キー入力が届き続ける。ドロップダウンの一覧は display では隠れないので、フォーカスも外す
-                (documentRoot.panel?.focusController?.focusedElement as VisualElement)?.Blur();
+                return;
+            }
+            // 隠れた欄にフォーカスが残ると、キー入力が届き続ける。PanelSettings を共有する別のドキュメントの欄は、外さない
+            var focused = documentRoot.panel?.focusController?.focusedElement as VisualElement;
+            if (focused != null && documentRoot.Contains(focused))
+            {
+                focused.Blur();
             }
         }
 
