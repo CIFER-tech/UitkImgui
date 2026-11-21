@@ -85,18 +85,11 @@ namespace UitkImgui
             Root.RemoveFromHierarchy();
         }
 
-        // 保存した位置が、解像度の変更などで画面の外に出たときに、つかめる位置へ戻す
+        // 画面が小さくなっても、保存する位置は変えず、表示だけをつかめる位置へ収める。
+        // 一時的な縮小で、保存した位置を上書きしないため
         internal void ClampToLayer()
         {
-            var previousPosition = position;
-            ClampPosition();
-            if (position == previousPosition)
-            {
-                return;
-            }
             ApplyBounds();
-            // 戻した位置を保存し、次の起動でも同じ補正をしなくて済むようにする
-            NotifyBoundsChanged();
         }
 
         internal static string MakeKey(string genreName, string windowName)
@@ -116,8 +109,7 @@ namespace UitkImgui
 
         private void Move(Vector2 delta)
         {
-            position += delta;
-            ClampPosition();
+            position = ClampedPosition(ClampedPosition(position) + delta);
             ApplyBounds();
         }
 
@@ -127,21 +119,27 @@ namespace UitkImgui
             ApplyBounds();
         }
 
-        private void ClampPosition()
+        private Vector2 ClampedPosition(Vector2 value)
         {
             var layerSize = Root.parent?.layout.size ?? Vector2.zero;
             if (layerSize == Vector2.zero)
             {
-                return;
+                return value;
             }
-            position.x = Mathf.Clamp(position.x, GrabMargin - size.x, layerSize.x - GrabMargin);
-            position.y = Mathf.Clamp(position.y, 0f, layerSize.y - GrabMargin);
+
+            // 画面が GrabMargin より小さくても、範囲が逆にならないようにする
+            var minX = GrabMargin - size.x;
+            var maxY = Mathf.Max(0f, layerSize.y - GrabMargin);
+            return new Vector2(
+                Mathf.Clamp(value.x, minX, Mathf.Max(minX, layerSize.x - GrabMargin)),
+                Mathf.Clamp(value.y, 0f, maxY));
         }
 
         private void ApplyBounds()
         {
-            Root.style.left = position.x;
-            Root.style.top = position.y;
+            var shownPosition = ClampedPosition(position);
+            Root.style.left = shownPosition.x;
+            Root.style.top = shownPosition.y;
             Root.style.width = size.x;
             Root.style.height = size.y;
         }
