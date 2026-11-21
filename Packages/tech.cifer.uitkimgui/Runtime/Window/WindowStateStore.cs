@@ -57,11 +57,11 @@ namespace UitkImgui
         {
             var file = new WindowStateFile();
             file.windows.AddRange(statesByKey.Values);
+            var temporaryPath = filePath + ".tmp";
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(filePath));
                 // 書き込み中に中断しても、元のファイルを壊さないよう、一時ファイルを経由する
-                var temporaryPath = filePath + ".tmp";
                 File.WriteAllText(temporaryPath, JsonUtility.ToJson(file, true));
                 if (File.Exists(filePath))
                 {
@@ -76,6 +76,19 @@ namespace UitkImgui
             catch (Exception exception)
             {
                 Debug.LogWarning($"UitkImgui: ウィンドウの状態を保存できない ({filePath}): {exception.Message}");
+                DeleteTemporaryFile(temporaryPath);
+            }
+        }
+
+        // 途中まで書いた一時ファイルを残さない。消せなくても、次の保存で上書きされる
+        private static void DeleteTemporaryFile(string temporaryPath)
+        {
+            try
+            {
+                File.Delete(temporaryPath);
+            }
+            catch (Exception)
+            {
             }
         }
 
