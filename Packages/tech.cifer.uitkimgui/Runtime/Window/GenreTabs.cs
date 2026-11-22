@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using R3;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -8,8 +9,9 @@ namespace UitkImgui
     {
         private const string SelectedClass = "uitkimgui-tabs__genre--selected";
         private const string ShownClass = "uitkimgui-tabs__window-button--shown";
+        private const float GenreButtonPadding = 8f;
 
-        private readonly VisualElement genreColumn;
+        private readonly ScrollView genreColumn;
         private readonly VisualElement windowColumn;
         private readonly Dictionary<string, Button> genreButtons = new();
         private readonly Dictionary<string, VisualElement> windowButtonLists = new();
@@ -20,8 +22,11 @@ namespace UitkImgui
         internal GenreTabs()
         {
             Root = PackageResources.InstantiateElement("Window/GenreTabs", "genre-tabs");
-            genreColumn = Root.Q("genres");
+            // 帯と一覧の外側の空きが、ゲームへのクリックを遮らないようにする
+            Root.pickingMode = PickingMode.Ignore;
+            genreColumn = Root.Q<ScrollView>("genres");
             windowColumn = Root.Q("windows");
+            windowColumn.style.display = DisplayStyle.None;
         }
 
         internal void Add(UIWindow window)
@@ -43,36 +48,65 @@ namespace UitkImgui
 
         private VisualElement AddGenre(string genreName)
         {
-            var genreButton = new Button(() => Select(genreName)) { text = genreName };
-            genreButton.AddToClassList("uitkimgui-tabs__genre");
+            var isFirstGenre = genreButtons.Count == 0;
+            var genreButton = CreateGenreButton(genreName);
             genreColumn.Add(genreButton);
             genreButtons.Add(genreName, genreButton);
 
             var windowButtonList = new VisualElement();
             windowButtonList.AddToClassList("uitkimgui-tabs__window-list");
+            windowButtonList.style.display = DisplayStyle.None;
             windowColumn.Add(windowButtonList);
             windowButtonLists.Add(genreName, windowButtonList);
 
-            if (selectedGenreName == null)
+            if (isFirstGenre)
             {
                 Select(genreName);
-            }
-            else
-            {
-                windowButtonList.style.display = DisplayStyle.None;
             }
             return windowButtonList;
         }
 
+        // UI Toolkit には縦書きがないので、横書きのラベルを 90 度回し、ボタンの高さを文字の長さに合わせる
+        private Button CreateGenreButton(string genreName)
+        {
+            var button = new Button(() => Select(genreName));
+            button.AddToClassList("uitkimgui-tabs__genre");
+            var label = new Label(genreName);
+            label.AddToClassList("uitkimgui-tabs__genre-label");
+            label.pickingMode = PickingMode.Ignore;
+            // ボタンの幅は、ラベルのあとに決まることがあるので、両方の大きさの変化で合わせ直す
+            label.RegisterCallback<GeometryChangedEvent>(_ => FitToLabel(button, label));
+            button.RegisterCallback<GeometryChangedEvent>(_ => FitToLabel(button, label));
+            button.Add(label);
+            return button;
+        }
+
+        // 回す前の大きさで置かれるので、回した結果が、ボタンの中央に来るよう、位置を決める
+        private static void FitToLabel(Button button, Label label)
+        {
+            var labelSize = label.layout.size;
+            var buttonWidth = button.layout.width;
+            if (float.IsNaN(labelSize.x) || float.IsNaN(buttonWidth) || labelSize.x <= 0f)
+            {
+                return;
+            }
+
+            var buttonHeight = labelSize.x + GenreButtonPadding * 2f;
+            button.style.height = buttonHeight;
+            label.style.left = (buttonWidth - labelSize.x) / 2f;
+            label.style.top = (buttonHeight - labelSize.y) / 2f;
+        }
+
         private void Select(string genreName)
         {
-            selectedGenreName = genreName;
+            selectedGenreName = genreName == selectedGenreName ? null : genreName;
             foreach (var pair in genreButtons)
             {
-                var isSelected = pair.Key == genreName;
+                var isSelected = pair.Key == selectedGenreName;
                 pair.Value.EnableInClassList(SelectedClass, isSelected);
                 windowButtonLists[pair.Key].style.display = isSelected ? DisplayStyle.Flex : DisplayStyle.None;
             }
+            windowColumn.style.display = selectedGenreName != null ? DisplayStyle.Flex : DisplayStyle.None;
         }
     }
 }

@@ -9,10 +9,18 @@ public sealed class UitkImguiSample : MonoBehaviour
 
     private void Start()
     {
+        BuildStatusBar();
         BuildControlsWindow();
         BuildSelectWindow();
         BuildNumberWindow();
         BuildDisplayWindow();
+        BuildInteractableWindow();
+    }
+
+    private void BuildStatusBar()
+    {
+        // 時刻、稼働時間、FPS は組み込み。要らないものは Visible で消せる
+        UI.StatusBar.AddLabel("Sample");
     }
 
     private void BuildControlsWindow()
@@ -70,6 +78,24 @@ public sealed class UitkImguiSample : MonoBehaviour
         var foldout = window.AddFoldout("Range", isExpanded: false);
         foldout.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
         window.AddSpace();
+    }
+
+    private void BuildInteractableWindow()
+    {
+        var window = UI.AddWindow("Basic", "Interactable");
+
+        window.AddHeader("Interactable = false");
+        window.AddTextField("Name", "Camera").Interactable.Value = false;
+        window.AddFloatField("Float", 1.5f).Interactable.Value = false;
+        window.AddSlider("Value", 0f, 100f, 40f).Interactable.Value = false;
+        window.AddToggle("Auto").Interactable.Value = false;
+        window.AddDropdown("Mode", Modes).Interactable.Value = false;
+        window.AddButton("Reset").Interactable.Value = false;
+
+        window.AddSeparator();
+        window.AddHeader("Interactable = true");
+        window.AddTextField("Name", "Camera");
+        window.AddSlider("Value", 0f, 100f, 40f);
     }
 
     private void BuildDisplayWindow()

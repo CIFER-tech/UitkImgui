@@ -94,6 +94,20 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator ジャンルのボタンは_回した文字の長さに合わせた高さになる()
+        {
+            var window = UI.AddWindow("LongGenreName", "Window");
+            yield return null;
+            yield return null;
+            yield return null;
+
+            var document = Object.FindAnyObjectByType<UIDocument>();
+            var genreButton = document.rootVisualElement.Q<VisualElement>(className: "uitkimgui-tabs__genre");
+            Assert.Greater(genreButton.layout.height, 60f, "ジャンルのボタンが、文字の長さに合わせて伸びていない");
+            Assert.GreaterOrEqual(window.Root.worldBound.y, document.rootVisualElement.Q("status-bar").layout.height, "窓が上の帯に重なっている");
+        }
+
+        [UnityTest]
         public IEnumerator 切り替えのキーで_UI_が隠れ_もう一度押すと戻る()
         {
             UI.AddWindow("Key", "Window");

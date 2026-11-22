@@ -1,15 +1,19 @@
 /*
  * UI Toolkit の既定のテーマは、Unity の Editor に似た見た目と余白を持つ。
- * 窓の中だけ、平らで詰まった見た目に塗り直す。
+ * 窓と帯の中だけ、平らで詰まった見た目に塗り直す。
  */
 
 .uitkimgui-window .unity-label,
 .uitkimgui-window .unity-text-element,
-.uitkimgui-window .unity-base-field__label {
+.uitkimgui-window .unity-base-field__label,
+.uitkimgui-status-bar .unity-label,
+.uitkimgui-status-bar .unity-text-element,
+.uitkimgui-tabs .unity-label {
     margin: 0;
     padding: 0;
     color: var(--uitkimgui-text);
     font-size: var(--uitkimgui-font-size);
+    -unity-font-style: bold;
 }
 
 .uitkimgui-window .uitkimgui-part__label {
@@ -61,7 +65,8 @@
     padding-right: 2px;
 }
 
-.uitkimgui-window .unity-button {
+.uitkimgui-window .unity-button,
+.uitkimgui-status-bar .unity-button {
     min-height: 0;
     margin: 0;
     padding: 0 4px;
@@ -71,22 +76,26 @@
     color: var(--uitkimgui-text);
 }
 
-.uitkimgui-window .unity-button:hover {
+.uitkimgui-window .unity-button:hover,
+.uitkimgui-status-bar .unity-button:hover {
     background-color: var(--uitkimgui-bg-button-hover);
 }
 
-.uitkimgui-window .unity-toggle {
+.uitkimgui-window .unity-toggle,
+.uitkimgui-status-bar .unity-toggle {
     margin: 0;
     padding: 0;
     min-height: 0;
 }
 
-.uitkimgui-window .unity-toggle__input {
+.uitkimgui-window .unity-toggle__input,
+.uitkimgui-status-bar .unity-toggle__input {
     margin: 0;
     padding: 0;
 }
 
-.uitkimgui-window .unity-toggle__checkmark {
+.uitkimgui-window .unity-toggle__checkmark,
+.uitkimgui-status-bar .unity-toggle__checkmark {
     width: 12px;
     height: 12px;
     margin: 0 4px 0 0;
@@ -97,7 +106,8 @@
     background-image: none;
 }
 
-.uitkimgui-window .unity-toggle__input:checked > .unity-toggle__checkmark {
+.uitkimgui-window .unity-toggle__input:checked > .unity-toggle__checkmark,
+.uitkimgui-status-bar .unity-toggle__input:checked > .unity-toggle__checkmark {
     border-color: var(--uitkimgui-bg-button-active);
     background-color: var(--uitkimgui-bg-button-active);
     background-image: none;
@@ -122,7 +132,14 @@
     display: none;
 }
 
+.uitkimgui-window .unity-progress-bar {
+    align-self: center;
+    height: 12px;
+}
+
 .uitkimgui-window .unity-progress-bar__container {
+    min-height: 0;
+    height: 100%;
     margin: 0;
     padding: 0;
 }
@@ -186,4 +203,31 @@
 .uitkimgui-window .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__dragger {
     top: 2px;
     margin: 0;
+}
+
+/*
+ * 上の .unity-base-field__input の塗り直しは、スクロールバーのスライダーの入力部にも当たり、余白と枠と背景が付く。
+ * 8px のスクロールバーが窓の外へはみ出すので、スクロールバーの中では打ち消す。
+ */
+.uitkimgui-window .unity-scroller .unity-slider__input {
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+}
+
+.uitkimgui-window .unity-scroller .unity-base-slider__drag-container {
+    margin: 0;
+    padding: 0;
+}
+
+.uitkimgui-window .unity-scroller .unity-scroller__slider {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+.uitkimgui-window .unity-scroller .unity-base-slider__dragger {
+    left: 0;
 }
