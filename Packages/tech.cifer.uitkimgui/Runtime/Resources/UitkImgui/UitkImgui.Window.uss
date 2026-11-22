@@ -177,11 +177,13 @@
     white-space: normal;
 }
 
-.uitkimgui-part__button,
-.uitkimgui-part__row-button {
+/* Controls.uss の `.uitkimgui-window .unity-button` (margin・背景色・:hover) に負けないよう、クラスを 1 つ足して詳細度を上げる */
+.uitkimgui-window .unity-button.uitkimgui-part__button,
+.uitkimgui-window .unity-button.uitkimgui-part__row-button,
+.uitkimgui-status-bar .unity-button.uitkimgui-part__button {
     flex-grow: 1;
     height: var(--uitkimgui-row-height);
-    margin: 1px;
+    margin: 0 2px;
     padding: 0 4px;
     border-width: 0;
     border-radius: 0;
@@ -189,13 +191,21 @@
     color: var(--uitkimgui-text);
 }
 
-.uitkimgui-part__button:hover,
-.uitkimgui-part__row-button:hover {
+.uitkimgui-window .unity-button.uitkimgui-part__button:hover,
+.uitkimgui-window .unity-button.uitkimgui-part__row-button:hover,
+.uitkimgui-status-bar .unity-button.uitkimgui-part__button:hover {
     background-color: rgb(90, 90, 90);
 }
 
-.uitkimgui-part__row-button--selected {
+.uitkimgui-window .unity-button.uitkimgui-part__row-button--selected,
+.uitkimgui-window .unity-button.uitkimgui-part__row-button--selected:hover {
     background-color: var(--uitkimgui-bg-button-active);
+}
+
+.uitkimgui-window .unity-button.uitkimgui-part__button:active,
+.uitkimgui-window .unity-button.uitkimgui-part__row-button:active,
+.uitkimgui-status-bar .unity-button.uitkimgui-part__button:active {
+    background-color: var(--uitkimgui-bg-button-pressed);
 }
 
 .uitkimgui-part__row {
