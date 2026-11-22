@@ -197,7 +197,7 @@
 .uitkimgui-window .unity-button.uitkimgui-part__row-button:hover,
 .uitkimgui-status-bar .unity-button.uitkimgui-part__button:hover,
 .uitkimgui-status-bar .unity-button.uitkimgui-part__row-button:hover {
-    background-color: rgb(90, 90, 90);
+    background-color: var(--uitkimgui-bg-button-hover);
 }
 
 .uitkimgui-window .unity-button.uitkimgui-part__row-button--selected,
