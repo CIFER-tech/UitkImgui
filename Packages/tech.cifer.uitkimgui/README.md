@@ -74,6 +74,14 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
 - `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる。
 
+## 数値のドラッグ
+
+数値の欄 (IntField、FloatField、Vector2・3・4 の各軸、Color の RGBA、RangeSlider の下限と上限) は、左右へドラッグして増減できる。
+
+- 左ボタンのドラッグ: 通常の量。値が大きいほど、1px あたりの変化が大きい。
+- 右ボタンのドラッグ: その 1/10 の量。
+- 動かさずに離したときは、クリックして文字を入力できる。
+
 ## ウィンドウ
 
 - 左端のジャンルタブから、ウィンドウの表示と非表示を切り替える。右上の x でも閉じる。

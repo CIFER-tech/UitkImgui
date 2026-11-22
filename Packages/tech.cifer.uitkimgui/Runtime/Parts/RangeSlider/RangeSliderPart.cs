@@ -45,6 +45,8 @@ namespace UitkImgui
                 .AddTo(Disposables);
             BindField(slider);
 
+            lowerField.AddManipulator(NumberDragManipulator.ForFloat(lowerField));
+            upperField.AddManipulator(NumberDragManipulator.ForFloat(upperField));
             Value.Subscribe(_ => ShowFieldValues()).AddTo(Disposables);
             lowerField.RegisterValueChangedCallback(changeEvent => SetValueFromField(changeEvent.newValue, Value.Value.y));
             upperField.RegisterValueChangedCallback(changeEvent => SetValueFromField(Value.Value.x, changeEvent.newValue));

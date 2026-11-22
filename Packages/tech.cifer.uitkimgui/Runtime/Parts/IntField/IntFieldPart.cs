@@ -7,7 +7,9 @@ namespace UitkImgui
     {
         internal IntFieldPart(Bindable<string> label, int initialValue) : base("IntField", label, initialValue)
         {
-            BindField(Root.Q<IntegerField>("input"));
+            var field = Root.Q<IntegerField>("input");
+            BindField(field);
+            field.AddManipulator(NumberDragManipulator.ForInt(field));
             BindCurrent(Value.Select(value => value.ToString()));
         }
     }

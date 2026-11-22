@@ -197,11 +197,78 @@ namespace UitkImgui.Tests
             Assert.AreNotEqual(DisplayStyle.None, documentRoot.style.display.value, "文字の入力中に、UI が隠れた");
         }
 
+        [UnityTest]
+        public IEnumerator 数値の欄は_左ドラッグで増え_右ドラッグでは_10_分の_1_で増える()
+        {
+            var window = UI.AddWindow("Drag", "Window");
+            var leftPart = window.AddFloatField("Left", 0f);
+            var rightPart = window.AddFloatField("Right", 0f);
+            yield return null;
+            yield return null;
+
+            yield return Drag(leftPart.Root.Q<FloatField>("input"), 100f, button: 0);
+            yield return Drag(rightPart.Root.Q<FloatField>("input"), 100f, button: 1);
+
+            Assert.AreEqual(3f, leftPart.Value.Value, 0.01f, "左ドラッグの量");
+            Assert.AreEqual(0.3f, rightPart.Value.Value, 0.01f, "右ドラッグの量が、左の 1/10 になっていない");
+        }
+
+        [UnityTest]
+        public IEnumerator 動かさずに離しただけなら_値は変わらない()
+        {
+            var window = UI.AddWindow("Drag", "Click");
+            var part = window.AddIntField("Count", 5);
+            yield return null;
+            yield return null;
+
+            yield return Drag(part.Root.Q<IntegerField>("input"), 0f, button: 0);
+
+            Assert.AreEqual(5, part.Value.Value, "クリックだけで値が変わった");
+        }
+
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice
         {
             var device = InputSystem.AddDevice<TDevice>();
             addedDevices.Add(device);
             return device;
+        }
+
+        // UI Toolkit のポインタイベントを、欄へ直接送る。押し、1 フレーム待ってから、横へ動かし、離す
+        private static IEnumerator Drag(VisualElement field, float pixels, int button)
+        {
+            var start = field.worldBound.center;
+            Send(field, EventType.MouseDown, start, button);
+            yield return null;
+            yield return null;
+            Send(field, EventType.MouseMove, start + new Vector2(pixels, 0f), button);
+            Send(field, EventType.MouseUp, start + new Vector2(pixels, 0f), button);
+            yield return null;
+        }
+
+        private static void Send(VisualElement field, EventType type, Vector2 position, int button)
+        {
+            var systemEvent = new Event { type = type, mousePosition = position, button = button };
+            switch (type)
+            {
+                case EventType.MouseDown:
+                    using (var down = PointerDownEvent.GetPooled(systemEvent))
+                    {
+                        field.SendEvent(down);
+                    }
+                    break;
+                case EventType.MouseUp:
+                    using (var up = PointerUpEvent.GetPooled(systemEvent))
+                    {
+                        field.SendEvent(up);
+                    }
+                    break;
+                default:
+                    using (var move = PointerMoveEvent.GetPooled(systemEvent))
+                    {
+                        field.SendEvent(move);
+                    }
+                    break;
+            }
         }
 
         private static IEnumerator PressAndRelease(Keyboard keyboard, Key key)
