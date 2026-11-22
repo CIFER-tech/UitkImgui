@@ -1,6 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
 
@@ -8,9 +11,39 @@ namespace UitkImgui.Tests
 {
     public sealed class UIRuntimeTests
     {
+        private readonly List<InputDevice> addedDevices = new();
+        private InputSettings.BackgroundBehavior originalBackgroundBehavior;
+#if UNITY_EDITOR
+        private InputSettings.EditorInputBehaviorInPlayMode originalEditorInputBehavior;
+#endif
+
+        [SetUp]
+        public void SetUp()
+        {
+            // Editor や Game ビューが前面にないとき、キーボードの入力が捨てられ、テストでキーを押せない
+            originalBackgroundBehavior = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+#if UNITY_EDITOR
+            originalEditorInputBehavior = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+        }
+
         [TearDown]
         public void TearDown()
         {
+            // 失敗したテストの仮想デバイスや、上書きした割り当てが、次のテストへ残らないようにする
+            foreach (var device in addedDevices)
+            {
+                InputSystem.RemoveDevice(device);
+            }
+            addedDevices.Clear();
+            UI.ToggleAction.RemoveAllBindingOverrides();
+            UI.IsVisible.Value = true;
+            InputSystem.settings.backgroundBehavior = originalBackgroundBehavior;
+#if UNITY_EDITOR
+            InputSystem.settings.editorInputBehaviorInPlayMode = originalEditorInputBehavior;
+#endif
             // UI.AddWindow が作った DontDestroyOnLoad の GameObject を、次のテストへ持ち越さない
             var document = Object.FindAnyObjectByType<UIDocument>();
             if (document != null)
@@ -72,6 +105,125 @@ namespace UitkImgui.Tests
             var genreButton = document.rootVisualElement.Q<VisualElement>(className: "uitkimgui-tabs__genre");
             Assert.Greater(genreButton.layout.height, 60f, "ジャンルのボタンが、文字の長さに合わせて伸びていない");
             Assert.GreaterOrEqual(window.Root.worldBound.y, document.rootVisualElement.Q("status-bar").layout.height, "窓が上の帯に重なっている");
+        }
+
+        [UnityTest]
+        public IEnumerator 切り替えのキーで_UI_が隠れ_もう一度押すと戻る()
+        {
+            UI.AddWindow("Key", "Window");
+            var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            var keyboard = AddDevice<Keyboard>();
+            yield return null;
+
+            yield return PressAndRelease(keyboard, Key.Tab);
+            Assert.AreEqual(DisplayStyle.None, documentRoot.style.display.value, "Tab で UI が隠れない");
+
+            yield return PressAndRelease(keyboard, Key.Tab);
+            Assert.AreEqual(DisplayStyle.Flex, documentRoot.style.display.value, "もう一度 Tab を押しても、UI が戻らない");
+        }
+
+        [UnityTest]
+        public IEnumerator 割り当てを上書きすると_別のキーで切り替わる()
+        {
+            UI.AddWindow("Key", "Rebind");
+            UI.ToggleAction.ApplyBindingOverride("<Keyboard>/f1");
+            var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            var keyboard = AddDevice<Keyboard>();
+            yield return null;
+
+            yield return PressAndRelease(keyboard, Key.Tab);
+            Assert.AreNotEqual(DisplayStyle.None, documentRoot.style.display.value, "上書きしたのに、Tab で隠れた");
+
+            yield return PressAndRelease(keyboard, Key.F1);
+            Assert.AreEqual(DisplayStyle.None, documentRoot.style.display.value, "上書きしたキーで隠れない");
+        }
+
+        [UnityTest]
+        public IEnumerator Input_System_のマウスで_閉じるボタンを押せる()
+        {
+            var window = UI.AddWindow("Mouse", "Window");
+            var mouse = AddDevice<Mouse>();
+            yield return null;
+            yield return null;
+
+            var closeButton = window.Root.Q<Button>("close");
+            var center = closeButton.worldBound.center;
+            // パネルの原点は左上で、画面の原点は左下
+            var screenPosition = new Vector2(center.x, Screen.height - center.y);
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = screenPosition });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = screenPosition }.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left));
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = screenPosition });
+            yield return null;
+            yield return null;
+
+            Assert.IsFalse(window.IsVisible.Value, "Input System のマウスの入力が、UI Toolkit に届いていない");
+        }
+
+        [UnityTest]
+        public IEnumerator 隠したあとは_入力欄にフォーカスが残っていても_キーで戻せる()
+        {
+            var window = UI.AddWindow("Key", "Hidden");
+            var textField = window.AddTextField("Name", "Camera");
+            var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            var keyboard = AddDevice<Keyboard>();
+            yield return null;
+            yield return null;
+            textField.Root.Q<TextField>("input").Focus();
+            UI.IsVisible.Value = false;
+            yield return null;
+
+            yield return PressAndRelease(keyboard, Key.Tab);
+
+            Assert.AreNotEqual(DisplayStyle.None, documentRoot.style.display.value, "隠れているのに、キーで戻らない");
+        }
+
+        [UnityTest]
+        public IEnumerator 隠すと_入力欄のフォーカスが外れる()
+        {
+            var window = UI.AddWindow("Key", "Blur");
+            var textField = window.AddTextField("Name", "Camera");
+            yield return null;
+            yield return null;
+            var input = textField.Root.Q<TextField>("input");
+            input.Focus();
+
+            UI.IsVisible.Value = false;
+
+            Assert.IsNull(input.panel.focusController.focusedElement, "隠したのに、入力欄にフォーカスが残っている");
+        }
+
+        [UnityTest]
+        public IEnumerator 文字の入力中は_切り替えのキーで隠れない()
+        {
+            var window = UI.AddWindow("Key", "Typing");
+            var textField = window.AddTextField("Name", "Camera");
+            var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            var keyboard = AddDevice<Keyboard>();
+            yield return null;
+            yield return null;
+            textField.Root.Q<TextField>("input").Focus();
+            yield return null;
+
+            yield return PressAndRelease(keyboard, Key.Tab);
+
+            Assert.AreNotEqual(DisplayStyle.None, documentRoot.style.display.value, "文字の入力中に、UI が隠れた");
+        }
+
+        private TDevice AddDevice<TDevice>() where TDevice : InputDevice
+        {
+            var device = InputSystem.AddDevice<TDevice>();
+            addedDevices.Add(device);
+            return device;
+        }
+
+        private static IEnumerator PressAndRelease(Keyboard keyboard, Key key)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
         }
     }
 }

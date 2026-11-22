@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using R3;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -17,11 +19,32 @@ namespace UitkImgui
         private VisualElement documentRoot;
         private readonly List<(VisualElement PanelRoot, StyleSheet StyleSheet)> addedPopupStyleSheets = new();
 
+        // 破棄される前の UIRoot と、作り直した UIRoot が重なっても、共有のアクションを無効にしてしまわないよう、数える
+        private static int enabledRootCount;
+
+        private IDisposable visibilitySubscription;
+
         internal StatusBar StatusBar { get; private set; }
+
+        private void OnEnable()
+        {
+            if (enabledRootCount++ == 0)
+            {
+                UI.ToggleAction.Enable();
+            }
+        }
 
         private void Update()
         {
             StatusBar.Tick(DateTime.Now, Time.realtimeSinceStartupAsDouble, Time.unscaledDeltaTime);
+        }
+
+        private void OnDisable()
+        {
+            if (--enabledRootCount == 0)
+            {
+                UI.ToggleAction.Disable();
+            }
         }
 
         // モバイルでは、バックグラウンドへ移ったあとに終了させられ、OnDestroy が呼ばれないことがある
@@ -35,6 +58,7 @@ namespace UitkImgui
 
         private void OnDestroy()
         {
+            StopApplyingVisibility();
             foreach (var window in windowsByKey.Values)
             {
                 window.Dispose();
@@ -49,6 +73,8 @@ namespace UitkImgui
         {
             this.documentRoot = documentRoot;
             documentRoot.pickingMode = PickingMode.Ignore;
+            // 窓だけでなく、帯やジャンルのボタンも含むルートを隠す。窓の位置や値は、そのまま残る
+            visibilitySubscription = UI.IsVisible.Subscribe(ApplyVisibility);
             // 窓の USS が変数を使うので、PanelSettings のテーマが UitkImgui.tss でなくても、変数が届くようにする。
             // 「UitkImgui」だけだと、同じ名前のテーマ (.tss) と区別できないので、USS には Window を付けてある
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Tokens"));
@@ -70,6 +96,21 @@ namespace UitkImgui
 
             var stateFilePath = Path.Combine(Application.persistentDataPath, "UitkImgui", "windows.json");
             stateStore = new WindowStateStore(stateFilePath, TimeSpan.FromSeconds(0.5));
+        }
+
+        private void ApplyVisibility(bool isVisible)
+        {
+            documentRoot.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None;
+            if (isVisible)
+            {
+                return;
+            }
+            // 隠れた欄にフォーカスが残ると、キー入力が届き続ける。PanelSettings を共有する別のドキュメントの欄は、外さない
+            var focused = documentRoot.panel?.focusController?.focusedElement as VisualElement;
+            if (focused != null && documentRoot.Contains(focused))
+            {
+                focused.Blur();
+            }
         }
 
         // ドロップダウンの一覧は、ドキュメントの外 (パネルの直下) に出るので、テーマが UitkImgui.tss でなくても届くよう、パネルへ足す
@@ -119,6 +160,56 @@ namespace UitkImgui
             {
                 window.ApplyBounds();
             }
+        }
+
+        internal static void ResetEnabledRootCount()
+        {
+            enabledRootCount = 0;
+        }
+
+        // EditMode では OnDestroy が呼ばれないので、テストからも呼べるようにしてある
+        internal void StopApplyingVisibility()
+        {
+            visibilitySubscription?.Dispose();
+            visibilitySubscription = null;
+        }
+
+        internal bool IsEditingText()
+        {
+            var focused = documentRoot?.panel?.focusController?.focusedElement as VisualElement;
+            for (var element = focused; element != null; element = element.parent)
+            {
+                if (IsTextInput(element))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Button や Label も ITextEdition だが、読み取り専用。TextField などの入力欄は、フォーカスを欄の要素が持つので、基底の型で見分ける
+        private static bool IsTextInput(VisualElement element)
+        {
+            if (element is ITextEdition { isReadOnly: false })
+            {
+                return true;
+            }
+            for (var type = element.GetType(); type != null; type = type.BaseType)
+            {
+                if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(TextInputBaseField<>))
+                {
+                    // 読み取り専用の欄は、入力できないので、入力中とは見なさない。内側の入力の要素が、読み取り専用かを持つ
+                    foreach (var inner in element.Query<VisualElement>().Build())
+                    {
+                        if (inner is ITextEdition edition)
+                        {
+                            return !edition.isReadOnly;
+                        }
+                    }
+                    return true;
+                }
+            }
+            return false;
         }
 
         internal UIWindow AddWindow(string genreName, string windowName)

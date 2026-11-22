@@ -1,4 +1,6 @@
+using R3;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -7,10 +9,21 @@ namespace UitkImgui
     {
         private static UIRoot root;
 
+        static UI()
+        {
+            ToggleAction.performed += OnTogglePerformed;
+        }
+
         // 最初の AddWindow か StatusBar より前に設定したときだけ反映される
         public static PanelSettings PanelSettings { get; set; }
 
         public static StatusBar StatusBar => GetRoot().StatusBar;
+
+        // UIRoot を作る前に設定した値を、作ったときに反映するため、UIRoot とは別に持つ
+        public static ReactiveProperty<bool> IsVisible { get; } = new(true);
+
+        // 利用側が、キーの変更やゲームパッドの追加を、Input System の割り当てとして行えるよう、InputAction のまま公開する
+        public static InputAction ToggleAction { get; } = new("UitkImgui.Toggle", InputActionType.Button, "<Keyboard>/tab");
 
         public static UIWindow AddWindow(string genreName, string windowName)
         {
@@ -24,6 +37,33 @@ namespace UitkImgui
                 root = CreateRoot();
             }
             return root;
+        }
+
+        // Enter Play Mode Options で、domain reload を止めていると、前の再生の状態が残る
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            root = null;
+            IsVisible.Value = true;
+            ToggleAction.Disable();
+            ToggleAction.RemoveAllBindingOverrides();
+            // AddBinding で足された割り当てが、再生のたびに積み重ならないよう、既定の 1 つだけを残す
+            for (var i = ToggleAction.bindings.Count - 1; i > 0; i--)
+            {
+                ToggleAction.ChangeBinding(i).Erase();
+            }
+            UIRoot.ResetEnabledRootCount();
+        }
+
+        private static void OnTogglePerformed(InputAction.CallbackContext context)
+        {
+            // Tab は UI Toolkit のフォーカス移動にも使われ、文字のキーに割り当てたときは入力と重なるので、文字の入力中は切り替えない。
+            // 隠れているあいだは、入力欄にフォーカスが残っていても、入力中ではない
+            if (IsVisible.Value && root != null && root.IsEditingText())
+            {
+                return;
+            }
+            IsVisible.Value = !IsVisible.Value;
         }
 
         private static UIRoot CreateRoot()

@@ -21,6 +21,7 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 ## 必要なもの
 
 - Unity 6 (6000.0) 以降
+- Input System (`com.unity.inputsystem`)。Player Settings の `Active Input Handling` は `Input System Package (New)`。旧 Input Manager は使わない
 - R3 (`com.cysharp.r3`、`org.nuget.r3`) と UniTask (`com.cysharp.unitask`)
 
 依存は OpenUPM にある。使うプロジェクトの `Packages/manifest.json` に、次の `scopedRegistries` を足す。
@@ -40,6 +41,19 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 ]
 ```
 
+## UI の表示切り替え
+
+Tab キーで、すべての UI を隠し、もう一度押すと戻す。キーは `InputAction` で、Input System の割り当てとして変えられる。
+
+```csharp
+UI.ToggleAction.ApplyBindingOverride("<Keyboard>/f1");       // キーを変える
+UI.ToggleAction.AddBinding("<Gamepad>/select");               // ゲームパッドも足す
+UI.IsVisible.Value = false;                                   // コードから隠す
+UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化を受ける
+```
+
+隠しても、窓の位置や値は保たれる。
+
 ## パーツ
 
 すべてのパーツが `Label`、`Visible`、`Interactable` を持つ。値を持つパーツはさらに `Value` と `Current` を持つ。
@@ -49,12 +63,13 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 | 基本 | Button、Label、Toggle、Slider、IntSlider、Dropdown、TextField |
 | マルチ・選択 | ButtonRow、SelectButtons、MultiSelectButtons、MultiToggle、Radio、MultiDropdown |
 | 区切り・見出し | Separator、Header、Space、Foldout |
-| 数値入力 | IntField、FloatField、Vector2、Vector3、Color、RangeSlider |
+| 数値入力 | IntField、FloatField、Vector2、Vector3、Vector4、Color、RangeSlider |
 | 表示 | ProgressBar、Image、Log、AnimationCurve |
 
 - `Value` は書き込みも購読もできる。Dropdown なら選んだ番号。
 - `Current` はいま表示している文字列。読み取り専用。
 - Add 系の引数は、固定値でも `ReactiveProperty` でも渡せる (`Bindable<T>`)。
+- Vector2、Vector3、Vector4 は、軸のラベル (X、Y、Z、W) を、`AddVector3(label, value, "Width", "Height", "Depth")` のように渡して変えられる。`AxisLabels` で、後からも変えられる。
 - Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
 - `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる。

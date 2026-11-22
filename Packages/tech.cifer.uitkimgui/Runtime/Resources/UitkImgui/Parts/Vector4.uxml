@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="part" class="uitkimgui-part ">
+        <ui:Label name="label" class="uitkimgui-part__label" />
+        <ui:Vector4Field name="input" class="uitkimgui-part__input" />
+    </ui:VisualElement>
+</ui:UXML>

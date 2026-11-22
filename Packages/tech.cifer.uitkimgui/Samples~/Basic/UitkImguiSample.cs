@@ -68,8 +68,9 @@ public sealed class UitkImguiSample : MonoBehaviour
         window.AddHeader("Fields");
         window.AddIntField("Int", 1);
         window.AddFloatField("Float", 1.5f);
-        window.AddVector2("Vector2", new Vector2(1f, 2f));
+        window.AddVector2("Size", new Vector2(1f, 2f), "W", "H");
         window.AddVector3("Vector3", new Vector3(1f, 2f, 3f));
+        window.AddVector4("Vector4", new Vector4(1f, 2f, 3f, 4f));
         window.AddColor("Color", Color.cyan);
         window.AddSeparator();
 

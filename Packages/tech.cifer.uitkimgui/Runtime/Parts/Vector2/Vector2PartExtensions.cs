@@ -6,7 +6,17 @@ namespace UitkImgui
     {
         public static Vector2Part AddVector2(this IPartContainer container, Bindable<string> label, Vector2 initialValue = default)
         {
-            return container.Add(new Vector2Part(label, initialValue));
+            return container.AddVector2(label, initialValue, "X", "Y");
+        }
+
+        public static Vector2Part AddVector2(
+            this IPartContainer container,
+            Bindable<string> label,
+            Vector2 initialValue,
+            Bindable<string> labelX,
+            Bindable<string> labelY)
+        {
+            return container.Add(new Vector2Part(label, initialValue, labelX, labelY));
         }
     }
 }
