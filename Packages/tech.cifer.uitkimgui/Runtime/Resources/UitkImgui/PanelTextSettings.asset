@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.PanelTextSettings
   m_Version: 
   m_ShowObsoleteProperties: 0
-  m_DefaultFontAsset: {fileID: 11400000, guid: 9bebcd29095ae8449848102948007701, type: 2}
+  m_DefaultFontAsset: {fileID: 11400000, guid: c257db8157a86bf4d81eec04304382ad, type: 2}
   m_DefaultFontAssetPath: Fonts & Materials/
   m_FallbackFontAssets: []
   m_MatchMaterialPreset: 0

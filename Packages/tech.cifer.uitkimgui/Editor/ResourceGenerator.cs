@@ -25,10 +25,10 @@ namespace UitkImgui.Editor
 
         private static FontAsset CreateFontAsset()
         {
-            var assetPath = ResourcesDirectory + "/Fonts/NotoSansJP SDF.asset";
+            var assetPath = ResourcesDirectory + "/Fonts/SourceHanSansJP-Bold SDF.asset";
             AssetDatabase.DeleteAsset(assetPath);
 
-            var font = AssetDatabase.LoadAssetAtPath<Font>(ResourcesDirectory + "/Fonts/NotoSansJP.ttf");
+            var font = AssetDatabase.LoadAssetAtPath<Font>(ResourcesDirectory + "/Fonts/SourceHanSansJP-Bold.otf");
             var fontAsset = FontAsset.CreateFontAsset(
                 font, SamplingPointSize, AtlasPadding, GlyphRenderMode.SDFAA, AtlasSize, AtlasSize, AtlasPopulationMode.Dynamic);
             AssetDatabase.CreateAsset(fontAsset, assetPath);
