@@ -183,7 +183,7 @@
 .uitkimgui-status-bar .unity-button.uitkimgui-part__button {
     flex-grow: 1;
     height: var(--uitkimgui-row-height);
-    margin: 0 2px;
+    margin: 1px 2px;
     padding: 0 4px;
     border-width: 0;
     border-radius: 0;
@@ -316,7 +316,7 @@
 
 .uitkimgui-range__field {
     width: 44px;
-    margin: 0 2px;
+    margin: 1px 2px;
 }
 
 .uitkimgui-image {
