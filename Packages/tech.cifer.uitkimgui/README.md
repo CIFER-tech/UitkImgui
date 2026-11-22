@@ -74,9 +74,26 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
 - `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる。
 
+## 画面の枠 (L 字の帯)
+
+画面の左と上に、帯を置く。
+
+- 左の帯にジャンルのボタンが縦に並ぶ。押すと、そのジャンルの窓名の一覧が、帯の右へ出る (上詰め)。選ばれているジャンルをもう一度押すと、一覧を閉じる。
+- 上の帯に、現在時刻、アプリを起動してからの時間、FPS が出る。FPS は 0.5 秒ごとの平均。
+
+上の帯には、窓と同じ Add 系で要素を足せる。足した要素は、組み込みの要素の右へ並ぶ。
+
+```csharp
+UI.StatusBar.AddLabel(playerName);
+UI.StatusBar.AddButton("Pause").OnClick.Subscribe(_ => Pause()).AddTo(this);
+UI.StatusBar.Fps.Visible.Value = false; // 組み込みの要素は、Visible で消せる (Clock、Uptime、Fps)
+```
+
+帯には Label、Button、Toggle のような、1 行に収まる軽いパーツを足す。
+
 ## ウィンドウ
 
-- 左端のジャンルタブから、ウィンドウの表示と非表示を切り替える。右上の x でも閉じる。
+- 左の帯のジャンルから出る窓名のボタンで、ウィンドウの表示と非表示を切り替える。右上の x でも閉じる。
 - タイトルバーのドラッグで移動、右下のつまみでサイズを変える。
 - 位置・大きさ・表示状態は `Application.persistentDataPath/UitkImgui/windows.json` に保存し、次回起動時に戻す。パーツの値は保存しない。
 

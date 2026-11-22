@@ -13,8 +13,9 @@ namespace UitkImgui
         private const float MinWidth = 120f;
         private const float MinHeight = 60f;
         private const float CascadeOffset = 24f;
-        private const float FirstWindowLeft = 220f;
-        private const float FirstWindowTop = 16f;
+        // 窓の層は帯の内側から始まるので、左の窓名の一覧 (帯の右の 96px) を避ける
+        private const float FirstWindowLeft = 104f;
+        private const float FirstWindowTop = 8f;
         // 画面端に寄せたとき、つかんで戻せるように残すタイトルバーの大きさ
         private const float GrabMargin = 48f;
         // 名前に使われない文字にして、("a/b", "c") と ("a", "b/c") を区別する

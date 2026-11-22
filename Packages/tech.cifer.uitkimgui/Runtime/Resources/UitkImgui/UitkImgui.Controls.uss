@@ -1,11 +1,14 @@
 /*
  * UI Toolkit の既定のテーマは、Unity の Editor に似た見た目と余白を持つ。
- * 窓の中だけ、平らで詰まった見た目に塗り直す。
+ * 窓と帯の中だけ、平らで詰まった見た目に塗り直す。
  */
 
 .uitkimgui-window .unity-label,
 .uitkimgui-window .unity-text-element,
-.uitkimgui-window .unity-base-field__label {
+.uitkimgui-window .unity-base-field__label,
+.uitkimgui-status-bar .unity-label,
+.uitkimgui-status-bar .unity-text-element,
+.uitkimgui-tabs .unity-label {
     margin: 0;
     padding: 0;
     color: var(--uitkimgui-text);
@@ -62,7 +65,8 @@
     padding-right: 2px;
 }
 
-.uitkimgui-window .unity-button {
+.uitkimgui-window .unity-button,
+.uitkimgui-status-bar .unity-button {
     min-height: 0;
     margin: 0;
     padding: 0 4px;
@@ -72,22 +76,26 @@
     color: var(--uitkimgui-text);
 }
 
-.uitkimgui-window .unity-button:hover {
+.uitkimgui-window .unity-button:hover,
+.uitkimgui-status-bar .unity-button:hover {
     background-color: var(--uitkimgui-bg-button-hover);
 }
 
-.uitkimgui-window .unity-toggle {
+.uitkimgui-window .unity-toggle,
+.uitkimgui-status-bar .unity-toggle {
     margin: 0;
     padding: 0;
     min-height: 0;
 }
 
-.uitkimgui-window .unity-toggle__input {
+.uitkimgui-window .unity-toggle__input,
+.uitkimgui-status-bar .unity-toggle__input {
     margin: 0;
     padding: 0;
 }
 
-.uitkimgui-window .unity-toggle__checkmark {
+.uitkimgui-window .unity-toggle__checkmark,
+.uitkimgui-status-bar .unity-toggle__checkmark {
     width: 12px;
     height: 12px;
     margin: 0 4px 0 0;
@@ -98,7 +106,8 @@
     background-image: none;
 }
 
-.uitkimgui-window .unity-toggle__input:checked > .unity-toggle__checkmark {
+.uitkimgui-window .unity-toggle__input:checked > .unity-toggle__checkmark,
+.uitkimgui-status-bar .unity-toggle__input:checked > .unity-toggle__checkmark {
     border-color: var(--uitkimgui-bg-button-active);
     background-color: var(--uitkimgui-bg-button-active);
     background-image: none;

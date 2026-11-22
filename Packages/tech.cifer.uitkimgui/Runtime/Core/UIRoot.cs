@@ -24,12 +24,19 @@ namespace UitkImgui
 
         private IDisposable visibilitySubscription;
 
+        internal StatusBar StatusBar { get; private set; }
+
         private void OnEnable()
         {
             if (enabledRootCount++ == 0)
             {
                 UI.ToggleAction.Enable();
             }
+        }
+
+        private void Update()
+        {
+            StatusBar.Tick(DateTime.Now, Time.realtimeSinceStartupAsDouble, Time.unscaledDeltaTime);
         }
 
         private void OnDisable()
@@ -58,6 +65,7 @@ namespace UitkImgui
             }
             windowsByKey.Clear();
             stateStore?.Dispose();
+            StatusBar?.Dispose();
             RemovePopupStyleSheets();
         }
 
@@ -79,6 +87,9 @@ namespace UitkImgui
             windowLayer.AddToClassList("uitkimgui-window-layer");
             windowLayer.RegisterCallback<GeometryChangedEvent>(_ => ApplyWindowBounds());
             documentRoot.Add(windowLayer);
+
+            StatusBar = new StatusBar();
+            documentRoot.Add(StatusBar.Root);
 
             genreTabs = new GenreTabs();
             documentRoot.Add(genreTabs.Root);

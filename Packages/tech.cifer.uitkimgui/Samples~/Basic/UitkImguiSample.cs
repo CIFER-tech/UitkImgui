@@ -9,11 +9,18 @@ public sealed class UitkImguiSample : MonoBehaviour
 
     private void Start()
     {
+        BuildStatusBar();
         BuildControlsWindow();
         BuildSelectWindow();
         BuildNumberWindow();
         BuildDisplayWindow();
         BuildInteractableWindow();
+    }
+
+    private void BuildStatusBar()
+    {
+        // 時刻、稼働時間、FPS は組み込み。要らないものは Visible で消せる
+        UI.StatusBar.AddLabel("Sample");
     }
 
     private void BuildControlsWindow()

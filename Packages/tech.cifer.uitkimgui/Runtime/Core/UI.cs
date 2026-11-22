@@ -14,8 +14,10 @@ namespace UitkImgui
             ToggleAction.performed += OnTogglePerformed;
         }
 
-        // 最初の AddWindow より前に設定したときだけ反映される
+        // 最初の AddWindow か StatusBar より前に設定したときだけ反映される
         public static PanelSettings PanelSettings { get; set; }
+
+        public static StatusBar StatusBar => GetRoot().StatusBar;
 
         // UIRoot を作る前に設定した値を、作ったときに反映するため、UIRoot とは別に持つ
         public static ReactiveProperty<bool> IsVisible { get; } = new(true);
@@ -25,11 +27,16 @@ namespace UitkImgui
 
         public static UIWindow AddWindow(string genreName, string windowName)
         {
+            return GetRoot().AddWindow(genreName, windowName);
+        }
+
+        private static UIRoot GetRoot()
+        {
             if (root == null)
             {
                 root = CreateRoot();
             }
-            return root.AddWindow(genreName, windowName);
+            return root;
         }
 
         // Enter Play Mode Options で、domain reload を止めていると、前の再生の状態が残る
