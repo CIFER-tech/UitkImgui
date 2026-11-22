@@ -1,8 +1,8 @@
 # Third Party Notices
 
-## Source Han Sans JP (Bold)
+## Noto Sans JP (Medium)
 
-`Runtime/Resources/UitkImgui/Fonts/SourceHanSansJP-Bold.otf` は Source Han Sans JP の Bold で (Noto Sans CJK JP と同じ字形)、SIL Open Font License 1.1 の下で配布されている。
+`Runtime/Resources/UitkImgui/Fonts/NotoSansJP-Medium.otf` は Noto Sans JP の Medium で、SIL Open Font License 1.1 の下で配布されている。
 
 ```
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'

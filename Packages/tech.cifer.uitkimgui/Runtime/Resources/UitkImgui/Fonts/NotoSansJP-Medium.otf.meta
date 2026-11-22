@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 85ee63a330b83794ebf24f3a467a8b65
+guid: 00230c0a701698d4097c2b76d244797a
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Source Han Sans JP
+  - Noto Sans JP
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

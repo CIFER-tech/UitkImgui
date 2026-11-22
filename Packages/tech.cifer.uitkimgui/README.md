@@ -121,5 +121,5 @@ Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unit
 
 ## フォント
 
-日本語を表示するため、Source Han Sans JP (Bold) を同梱している。ライセンスは `Third Party Notices.md` を参照。
+日本語を表示するため、Noto Sans JP (Medium) を同梱している。ライセンスは `Third Party Notices.md` を参照。
 FontAsset などは `Tools > UitkImgui > Generate Resources` で作り直せる。
