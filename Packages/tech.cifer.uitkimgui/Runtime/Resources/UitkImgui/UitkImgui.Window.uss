@@ -200,7 +200,9 @@
 }
 
 .uitkimgui-window .unity-button.uitkimgui-part__row-button--selected,
-.uitkimgui-window .unity-button.uitkimgui-part__row-button--selected:hover {
+.uitkimgui-window .unity-button.uitkimgui-part__row-button--selected:hover,
+.uitkimgui-status-bar .unity-button.uitkimgui-part__row-button--selected,
+.uitkimgui-status-bar .unity-button.uitkimgui-part__row-button--selected:hover {
     background-color: var(--uitkimgui-bg-button-active);
 }
 
