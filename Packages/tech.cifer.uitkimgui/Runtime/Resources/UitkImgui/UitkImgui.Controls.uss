@@ -13,7 +13,6 @@
     padding: 0;
     color: var(--uitkimgui-text);
     font-size: var(--uitkimgui-font-size);
-    -unity-font-style: bold;
 }
 
 .uitkimgui-window .uitkimgui-part__label {

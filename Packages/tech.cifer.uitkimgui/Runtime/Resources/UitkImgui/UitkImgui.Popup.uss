@@ -22,7 +22,6 @@
     border-radius: 0;
     color: var(--uitkimgui-text);
     font-size: var(--uitkimgui-font-size);
-    -unity-font-style: bold;
 }
 
 .unity-base-dropdown__item:hover {
@@ -46,5 +45,4 @@
     padding: 0;
     color: var(--uitkimgui-text);
     font-size: var(--uitkimgui-font-size);
-    -unity-font-style: bold;
 }
