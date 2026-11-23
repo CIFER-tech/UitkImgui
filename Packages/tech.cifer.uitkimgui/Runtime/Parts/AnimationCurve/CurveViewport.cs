@@ -62,7 +62,6 @@ namespace UitkImgui
             get { return area.width > padding.x * 2f && area.height > padding.y * 2f; }
         }
 
-        // カーブを描く領域。area から余白を除いたもの
         internal Rect PlotArea
         {
             get

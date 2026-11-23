@@ -53,7 +53,6 @@ namespace UitkImgui
             painter.Stroke();
         }
 
-        // 区切りのよい time と value の位置に、薄い線を引く
         private static void DrawGrid(Painter2D painter, CurveViewport viewport)
         {
             var area = viewport.Area;
