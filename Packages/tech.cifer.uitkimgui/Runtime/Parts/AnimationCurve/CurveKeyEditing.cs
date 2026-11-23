@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace UitkImgui
 {
-    // 渡された AnimationCurve は書き換えず、編集したコピーを返す
+    // 渡された AnimationCurve は書き換えず、編集したコピーを返す。
+    // ドラッグ中も、ポインタの移動のたびにコピーが確保されるが、Value へ新しいインスタンスを入れて通知する仕様なので、避けられない
     internal static class CurveKeyEditing
     {
         private const float MinKeyGap = 1e-4f;
