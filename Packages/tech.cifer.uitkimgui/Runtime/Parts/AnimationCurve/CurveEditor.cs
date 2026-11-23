@@ -288,7 +288,15 @@ namespace UitkImgui
                 return;
             }
 
+            // ドラッグの最中に、外から Value が差し替わると、つかんでいたキーがなくなることがある
             var curve = curveProperty.Value;
+            var isSelectionValid = curve != null && curve.length >= 2 && selectedIndex >= 0 && selectedIndex < curve.length;
+            if (!isSelectionValid)
+            {
+                EndDrag();
+                return;
+            }
+
             var currentViewport = GetViewport();
             if (isDraggingKey)
             {
