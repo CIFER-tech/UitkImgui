@@ -57,6 +57,11 @@ namespace UitkImgui
             get { return area; }
         }
 
+        private bool HasPlotArea
+        {
+            get { return area.width > padding.x * 2f && area.height > padding.y * 2f; }
+        }
+
         // カーブを描く領域。area から余白を除いたもの
         internal Rect PlotArea
         {
@@ -146,9 +151,15 @@ namespace UitkImgui
             return new CurveViewport(newArea, padding, beginTime, EndTime, minValue, MaxValue);
         }
 
-        // anchorPosition の下にある time と value を動かさずに、factor 倍に拡大する (1 より小さいと縮小)
+        // anchorPosition の下にある time と value を動かさずに、factor 倍に拡大する (1 より小さいと縮小)。
+        // 領域が余白より小さいと、割り算が 0 や負になり、範囲に NaN が入って戻らなくなるので、何もしない
         internal CurveViewport Zoomed(Vector2 anchorPosition, float factor)
         {
+            if (!HasPlotArea)
+            {
+                return this;
+            }
+
             var ratio = ToRatio(anchorPosition);
             var anchorTime = beginTime + ratio.x * timeSpan;
             var anchorValue = minValue + ratio.y * valueSpan;
@@ -164,6 +175,11 @@ namespace UitkImgui
         // pixelDelta だけ、見ている中身が同じ向きに動いて見えるよう、範囲を逆へずらす
         internal CurveViewport Panned(Vector2 pixelDelta)
         {
+            if (!HasPlotArea)
+            {
+                return this;
+            }
+
             var timeShift = -pixelDelta.x / PixelsPerTime;
             var valueShift = pixelDelta.y / PixelsPerValue;
             return new CurveViewport(

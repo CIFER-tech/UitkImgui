@@ -55,6 +55,21 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void Zoomed_と_Panned_は領域が余白より小さいとき何もしない()
+        {
+            var tinyArea = new Rect(0f, 0f, 10f, 10f);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), tinyArea, new Vector2(8f, 8f));
+
+            var zoomed = viewport.Zoomed(new Vector2(5f, 5f), 2f);
+            var panned = viewport.Panned(new Vector2(3f, 3f));
+
+            Assert.AreEqual(viewport.BeginTime, zoomed.BeginTime, "Zoomed の BeginTime");
+            Assert.AreEqual(viewport.EndTime, zoomed.EndTime, "Zoomed の EndTime");
+            Assert.AreEqual(viewport.BeginTime, panned.BeginTime, "Panned の BeginTime");
+            Assert.AreEqual(viewport.MaxValue, panned.MaxValue, "Panned の MaxValue");
+        }
+
+        [Test]
         public void WithArea_は範囲を変えずに領域だけ差し替える()
         {
             var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
