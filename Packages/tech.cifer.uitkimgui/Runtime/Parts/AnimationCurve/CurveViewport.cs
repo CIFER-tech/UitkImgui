@@ -7,7 +7,7 @@ namespace UitkImgui
     {
         private const int SampleCount = 64;
         private const float MinSpan = 1e-4f;
-        // 値が一定で 0 のカーブは、範囲が 0 になり、編集できないので、0 を中央に置く幅
+        // 値が一定のカーブは、範囲が 0 になり、編集できないので、値を中央に置く幅
         private const float FlatCurveHalfSpan = 0.5f;
 
         private readonly Rect area;
@@ -53,9 +53,8 @@ namespace UitkImgui
         {
             var beginTime = curve[0].time;
             var endTime = curve[curve.length - 1].time;
-            // value = 0 を基準の線として見せるので、カーブが 0 から離れていても、範囲に入れる
-            var minValue = 0f;
-            var maxValue = 0f;
+            var minValue = float.MaxValue;
+            var maxValue = float.MinValue;
             // キーの間でふくらむ値も範囲に入れる
             for (var i = 0; i <= SampleCount; i++)
             {
