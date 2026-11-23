@@ -22,7 +22,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Space_の高さを後から変えられる()
+        public void SpaceHeightCanChangeLater()
         {
             var height = new ReactiveProperty<float>(8f);
             var space = window.AddSpace(height);
@@ -33,7 +33,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Foldout_を折りたたむと中身が非表示になる()
+        public void FoldoutCollapseHidesContent()
         {
             var foldout = window.AddFoldout("Group");
             var label = foldout.AddLabel("inner");
@@ -44,7 +44,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Foldout_の中のパーツは_Foldout_と一緒に破棄される()
+        public void FoldoutChildPartsDisposeWithFoldout()
         {
             var foldout = window.AddFoldout("Group");
             var label = foldout.AddLabel("inner");
@@ -55,7 +55,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IntField_の_Current_は数値の文字列()
+        public void IntFieldCurrentIsNumberString()
         {
             var field = window.AddIntField("Count", 3);
 
@@ -65,7 +65,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Vector3_の_Current_は成分を並べた文字列()
+        public void Vector3CurrentListsComponents()
         {
             var field = window.AddVector3("Pos", new Vector3(1f, 2f, 3f));
 
@@ -73,7 +73,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Color_の_Current_は_16進数の文字列()
+        public void ColorCurrentIsHexString()
         {
             var color = window.AddColor("Tint", Color.red);
 
@@ -81,7 +81,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Color_の値を書くと見本の色が変わる()
+        public void ColorValueChangesSwatchColor()
         {
             var color = window.AddColor("Tint");
 
@@ -91,7 +91,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void RangeSlider_の_Current_は下限と上限()
+        public void RangeSliderCurrentIsLowerAndUpper()
         {
             var range = window.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
 
@@ -99,7 +99,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IntRangeSlider_の_Current_は下限と上限()
+        public void IntRangeSliderCurrentIsLowerAndUpper()
         {
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
 
@@ -107,7 +107,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IntRangeSlider_は範囲の外の値を範囲に収める()
+        public void IntRangeSliderClampsValueOutsideRange()
         {
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
 
@@ -117,7 +117,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IntRangeSlider_は_Min_と_Max_を変えると_Value_を範囲に収め直す()
+        public void IntRangeSliderReclampsValueWhenMinOrMaxChanges()
         {
             var min = new ReactiveProperty<int>(0);
             var max = new ReactiveProperty<int>(10);
@@ -129,7 +129,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IntRangeSlider_は_Min_が_Max_より大きくても範囲の端が入れ替わるだけ()
+        public void IntRangeSliderSwapsEndsWhenMinExceedsMax()
         {
             var range = window.AddIntRangeSlider("Range", 10, 0, new Vector2Int(2, 8));
 
@@ -137,7 +137,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IntRangeSlider_は範囲の外の整数欄の入力を範囲に収める()
+        public void IntRangeSliderClampsFieldInputOutsideRange()
         {
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
 
@@ -147,7 +147,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IntRangeSlider_はバーを丸ごと動かしても幅を保つ()
+        public void IntRangeSliderKeepsWidthWhenBarMoves()
         {
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
 
@@ -157,7 +157,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IntRangeSlider_は片端だけ動かすと_その端だけ丸める()
+        public void IntRangeSliderClampsOnlyMovedEnd()
         {
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
 
@@ -167,7 +167,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void ProgressBar_の_Current_は割合()
+        public void ProgressBarCurrentIsRatio()
         {
             var bar = window.AddProgressBar("Load", 0f, 200f, 50f);
 
@@ -175,7 +175,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Log_は最大行数を超えると古い行を捨てる()
+        public void LogDropsOldLinesBeyondMaxLines()
         {
             var log = window.AddLog(2);
 
@@ -190,7 +190,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Image_の_Current_はテクスチャ名()
+        public void ImageCurrentIsTextureName()
         {
             var texture = new Texture2D(1, 1) { name = "Sample" };
             var image = window.AddImage("Preview", texture);

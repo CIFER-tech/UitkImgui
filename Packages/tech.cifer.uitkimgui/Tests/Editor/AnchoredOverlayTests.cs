@@ -19,7 +19,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Close_は開いていたときだけ_Closed_を通知する()
+        public void CloseRaisesClosedOnlyWhenWasOpen()
         {
             var overlay = CreateOverlay();
             var closedCount = 0;
@@ -33,7 +33,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 開いていない重なりを_Close_しても_Closed_は通知しない()
+        public void CloseOnClosedOverlayDoesNotRaiseClosed()
         {
             var overlay = CreateOverlay();
             var closedCount = 0;

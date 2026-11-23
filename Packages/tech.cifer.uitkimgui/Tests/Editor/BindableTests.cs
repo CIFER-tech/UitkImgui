@@ -7,7 +7,7 @@ namespace UitkImgui.Tests
     public sealed class BindableTests
     {
         [Test]
-        public void 固定値は購読した時点で流れる()
+        public void FixedValueEmitsOnSubscribe()
         {
             Bindable<int> bindable = 5;
             var received = new List<int>();
@@ -18,7 +18,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void ReactiveProperty_は現在値とその後の変更が流れる()
+        public void ReactivePropertyEmitsCurrentValueAndLaterChanges()
         {
             var property = new ReactiveProperty<string>("a");
             Bindable<string> bindable = property;

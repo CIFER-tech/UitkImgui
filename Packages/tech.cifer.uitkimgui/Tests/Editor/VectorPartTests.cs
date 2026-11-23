@@ -23,7 +23,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void ラベルを指定しなければ_X_Y_Z_W_になる()
+        public void DefaultLabelsAreXyzw()
         {
             var vector = window.AddVector4("Quaternion");
 
@@ -31,7 +31,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Vector2_と_Vector3_も_ラベルを指定しなければ_X_Y_Z_になる()
+        public void Vector2AndVector3DefaultLabelsAreXyz()
         {
             var vector2 = window.AddVector2("A");
             var vector3 = window.AddVector3("B");
@@ -41,7 +41,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 軸のラベルを指定できる()
+        public void AxisLabelsCanBeSpecified()
         {
             var vector = window.AddVector2("Size", new Vector2(1f, 2f), "Width", "Height");
 
@@ -49,7 +49,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 軸のラベルを後から変えると_欄の表示も変わる()
+        public void AxisLabelChangeUpdatesFieldDisplay()
         {
             var labelY = new ReactiveProperty<string>("Y");
             var vector = window.AddVector3("Position", Vector3.zero, "X", labelY, "Z");
@@ -61,7 +61,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Vector4_の軸のラベルを後から変えられる()
+        public void Vector4AxisLabelsCanChangeLater()
         {
             var labelW = new ReactiveProperty<string>("W");
             var vector = window.AddVector4("Quaternion", Vector4.zero, "X", "Y", "Z", labelW);
@@ -72,7 +72,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Vector4_の_Current_は成分を並べた文字列()
+        public void Vector4CurrentListsComponents()
         {
             var vector = window.AddVector4("Quaternion", new Vector4(1f, 2f, 3f, 4f));
 
@@ -80,7 +80,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Vector4_の値を書くと_UI_に反映される()
+        public void Vector4ValueWriteUpdatesUi()
         {
             var vector = window.AddVector4("Quaternion");
 

@@ -29,14 +29,14 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 既定では表示されている()
+        public void VisibleByDefault()
         {
             Assert.IsTrue(UI.IsVisible.Value);
             Assert.AreNotEqual(DisplayStyle.None, documentRoot.style.display.value);
         }
 
         [Test]
-        public void IsVisible_を_false_にするとルートが非表示になる()
+        public void IsVisibleFalseHidesRoot()
         {
             UI.IsVisible.Value = false;
 
@@ -44,7 +44,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IsVisible_を_true_に戻すと表示される()
+        public void IsVisibleTrueShowsRootAgain()
         {
             UI.IsVisible.Value = false;
 
@@ -54,7 +54,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void UIRoot_を作る前に_IsVisible_を変えても_作ったあとに反映される()
+        public void IsVisibleChangedBeforeRootCreationApplies()
         {
             uiRoot.StopApplyingVisibility();
             Object.DestroyImmediate(rootObject);
@@ -69,7 +69,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 切り替えの既定のキーは_Tab()
+        public void ToggleActionDefaultKeyIsTab()
         {
             Assert.AreEqual("<Keyboard>/tab", UI.ToggleAction.bindings[0].path);
         }

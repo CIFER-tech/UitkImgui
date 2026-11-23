@@ -24,7 +24,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 値が_0_のとき_1px_あたり_0_03_変わる()
+        public void ValueZeroChangesByPointZeroThreePerPixel()
         {
             CreateFloat().DragBy(10f, false);
 
@@ -32,7 +32,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 値が大きいほど_1px_あたりの変化が大きい()
+        public void LargerValueChangesMorePerPixel()
         {
             value = 100d;
 
@@ -42,7 +42,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 左へドラッグすると_減る()
+        public void DragLeftDecreases()
         {
             CreateFloat().DragBy(-10f, false);
 
@@ -50,7 +50,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 右クリックのドラッグは_10_分の_1_の量で変わる()
+        public void RightButtonDragChangesByOneTenth()
         {
             CreateFloat().DragBy(10f, true);
 
@@ -58,7 +58,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 整数は_1_に届くまで端数をためる()
+        public void IntegerAccumulatesFractionUntilOne()
         {
             var manipulator = CreateInt();
 
@@ -73,7 +73,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 整数の欄は_int_の上限を超えても_負の数へ回り込まない()
+        public void IntegerFieldDoesNotWrapNegativeBeyondIntMax()
         {
             var field = new IntegerField { value = int.MaxValue - 1 };
 
@@ -83,7 +83,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 整数の端数は_戻しても打ち消し合う()
+        public void IntegerFractionsCancelWhenDraggedBack()
         {
             var manipulator = CreateInt();
 
