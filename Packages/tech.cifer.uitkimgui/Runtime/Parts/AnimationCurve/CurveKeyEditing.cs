@@ -28,10 +28,17 @@ namespace UitkImgui
             return copy;
         }
 
-        // すでにキーがある time には置けず、newIndex は -1 になる
+        // 他のキーに近すぎる time には置けず、newIndex は -1 になる。
+        // Unity の AddKey は、同じ time でなければ足すが、近すぎると MoveKey で動かせなくなるので、同じ基準で断る
         internal static AnimationCurve AddKey(AnimationCurve curve, float time, float value, out int newIndex)
         {
             var copy = Copy(curve);
+            if (!IsFarFromOtherKeys(copy, -1, time))
+            {
+                newIndex = -1;
+                return copy;
+            }
+
             newIndex = copy.AddKey(time, value);
             if (newIndex >= 0)
             {

@@ -76,6 +76,17 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddKey_は他のキーに近すぎる_time_には足さない()
+        {
+            var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+
+            var added = CurveKeyEditing.AddKey(curve, 1e-5f, 0.5f, out var newIndex);
+
+            Assert.AreEqual(2, added.length, "キーの数");
+            Assert.Less(newIndex, 0, "newIndex");
+        }
+
+        [Test]
         public void RemoveKey_はキーを減らす()
         {
             var curve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(1f, 1f), new Keyframe(2f, 2f));
