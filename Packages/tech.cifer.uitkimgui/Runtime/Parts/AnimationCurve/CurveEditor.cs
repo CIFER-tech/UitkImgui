@@ -287,6 +287,8 @@ namespace UitkImgui
         private void OnPointerMove(PointerMoveEvent evt)
         {
             var position = (Vector2)evt.localPosition;
+            // PointerEnterEvent は、新しく入ったときにしか来ないので、ポインタが静止したまま開き直したあとは、動いたときに、中にいると分かる
+            isPointerInside = canvas.worldBound.Contains(evt.position);
             if (isPanning)
             {
                 viewport = GetViewport().Panned(position - pointerPosition);
