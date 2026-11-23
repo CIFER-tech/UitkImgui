@@ -174,7 +174,7 @@
 
 .uitkimgui-window .unity-min-max-slider__tracker {
     height: 2px;
-    /* 既定の margin-top (-3px) を置き換えて、線を行の中央に置く */
+    /* 既定の margin-top (-3px) を置き換えて、線を行の中央に置く。Unity 6000.6.9f1 で測った値 */
     margin-top: -1px;
     border-width: 0;
     border-radius: 0;
@@ -195,7 +195,7 @@
     height: 12px;
     min-height: 0;
     max-height: 12px;
-    /* つまみの top の基準は、行の上端から 6px の位置 (既定の配置)。そこから 3px 上げて、12px のつまみを行の中央に置く。Unity で測って決めた値 */
+    /* つまみの top の基準は、行の上端から 6px の位置 (既定の配置)。そこから 3px 上げて、12px のつまみを行の中央に置く。Unity 6000.6.9f1 で測って決めた値。既定のテーマの配置に依存するので、Unity を上げたときは見直す */
     top: -3px;
     margin: 0;
     border-width: 0;
