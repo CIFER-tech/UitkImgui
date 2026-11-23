@@ -27,8 +27,14 @@ namespace UitkImgui
             }
             DrawAxes(painter, viewport);
 
-            var beginTime = curve[0].time;
-            var endTime = curve[curve.length - 1].time;
+            // 拡大したときに折れ線が粗くならないよう、見えている範囲だけを、同じ数の点で描く
+            var beginTime = Mathf.Max(curve[0].time, viewport.BeginTime);
+            var endTime = Mathf.Min(curve[curve.length - 1].time, viewport.EndTime);
+            if (beginTime >= endTime)
+            {
+                return;
+            }
+
             painter.lineWidth = CurveLineWidth;
             painter.strokeColor = CurveColor;
             painter.BeginPath();

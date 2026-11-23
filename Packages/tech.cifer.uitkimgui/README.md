@@ -72,7 +72,7 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 - Vector2、Vector3、Vector4 は、軸のラベル (X、Y、Z、W) を、`AddVector3(label, value, "Width", "Height", "Depth")` のように渡して変えられる。`AxisLabels` で、後からも変えられる。
 - Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
-- AnimationCurve は、プレビューを押すと編集パネルが開く。キーはドラッグで動かし、空いた所のダブルクリックで足し、キーのダブルクリックで消す。選んだキーのタンジェントは、ハンドルで動かす (左右は連動し、Alt を押している間は片側だけ)。編集のたびに、複製した `AnimationCurve` が `Value` に入る。
+- AnimationCurve は、プレビューを押すと編集パネルが開く。キーはドラッグで動かし、空いた所のダブルクリックで足し、キーのダブルクリックで消す。選んだキーのタンジェントは、ハンドルで動かす (左右は連動し、Alt を押している間は片側だけ)。編集のたびに、複製した `AnimationCurve` が `Value` に入る。表示範囲は、パネルを開いたときだけカーブに合わせる。そのあとは、ホイールで拡大縮小、中クリックのドラッグで移動する (`UI.CurveZoomAction`、`UI.CurvePanAction`。`UI.ToggleAction` と同じく、Input System の割り当てを変えられる)。
 - `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる。
 
 ## 画面の枠 (L 字の帯)

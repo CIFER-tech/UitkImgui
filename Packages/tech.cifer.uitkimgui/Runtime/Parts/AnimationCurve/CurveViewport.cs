@@ -8,6 +8,9 @@ namespace UitkImgui
         private const int SampleCount = 64;
         private const float MinSpan = 1e-4f;
         private const float PositionTolerance = 0.01f;
+        // 拡大しすぎて浮動小数点の精度が尽きたり、縮小しすぎて線が潰れたりしない範囲
+        private const float MinZoomSpan = 1e-3f;
+        private const float MaxZoomSpan = 1e6f;
         // 値が一定のカーブは、範囲が 0 になり、編集できないので、値を中央に置く幅
         private const float FlatCurveHalfSpan = 0.5f;
 
@@ -125,6 +128,37 @@ namespace UitkImgui
             var timeRatio = Mathf.Clamp01((position.x - area.x - padding) / (area.width - padding * 2f));
             var valueRatio = Mathf.Clamp01((area.y + area.height - padding - position.y) / (area.height - padding * 2f));
             return new Vector2(beginTime + timeRatio * timeSpan, minValue + valueRatio * valueSpan);
+        }
+
+        // 範囲は変えず、領域だけを差し替える。ウィンドウの大きさが変わったとき用
+        internal CurveViewport WithArea(Rect newArea)
+        {
+            return new CurveViewport(newArea, padding, beginTime, EndTime, minValue, MaxValue);
+        }
+
+        // anchorPosition の下にある time と value を動かさずに、factor 倍に拡大する (1 より小さいと縮小)
+        internal CurveViewport Zoomed(Vector2 anchorPosition, float factor)
+        {
+            var timeRatio = (anchorPosition.x - area.x - padding) / (area.width - padding * 2f);
+            var valueRatio = (area.y + area.height - padding - anchorPosition.y) / (area.height - padding * 2f);
+            var anchorTime = beginTime + timeRatio * timeSpan;
+            var anchorValue = minValue + valueRatio * valueSpan;
+
+            var newTimeSpan = Mathf.Clamp(timeSpan / factor, MinZoomSpan, MaxZoomSpan);
+            var newValueSpan = Mathf.Clamp(valueSpan / factor, MinZoomSpan, MaxZoomSpan);
+            var newBeginTime = anchorTime - timeRatio * newTimeSpan;
+            var newMinValue = anchorValue - valueRatio * newValueSpan;
+            return new CurveViewport(
+                area, padding, newBeginTime, newBeginTime + newTimeSpan, newMinValue, newMinValue + newValueSpan);
+        }
+
+        // pixelDelta だけ、見ている中身が同じ向きに動いて見えるよう、範囲を逆へずらす
+        internal CurveViewport Panned(Vector2 pixelDelta)
+        {
+            var timeShift = -pixelDelta.x / PixelsPerTime;
+            var valueShift = pixelDelta.y / PixelsPerValue;
+            return new CurveViewport(
+                area, padding, beginTime + timeShift, EndTime + timeShift, minValue + valueShift, MaxValue + valueShift);
         }
 
         // 傾きが急でも画面上の長さがそろうよう、向きだけを傾きから決める

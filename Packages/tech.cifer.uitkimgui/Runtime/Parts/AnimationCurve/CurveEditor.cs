@@ -1,11 +1,13 @@
+using System;
 using R3;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
-    // キーの移動・追加・削除と、選んだキーのタンジェントの編集を受け持つ
-    internal sealed class CurveEditor
+    // キーの移動・追加・削除、選んだキーのタンジェントの編集、表示範囲の拡大縮小と移動を受け持つ
+    internal sealed class CurveEditor : IDisposable
     {
         // 原点の「0」を、軸の左下の余白に収める大きさ
         private const float Padding = 14f;
@@ -19,6 +21,7 @@ namespace UitkImgui
         private const float HandleLineWidth = 1f;
         private const int DoubleClickCount = 2;
         private const float OriginLabelMargin = 2f;
+        private const float ZoomStepFactor = 1.15f;
 
         private static readonly Color KeyColor = new(1f, 1f, 1f, 0.9f);
         private static readonly Color SelectedKeyColor = new(1f, 0.75f, 0.2f);
@@ -29,34 +32,65 @@ namespace UitkImgui
         private readonly FloatField timeField;
         private readonly FloatField valueField;
         private readonly ReactiveProperty<AnimationCurve> curveProperty;
+        private readonly AnchoredOverlay overlay;
         private int selectedIndex = -1;
         private int activePointerId = -1;
         private bool isDraggingKey;
         private CurveTangentSide? draggedHandle;
-        // ドラッグ中に軸が動くと、つかんだ点が指から離れるので、始めの範囲に止める
-        private CurveViewport? frozenViewport;
+        // 開いたときだけカーブに合わせ、あとは、拡大縮小と移動の操作でだけ変わる
+        private CurveViewport? viewport;
+        private bool isPointerInside;
+        private bool isPanning;
+        private Vector2 pointerPosition;
 
         internal CurveEditor(
-            VisualElement canvas, FloatField timeField, FloatField valueField, ReactiveProperty<AnimationCurve> curveProperty)
+            VisualElement canvas,
+            FloatField timeField,
+            FloatField valueField,
+            ReactiveProperty<AnimationCurve> curveProperty,
+            AnchoredOverlay overlay)
         {
             this.canvas = canvas;
             originLabel = canvas.Q<Label>("origin-label");
             this.timeField = timeField;
             this.valueField = valueField;
             this.curveProperty = curveProperty;
+            this.overlay = overlay;
 
             canvas.generateVisualContent += Draw;
             canvas.RegisterCallback<GeometryChangedEvent>(_ => Refresh());
+            canvas.RegisterCallback<PointerEnterEvent>(OnPointerEnter);
+            canvas.RegisterCallback<PointerLeaveEvent>(OnPointerLeave);
             canvas.RegisterCallback<PointerDownEvent>(OnPointerDown);
             canvas.RegisterCallback<PointerMoveEvent>(OnPointerMove);
             canvas.RegisterCallback<PointerUpEvent>(OnPointerUp);
             canvas.RegisterCallback<PointerCancelEvent>(OnPointerCancel);
             canvas.RegisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
 
+            UI.CurveZoomAction.performed += OnZoomPerformed;
+            UI.CurvePanAction.performed += OnPanPerformed;
+            UI.CurvePanAction.canceled += OnPanCanceled;
+
             timeField.AddManipulator(NumberDragManipulator.ForFloat(timeField));
             valueField.AddManipulator(NumberDragManipulator.ForFloat(valueField));
             timeField.RegisterValueChangedCallback(changeEvent => EditSelectedKey(changeEvent.newValue, valueField.value));
             valueField.RegisterValueChangedCallback(changeEvent => EditSelectedKey(timeField.value, changeEvent.newValue));
+            Refresh();
+        }
+
+        public void Dispose()
+        {
+            UI.CurveZoomAction.performed -= OnZoomPerformed;
+            UI.CurvePanAction.performed -= OnPanPerformed;
+            UI.CurvePanAction.canceled -= OnPanCanceled;
+        }
+
+        // パネルを開くたびに、選択を外し、表示範囲をカーブに合わせ直す
+        internal void Open()
+        {
+            selectedIndex = -1;
+            isPointerInside = false;
+            viewport = FitToCurve();
             Refresh();
         }
 
@@ -83,6 +117,23 @@ namespace UitkImgui
             canvas.MarkDirtyRepaint();
         }
 
+        private CurveViewport? FitToCurve()
+        {
+            var curve = curveProperty.Value;
+            if (curve == null || curve.length < 2)
+            {
+                return null;
+            }
+            return CurveViewport.Fit(curve, canvas.contentRect, Padding);
+        }
+
+        // ウィンドウの大きさが変わったり、開いた直後でレイアウト前だったりするので、領域は呼ぶたびに今の大きさに合わせる
+        private CurveViewport GetViewport()
+        {
+            viewport ??= FitToCurve();
+            return viewport.Value.WithArea(canvas.contentRect);
+        }
+
         private void ShowOriginLabel()
         {
             var curve = curveProperty.Value;
@@ -94,9 +145,9 @@ namespace UitkImgui
                 return;
             }
 
-            var viewport = GetViewport();
-            var origin = viewport.ToPosition(0f, 0f);
-            var isOriginVisible = viewport.IsInPlotX(origin.x) && viewport.IsInPlotY(origin.y);
+            var currentViewport = GetViewport();
+            var origin = currentViewport.ToPosition(0f, 0f);
+            var isOriginVisible = currentViewport.IsInPlotX(origin.x) && currentViewport.IsInPlotY(origin.y);
             originLabel.style.display = isOriginVisible ? DisplayStyle.Flex : DisplayStyle.None;
             // 原点の右上には、カーブとキーが来るので、左下に置く
             originLabel.style.right = area.width - origin.x + OriginLabelMargin;
@@ -112,29 +163,79 @@ namespace UitkImgui
             curveProperty.Value = CurveKeyEditing.MoveKey(curveProperty.Value, selectedIndex, time, value, out selectedIndex);
         }
 
-        private CurveViewport GetViewport()
+        private void OnPointerEnter(PointerEnterEvent evt)
         {
-            return frozenViewport ?? CurveViewport.Fit(curveProperty.Value, canvas.contentRect, Padding);
+            isPointerInside = true;
+            pointerPosition = evt.localPosition;
+        }
+
+        private void OnPointerLeave(PointerLeaveEvent evt)
+        {
+            isPointerInside = false;
+        }
+
+        // 値の大きさは環境で違うので、向きだけを使い、ポインタの下の点を動かさずに拡大縮小する
+        private void OnZoomPerformed(InputAction.CallbackContext context)
+        {
+            var scrollY = context.ReadValue<Vector2>().y;
+            if (!overlay.IsOpen || !isPointerInside || scrollY == 0f || curveProperty.Value is not { length: >= 2 })
+            {
+                return;
+            }
+
+            var factor = scrollY > 0f ? ZoomStepFactor : 1f / ZoomStepFactor;
+            viewport = GetViewport().Zoomed(pointerPosition, factor);
+            Refresh();
+        }
+
+        // 押している間のポインタの動きを、パネルの外へ出ても受けるため、ポインタを捕まえる
+        private void OnPanPerformed(InputAction.CallbackContext context)
+        {
+            if (!overlay.IsOpen || !isPointerInside || isPanning || activePointerId >= 0)
+            {
+                return;
+            }
+            isPanning = true;
+            canvas.CapturePointer(PointerId.mousePointerId);
+        }
+
+        private void OnPanCanceled(InputAction.CallbackContext context)
+        {
+            EndPan();
+        }
+
+        private void EndPan()
+        {
+            if (!isPanning)
+            {
+                return;
+            }
+            // ReleasePointer が出す PointerCaptureOutEvent で、終了処理が 2 回走らないようにする
+            isPanning = false;
+            if (canvas.HasPointerCapture(PointerId.mousePointerId))
+            {
+                canvas.ReleasePointer(PointerId.mousePointerId);
+            }
         }
 
         private void OnPointerDown(PointerDownEvent evt)
         {
             var curve = curveProperty.Value;
-            if (activePointerId >= 0 || evt.button != 0 || curve == null || curve.length < 2)
+            if (activePointerId >= 0 || evt.button != 0 || isPanning || curve == null || curve.length < 2)
             {
                 return;
             }
 
-            var viewport = GetViewport();
+            var currentViewport = GetViewport();
             var position = (Vector2)evt.localPosition;
-            if (TryFindHandle(curve, viewport, position, out var side))
+            if (TryFindHandle(curve, currentViewport, position, out var side))
             {
                 draggedHandle = side;
-                BeginDrag(evt, viewport);
+                BeginDrag(evt);
                 return;
             }
 
-            var keyIndex = FindKey(curve, viewport, position);
+            var keyIndex = FindKey(curve, currentViewport, position);
             if (keyIndex >= 0)
             {
                 if (evt.clickCount == DoubleClickCount)
@@ -145,13 +246,13 @@ namespace UitkImgui
                 }
                 selectedIndex = keyIndex;
                 isDraggingKey = true;
-                BeginDrag(evt, viewport);
+                BeginDrag(evt);
                 return;
             }
 
             if (evt.clickCount == DoubleClickCount)
             {
-                var added = CurveKeyEditing.AddKey(curve, viewport.ToTimeValue(position).x, out var addedIndex);
+                var added = CurveKeyEditing.AddKey(curve, currentViewport.ToTimeValue(position).x, out var addedIndex);
                 if (addedIndex >= 0)
                 {
                     selectedIndex = addedIndex;
@@ -162,9 +263,8 @@ namespace UitkImgui
             Deselect();
         }
 
-        private void BeginDrag(PointerDownEvent evt, CurveViewport viewport)
+        private void BeginDrag(PointerDownEvent evt)
         {
-            frozenViewport = viewport;
             activePointerId = evt.pointerId;
             canvas.CapturePointer(activePointerId);
             evt.StopPropagation();
@@ -173,17 +273,24 @@ namespace UitkImgui
 
         private void OnPointerMove(PointerMoveEvent evt)
         {
-            if (evt.pointerId != activePointerId || frozenViewport == null)
+            var position = (Vector2)evt.localPosition;
+            if (isPanning)
+            {
+                viewport = GetViewport().Panned(position - pointerPosition);
+                Refresh();
+            }
+            pointerPosition = position;
+
+            if (evt.pointerId != activePointerId)
             {
                 return;
             }
 
             var curve = curveProperty.Value;
-            var viewport = frozenViewport.Value;
-            var position = (Vector2)evt.localPosition;
+            var currentViewport = GetViewport();
             if (isDraggingKey)
             {
-                var timeValue = viewport.ToTimeValue(position);
+                var timeValue = currentViewport.ToTimeValue(position);
                 curveProperty.Value = CurveKeyEditing.MoveKey(curve, selectedIndex, timeValue.x, timeValue.y, out selectedIndex);
                 return;
             }
@@ -191,12 +298,13 @@ namespace UitkImgui
             if (draggedHandle is { } side)
             {
                 var key = curve[selectedIndex];
-                var offset = position - viewport.ToPosition(key.time, key.value);
+                var offset = position - currentViewport.ToPosition(key.time, key.value);
                 offset.x = side == CurveTangentSide.In
                     ? Mathf.Min(offset.x, -MinHandleOffsetX)
                     : Mathf.Max(offset.x, MinHandleOffsetX);
                 // 普段は前後をなめらかにつなぎ、Alt を押している間だけ、片側だけ動かす
-                curveProperty.Value = CurveKeyEditing.SetTangent(curve, selectedIndex, side, viewport.ToSlope(offset), !evt.altKey);
+                curveProperty.Value = CurveKeyEditing.SetTangent(
+                    curve, selectedIndex, side, currentViewport.ToSlope(offset), !evt.altKey);
             }
         }
 
@@ -216,12 +324,16 @@ namespace UitkImgui
             }
         }
 
-        // 他の要素にキャプチャを奪われたときも、ドラッグを終える
+        // 他の要素にキャプチャを奪われたときも、操作を終える
         private void OnPointerCaptureOut(PointerCaptureOutEvent evt)
         {
             if (evt.pointerId == activePointerId)
             {
                 EndDrag();
+            }
+            if (evt.pointerId == PointerId.mousePointerId)
+            {
+                isPanning = false;
             }
         }
 
@@ -232,22 +344,20 @@ namespace UitkImgui
             activePointerId = -1;
             isDraggingKey = false;
             draggedHandle = null;
-            frozenViewport = null;
             if (canvas.HasPointerCapture(releasedPointerId))
             {
                 canvas.ReleasePointer(releasedPointerId);
             }
-            // 範囲を止めていたぶん、離したところで合わせ直す
             Refresh();
         }
 
-        private int FindKey(AnimationCurve curve, CurveViewport viewport, Vector2 position)
+        private int FindKey(AnimationCurve curve, CurveViewport currentViewport, Vector2 position)
         {
             var nearestIndex = -1;
             var nearestDistance = KeyHitRadius;
             for (var i = 0; i < curve.length; i++)
             {
-                var distance = Vector2.Distance(position, viewport.ToPosition(curve[i].time, curve[i].value));
+                var distance = Vector2.Distance(position, currentViewport.ToPosition(curve[i].time, curve[i].value));
                 if (distance <= nearestDistance)
                 {
                     nearestIndex = i;
@@ -258,7 +368,8 @@ namespace UitkImgui
         }
 
         // ハンドルを出しているのは、選んだキーだけ
-        private bool TryFindHandle(AnimationCurve curve, CurveViewport viewport, Vector2 position, out CurveTangentSide side)
+        private bool TryFindHandle(
+            AnimationCurve curve, CurveViewport currentViewport, Vector2 position, out CurveTangentSide side)
         {
             side = CurveTangentSide.In;
             if (selectedIndex < 0)
@@ -267,8 +378,8 @@ namespace UitkImgui
             }
 
             var key = curve[selectedIndex];
-            var inDistance = Vector2.Distance(position, GetHandlePosition(key, viewport, CurveTangentSide.In));
-            var outDistance = Vector2.Distance(position, GetHandlePosition(key, viewport, CurveTangentSide.Out));
+            var inDistance = Vector2.Distance(position, GetHandlePosition(key, currentViewport, CurveTangentSide.In));
+            var outDistance = Vector2.Distance(position, GetHandlePosition(key, currentViewport, CurveTangentSide.Out));
             if (Mathf.Min(inDistance, outDistance) > HandleHitRadius)
             {
                 return false;
@@ -277,14 +388,14 @@ namespace UitkImgui
             return true;
         }
 
-        private static Vector2 GetHandlePosition(Keyframe key, CurveViewport viewport, CurveTangentSide side)
+        private static Vector2 GetHandlePosition(Keyframe key, CurveViewport currentViewport, CurveTangentSide side)
         {
-            var keyPosition = viewport.ToPosition(key.time, key.value);
+            var keyPosition = currentViewport.ToPosition(key.time, key.value);
             if (side == CurveTangentSide.In)
             {
-                return keyPosition - viewport.ToHandleOffset(key.inTangent, HandleLength);
+                return keyPosition - currentViewport.ToHandleOffset(key.inTangent, HandleLength);
             }
-            return keyPosition + viewport.ToHandleOffset(key.outTangent, HandleLength);
+            return keyPosition + currentViewport.ToHandleOffset(key.outTangent, HandleLength);
         }
 
         private void Draw(MeshGenerationContext context)
@@ -296,25 +407,26 @@ namespace UitkImgui
                 return;
             }
 
-            var viewport = GetViewport();
+            var currentViewport = GetViewport();
             var painter = context.painter2D;
-            CurvePainter.Draw(painter, curve, viewport, true);
+            CurvePainter.Draw(painter, curve, currentViewport, true);
             for (var i = 0; i < curve.length; i++)
             {
                 var isSelected = i == selectedIndex;
                 if (isSelected)
                 {
-                    DrawHandles(painter, curve[i], viewport);
+                    DrawHandles(painter, curve[i], currentViewport);
                 }
-                FillCircle(painter, viewport.ToPosition(curve[i].time, curve[i].value), KeyRadius, isSelected ? SelectedKeyColor : KeyColor);
+                var keyPosition = currentViewport.ToPosition(curve[i].time, curve[i].value);
+                FillCircle(painter, keyPosition, KeyRadius, isSelected ? SelectedKeyColor : KeyColor);
             }
         }
 
-        private static void DrawHandles(Painter2D painter, Keyframe key, CurveViewport viewport)
+        private static void DrawHandles(Painter2D painter, Keyframe key, CurveViewport currentViewport)
         {
-            var keyPosition = viewport.ToPosition(key.time, key.value);
-            var inPosition = GetHandlePosition(key, viewport, CurveTangentSide.In);
-            var outPosition = GetHandlePosition(key, viewport, CurveTangentSide.Out);
+            var keyPosition = currentViewport.ToPosition(key.time, key.value);
+            var inPosition = GetHandlePosition(key, currentViewport, CurveTangentSide.In);
+            var outPosition = GetHandlePosition(key, currentViewport, CurveTangentSide.Out);
 
             painter.lineWidth = HandleLineWidth;
             painter.strokeColor = HandleColor;

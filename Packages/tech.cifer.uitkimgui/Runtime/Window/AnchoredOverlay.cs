@@ -19,6 +19,10 @@ namespace UitkImgui
 
         internal bool IsOpen { get; private set; }
 
+        // ホイールで中身を拡大縮小する重なりは、重なりの上のホイールで閉じない。
+        // 重なりは窓の直下にあり、ScrollView の中ではないので、重なりの上のホイールが、取り残される側を動かすことはない
+        internal bool KeepsOpenOnWheelInside { get; set; }
+
         // home は、閉じたときに overlay を戻す親
         internal AnchoredOverlay(VisualElement overlay, VisualElement anchor, VisualElement home)
         {
@@ -137,11 +141,16 @@ namespace UitkImgui
 
         private void OnPanelInput(EventBase inputEvent)
         {
+            var target = inputEvent.target as VisualElement;
+            var isInsideOverlay = target == overlay || overlay.Contains(target);
+            if (inputEvent is WheelEvent && KeepsOpenOnWheelInside && isInsideOverlay)
+            {
+                return;
+            }
+
             // ホイールは、基準の上でも ScrollView を動かし、基準だけが動いて重なりが取り残されるので、常に閉じる
             if (inputEvent is PointerDownEvent)
             {
-                var target = inputEvent.target as VisualElement;
-                var isInsideOverlay = target == overlay || overlay.Contains(target);
                 var isInsideAnchor = target == anchor || anchor.Contains(target);
                 // 基準の要素は、自分で開閉するので、ここでは閉じない
                 if (isInsideOverlay || isInsideAnchor)

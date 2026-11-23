@@ -9,6 +9,64 @@ namespace UitkImgui.Tests
         private const float Padding = 4f;
 
         [Test]
+        public void Zoomed_はアンカーの下の点を動かさずに拡大する()
+        {
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+            var anchor = viewport.ToPosition(0.25f, 0.75f);
+
+            var zoomed = viewport.Zoomed(anchor, 2f);
+
+            var after = zoomed.ToPosition(0.25f, 0.75f);
+            Assert.AreEqual(anchor.x, after.x, 1e-3f, "アンカーの x");
+            Assert.AreEqual(anchor.y, after.y, 1e-3f, "アンカーの y");
+            Assert.AreEqual(viewport.PixelsPerTime * 2f, zoomed.PixelsPerTime, 1e-3f, "1 time あたりの画素数");
+        }
+
+        [Test]
+        public void Zoomed_は縮小するほど表示範囲が広がる()
+        {
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+
+            var zoomed = viewport.Zoomed(viewport.ToPosition(0.5f, 0.5f), 0.5f);
+
+            Assert.AreEqual(2f, zoomed.EndTime - zoomed.BeginTime, 1e-4f);
+        }
+
+        [Test]
+        public void Zoomed_は拡大しすぎても範囲が下限より小さくならない()
+        {
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+
+            var zoomed = viewport.Zoomed(viewport.ToPosition(0.5f, 0.5f), 1e9f);
+
+            Assert.GreaterOrEqual(zoomed.EndTime - zoomed.BeginTime, 1e-3f - 1e-6f);
+        }
+
+        [Test]
+        public void Panned_は中身をポインタの動きと同じ向きへ動かす()
+        {
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+            var before = viewport.ToPosition(0.5f, 0.5f);
+
+            var after = viewport.Panned(new Vector2(10f, -6f)).ToPosition(0.5f, 0.5f);
+
+            Assert.AreEqual(before.x + 10f, after.x, 1e-3f, "x");
+            Assert.AreEqual(before.y - 6f, after.y, 1e-3f, "y");
+        }
+
+        [Test]
+        public void WithArea_は範囲を変えずに領域だけ差し替える()
+        {
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+
+            var resized = viewport.WithArea(new Rect(0f, 0f, 400f, 200f));
+
+            Assert.AreEqual(0f, resized.BeginTime, 1e-4f, "BeginTime");
+            Assert.AreEqual(1f, resized.EndTime, 1e-4f, "EndTime");
+            Assert.AreEqual(new Rect(0f, 0f, 400f, 200f), resized.Area, "Area");
+        }
+
+        [Test]
         public void ToPosition_はカーブの左下と右上を_余白を除いた領域の隅へ置く()
         {
             var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);

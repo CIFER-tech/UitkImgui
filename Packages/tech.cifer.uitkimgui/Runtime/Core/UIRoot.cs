@@ -30,7 +30,7 @@ namespace UitkImgui
         {
             if (enabledRootCount++ == 0)
             {
-                UI.ToggleAction.Enable();
+                UI.EnableActions();
             }
         }
 
@@ -43,7 +43,7 @@ namespace UitkImgui
         {
             if (--enabledRootCount == 0)
             {
-                UI.ToggleAction.Disable();
+                UI.DisableActions();
             }
         }
 

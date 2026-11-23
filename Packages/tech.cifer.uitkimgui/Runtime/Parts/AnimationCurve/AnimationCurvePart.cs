@@ -20,9 +20,11 @@ namespace UitkImgui
             canvas.generateVisualContent += DrawCurve;
             canvas.RegisterCallback<PointerDownEvent>(OnPreviewPointerDown);
 
-            editor = new CurveEditor(Root.Q("editor-canvas"), Root.Q<FloatField>("time"), Root.Q<FloatField>("value"), Value);
-            editorOverlay = new AnchoredOverlay(Root.Q("editor"), canvas, Root);
+            editorOverlay = new AnchoredOverlay(Root.Q("editor"), canvas, Root) { KeepsOpenOnWheelInside = true };
+            editor = new CurveEditor(
+                Root.Q("editor-canvas"), Root.Q<FloatField>("time"), Root.Q<FloatField>("value"), Value, editorOverlay);
             Disposable.Create(editorOverlay.Close).AddTo(Disposables);
+            editor.AddTo(Disposables);
             Value.Subscribe(_ => Refresh()).AddTo(Disposables);
 
             // 開いた編集パネルは Root の外にあり、Visible と Interactable が掛かる対象から外れるので、閉じる
@@ -56,7 +58,7 @@ namespace UitkImgui
 
             if (!editorOverlay.IsOpen)
             {
-                editor.Deselect();
+                editor.Open();
             }
             editorOverlay.Toggle();
         }
