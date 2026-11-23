@@ -40,6 +40,11 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
+.uitkimgui-window .unity-scroller .unity-base-slider__dragger:hover,
+.unity-base-dropdown .unity-scroller .unity-base-slider__dragger:hover {
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
 .uitkimgui-window .unity-scroller .unity-base-slider__dragger-border,
 .unity-base-dropdown .unity-scroller .unity-base-slider__dragger-border {
     display: none;
