@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace UitkImgui
@@ -22,10 +23,10 @@ namespace UitkImgui
                 return false;
             }
 
-            var first = System.Math.Ceiling(begin / (double)step - IndexTolerance);
-            var last = System.Math.Floor(end / (double)step + IndexTolerance);
+            var first = Math.Ceiling(begin / (double)step - IndexTolerance);
+            var last = Math.Floor(end / (double)step + IndexTolerance);
             // NaN との比較は偽になるので、NaN は、使えない側に倒れる
-            var isUsable = last - first <= MaxLineCount && System.Math.Abs(first) < MaxLineIndex && System.Math.Abs(last) < MaxLineIndex;
+            var isUsable = last - first <= MaxLineCount && Math.Abs(first) < MaxLineIndex && Math.Abs(last) < MaxLineIndex;
             if (!isUsable)
             {
                 return false;
