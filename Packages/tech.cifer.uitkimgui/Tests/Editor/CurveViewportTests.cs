@@ -113,6 +113,28 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void Fit_は有限でない値を範囲から外す()
+        {
+            var curve = new AnimationCurve(new Keyframe(0f, float.NaN), new Keyframe(1f, 2f));
+
+            var viewport = CurveViewport.Fit(curve, Area, PaddingVector);
+
+            Assert.IsTrue(float.IsFinite(viewport.MinValue), "MinValue");
+            Assert.IsTrue(float.IsFinite(viewport.MaxValue), "MaxValue");
+        }
+
+        [Test]
+        public void Fit_は有限な値が_1_つもないとき_0_を中央に置く()
+        {
+            var curve = new AnimationCurve(new Keyframe(0f, float.NaN), new Keyframe(1f, float.PositiveInfinity));
+
+            var viewport = CurveViewport.Fit(curve, Area, PaddingVector);
+
+            Assert.AreEqual(-0.5f, viewport.MinValue, 1e-4f, "MinValue");
+            Assert.AreEqual(0.5f, viewport.MaxValue, 1e-4f, "MaxValue");
+        }
+
+        [Test]
         public void WithArea_は範囲を変えずに領域だけ差し替える()
         {
             var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);

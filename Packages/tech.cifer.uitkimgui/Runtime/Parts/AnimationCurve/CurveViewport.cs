@@ -75,17 +75,30 @@ namespace UitkImgui
             var endTime = curve[curve.length - 1].time;
             var minValue = float.MaxValue;
             var maxValue = float.MinValue;
-            // キーの間でふくらむ値も範囲に入れる
+            // キーの間でふくらむ値も範囲に入れる。
+            // 外から入れられたカーブの NaN や Infinity が、範囲に入ると、すべての位置が壊れるので、計算から外す
             for (var i = 0; i <= SampleCount; i++)
             {
                 var value = curve.Evaluate(Mathf.Lerp(beginTime, endTime, i / (float)SampleCount));
-                minValue = Mathf.Min(minValue, value);
-                maxValue = Mathf.Max(maxValue, value);
+                if (float.IsFinite(value))
+                {
+                    minValue = Mathf.Min(minValue, value);
+                    maxValue = Mathf.Max(maxValue, value);
+                }
             }
             for (var i = 0; i < curve.length; i++)
             {
-                minValue = Mathf.Min(minValue, curve[i].value);
-                maxValue = Mathf.Max(maxValue, curve[i].value);
+                if (float.IsFinite(curve[i].value))
+                {
+                    minValue = Mathf.Min(minValue, curve[i].value);
+                    maxValue = Mathf.Max(maxValue, curve[i].value);
+                }
+            }
+            // 有限な値が 1 つもないときは、下の「値が一定」の幅で、0 を中央に置く
+            if (minValue > maxValue)
+            {
+                minValue = 0f;
+                maxValue = 0f;
             }
             if (maxValue - minValue < MinSpan)
             {
