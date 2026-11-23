@@ -195,7 +195,14 @@
     margin: 0;
     border-width: 0;
     border-radius: 0;
-    background-color: var(--uitkimgui-text);
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
+/* 通常のスライダーのつまみと同じ青にそろえる。既定のテーマは hover で色を変えるので、hover も同じ色を指定する */
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb:hover,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb:hover,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger:hover {
+    background-color: var(--uitkimgui-bg-button-active);
 }
 
 .uitkimgui-window .uitkimgui-part__row-toggle {
