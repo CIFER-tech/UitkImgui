@@ -72,14 +72,15 @@ namespace UitkImgui
             }
         }
 
-        private CurveViewport(Rect area, Vector2 padding, float beginTime, float endTime, float minValue, float maxValue)
+        // 範囲を、終端との引き算で作り直すと、開始が大きく幅が小さいとき、float の精度が落ちて積み重なるので、幅で受け取る
+        private CurveViewport(Rect area, Vector2 padding, float beginTime, float timeSpan, float minValue, float valueSpan)
         {
             this.area = area;
             this.padding = padding;
             this.beginTime = beginTime;
             this.minValue = minValue;
-            timeSpan = Mathf.Max(endTime - beginTime, MinSpan);
-            valueSpan = Mathf.Max(maxValue - minValue, MinSpan);
+            this.timeSpan = Mathf.Max(timeSpan, MinSpan);
+            this.valueSpan = Mathf.Max(valueSpan, MinSpan);
         }
 
         private CurveViewport(CurveViewport source, Rect newArea)
@@ -121,7 +122,7 @@ namespace UitkImgui
                 minValue -= FlatCurveHalfSpan;
                 maxValue += FlatCurveHalfSpan;
             }
-            return new CurveViewport(area, padding, beginTime, endTime, minValue, maxValue);
+            return new CurveViewport(area, padding, beginTime, endTime - beginTime, minValue, maxValue - minValue);
         }
 
         internal Vector2 ToPosition(float time, float value)
@@ -179,8 +180,7 @@ namespace UitkImgui
             var newValueSpan = Mathf.Clamp(valueSpan / factor, MinZoomSpan, MaxZoomSpan);
             var newBeginTime = anchorTime - ratio.x * newTimeSpan;
             var newMinValue = anchorValue - ratio.y * newValueSpan;
-            return new CurveViewport(
-                area, padding, newBeginTime, newBeginTime + newTimeSpan, newMinValue, newMinValue + newValueSpan);
+            return new CurveViewport(area, padding, newBeginTime, newTimeSpan, newMinValue, newValueSpan);
         }
 
         // pixelDelta だけ、見ている中身が同じ向きに動いて見えるよう、範囲を逆へずらす
@@ -193,8 +193,7 @@ namespace UitkImgui
 
             var timeShift = -pixelDelta.x / PixelsPerTime;
             var valueShift = pixelDelta.y / PixelsPerValue;
-            return new CurveViewport(
-                area, padding, beginTime + timeShift, EndTime + timeShift, minValue + valueShift, MaxValue + valueShift);
+            return new CurveViewport(area, padding, beginTime + timeShift, timeSpan, minValue + valueShift, valueSpan);
         }
 
         // 傾きが急でも画面上の長さがそろうよう、向きだけを傾きから決める
