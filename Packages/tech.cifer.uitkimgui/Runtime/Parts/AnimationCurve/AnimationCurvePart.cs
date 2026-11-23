@@ -71,7 +71,7 @@ namespace UitkImgui
                 return;
             }
 
-            CurvePainter.Draw(context.painter2D, curve, CurveViewport.Fit(curve, area, PreviewPadding));
+            CurvePainter.Draw(context.painter2D, curve, CurveViewport.Fit(curve, area, PreviewPadding), false);
         }
     }
 }

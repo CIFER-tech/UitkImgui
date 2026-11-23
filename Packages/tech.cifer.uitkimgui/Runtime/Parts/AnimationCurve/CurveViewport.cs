@@ -7,6 +7,7 @@ namespace UitkImgui
     {
         private const int SampleCount = 64;
         private const float MinSpan = 1e-4f;
+        private const float PositionTolerance = 0.01f;
         // 値が一定のカーブは、範囲が 0 になり、編集できないので、値を中央に置く幅
         private const float FlatCurveHalfSpan = 0.5f;
 
@@ -25,6 +26,26 @@ namespace UitkImgui
         internal float PixelsPerValue
         {
             get { return (area.height - padding * 2f) / valueSpan; }
+        }
+
+        internal float BeginTime
+        {
+            get { return beginTime; }
+        }
+
+        internal float EndTime
+        {
+            get { return beginTime + timeSpan; }
+        }
+
+        internal float MinValue
+        {
+            get { return minValue; }
+        }
+
+        internal float MaxValue
+        {
+            get { return minValue + valueSpan; }
         }
 
         internal Rect Area
@@ -83,6 +104,19 @@ namespace UitkImgui
             return new Vector2(
                 area.x + Mathf.LerpUnclamped(padding, area.width - padding, timeRatio),
                 area.y + Mathf.LerpUnclamped(area.height - padding, padding, valueRatio));
+        }
+
+        // 範囲の端の線は、浮動小数点の誤差で外れて消えないよう、わずかに広げて見る
+        internal bool IsInPlotX(float x)
+        {
+            var plot = PlotArea;
+            return x >= plot.xMin - PositionTolerance && x <= plot.xMax + PositionTolerance;
+        }
+
+        internal bool IsInPlotY(float y)
+        {
+            var plot = PlotArea;
+            return y >= plot.yMin - PositionTolerance && y <= plot.yMax + PositionTolerance;
         }
 
         // 範囲の外を指しても、範囲の端に収める。x が time、y が value

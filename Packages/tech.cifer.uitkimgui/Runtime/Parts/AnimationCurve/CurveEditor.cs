@@ -25,7 +25,8 @@ namespace UitkImgui
         private static readonly Color HandleColor = new(1f, 0.75f, 0.2f, 0.8f);
 
         private readonly VisualElement canvas;
-        private readonly Label zeroLabel;
+        private readonly Label valueZeroLabel;
+        private readonly Label timeZeroLabel;
         private readonly FloatField timeField;
         private readonly FloatField valueField;
         private readonly ReactiveProperty<AnimationCurve> curveProperty;
@@ -40,7 +41,8 @@ namespace UitkImgui
             VisualElement canvas, FloatField timeField, FloatField valueField, ReactiveProperty<AnimationCurve> curveProperty)
         {
             this.canvas = canvas;
-            zeroLabel = canvas.Q<Label>("zero-label");
+            valueZeroLabel = canvas.Q<Label>("value-zero-label");
+            timeZeroLabel = canvas.Q<Label>("time-zero-label");
             this.timeField = timeField;
             this.valueField = valueField;
             this.curveProperty = curveProperty;
@@ -79,30 +81,35 @@ namespace UitkImgui
             valueField.SetEnabled(hasSelection);
             timeField.SetValueWithoutNotify(hasSelection ? curve[selectedIndex].time : 0f);
             valueField.SetValueWithoutNotify(hasSelection ? curve[selectedIndex].value : 0f);
-            ShowZeroLabel();
+            ShowZeroLabels();
             canvas.MarkDirtyRepaint();
         }
 
-        // 線だけでは、どれが value = 0 か分かりにくいので、数字を添える
-        private void ShowZeroLabel()
+        // 線だけでは、どれが 0 の線か分かりにくいので、数字を添える
+        private void ShowZeroLabels()
         {
             var curve = curveProperty.Value;
             var area = canvas.contentRect;
             var isDrawable = curve != null && curve.length >= 2 && area.width > Padding * 2f && area.height > Padding * 2f;
             if (!isDrawable)
             {
-                zeroLabel.style.display = DisplayStyle.None;
+                valueZeroLabel.style.display = DisplayStyle.None;
+                timeZeroLabel.style.display = DisplayStyle.None;
                 return;
             }
 
             var viewport = GetViewport();
             var plot = viewport.PlotArea;
-            var zeroY = viewport.ToPosition(curve[0].time, 0f).y;
-            var isZeroVisible = zeroY >= plot.yMin && zeroY <= plot.yMax;
-            zeroLabel.style.display = isZeroVisible ? DisplayStyle.Flex : DisplayStyle.None;
+            var origin = viewport.ToPosition(0f, 0f);
+
+            valueZeroLabel.style.display = viewport.IsInPlotY(origin.y) ? DisplayStyle.Flex : DisplayStyle.None;
             // 左端は、最初のキーとハンドルが来るので、右端の線の上に置く
-            zeroLabel.style.right = area.width - plot.xMax + ZeroLabelMargin;
-            zeroLabel.style.top = zeroY - ZeroLabelHeight - ZeroLabelMargin;
+            valueZeroLabel.style.right = area.width - plot.xMax + ZeroLabelMargin;
+            valueZeroLabel.style.top = origin.y - ZeroLabelHeight - ZeroLabelMargin;
+
+            timeZeroLabel.style.display = viewport.IsInPlotX(origin.x) ? DisplayStyle.Flex : DisplayStyle.None;
+            timeZeroLabel.style.left = origin.x + ZeroLabelMargin;
+            timeZeroLabel.style.top = plot.yMin + ZeroLabelMargin;
         }
 
         private void EditSelectedKey(float time, float value)
@@ -300,7 +307,7 @@ namespace UitkImgui
 
             var viewport = GetViewport();
             var painter = context.painter2D;
-            CurvePainter.Draw(painter, curve, viewport);
+            CurvePainter.Draw(painter, curve, viewport, true);
             for (var i = 0; i < curve.length; i++)
             {
                 var isSelected = i == selectedIndex;

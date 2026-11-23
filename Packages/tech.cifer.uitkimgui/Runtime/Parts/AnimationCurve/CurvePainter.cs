@@ -6,20 +6,29 @@ namespace UitkImgui
     internal static class CurvePainter
     {
         private const int SampleCount = 128;
+        private const int GridLineCount = 4;
         private const float CurveLineWidth = 1.5f;
-        private const float ZeroLineWidth = 1f;
+        private const float AxisLineWidth = 1f;
+        private const float GridLineWidth = 1f;
+        // 線の番号を整数に丸めるときの、浮動小数点の誤差の許容
+        private const float IndexTolerance = 1e-4f;
 
         // UitkImgui.Tokens.uss の --uitkimgui-bg-button-active と同じ青。USS の変数は、描画の色へ渡せない
         private static readonly Color CurveColor = new Color32(91, 141, 239, 255);
-        private static readonly Color ZeroLineColor = new(1f, 1f, 1f, 0.45f);
+        private static readonly Color AxisColor = new(1f, 1f, 1f, 0.45f);
+        private static readonly Color GridColor = new(1f, 1f, 1f, 0.1f);
 
         // curve は 2 つ以上のキーを持つこと
-        internal static void Draw(Painter2D painter, AnimationCurve curve, CurveViewport viewport)
+        internal static void Draw(Painter2D painter, AnimationCurve curve, CurveViewport viewport, bool isGridVisible)
         {
+            if (isGridVisible)
+            {
+                DrawGrid(painter, viewport);
+            }
+            DrawAxes(painter, viewport);
+
             var beginTime = curve[0].time;
             var endTime = curve[curve.length - 1].time;
-            DrawZeroLine(painter, viewport, beginTime);
-
             painter.lineWidth = CurveLineWidth;
             painter.strokeColor = CurveColor;
             painter.BeginPath();
@@ -39,22 +48,54 @@ namespace UitkImgui
             painter.Stroke();
         }
 
-        private static void DrawZeroLine(Painter2D painter, CurveViewport viewport, float time)
+        // 区切りのよい time と value の位置に、薄い線を引く
+        private static void DrawGrid(Painter2D painter, CurveViewport viewport)
         {
-            var plot = viewport.PlotArea;
             var area = viewport.Area;
-            var y = viewport.ToPosition(time, 0f).y;
-            if (y < plot.yMin || y > plot.yMax)
+            painter.lineWidth = GridLineWidth;
+            painter.strokeColor = GridColor;
+
+            var timeStep = CurveGrid.NiceStep(viewport.EndTime - viewport.BeginTime, GridLineCount);
+            var firstTimeIndex = Mathf.CeilToInt(viewport.BeginTime / timeStep - IndexTolerance);
+            var lastTimeIndex = Mathf.FloorToInt(viewport.EndTime / timeStep + IndexTolerance);
+            for (var i = firstTimeIndex; i <= lastTimeIndex; i++)
             {
-                return;
+                var x = viewport.ToPosition(i * timeStep, 0f).x;
+                DrawLine(painter, new Vector2(x, area.yMin), new Vector2(x, area.yMax));
             }
 
-            painter.lineWidth = ZeroLineWidth;
-            painter.strokeColor = ZeroLineColor;
+            var valueStep = CurveGrid.NiceStep(viewport.MaxValue - viewport.MinValue, GridLineCount);
+            var firstValueIndex = Mathf.CeilToInt(viewport.MinValue / valueStep - IndexTolerance);
+            var lastValueIndex = Mathf.FloorToInt(viewport.MaxValue / valueStep + IndexTolerance);
+            for (var i = firstValueIndex; i <= lastValueIndex; i++)
+            {
+                var y = viewport.ToPosition(0f, i * valueStep).y;
+                DrawLine(painter, new Vector2(area.xMin, y), new Vector2(area.xMax, y));
+            }
+        }
+
+        // time = 0 と value = 0 の線。カーブの端で途切れると、カーブの一部に見えるので、枠の端まで引く
+        private static void DrawAxes(Painter2D painter, CurveViewport viewport)
+        {
+            var area = viewport.Area;
+            var origin = viewport.ToPosition(0f, 0f);
+            painter.lineWidth = AxisLineWidth;
+            painter.strokeColor = AxisColor;
+            if (viewport.IsInPlotY(origin.y))
+            {
+                DrawLine(painter, new Vector2(area.xMin, origin.y), new Vector2(area.xMax, origin.y));
+            }
+            if (viewport.IsInPlotX(origin.x))
+            {
+                DrawLine(painter, new Vector2(origin.x, area.yMin), new Vector2(origin.x, area.yMax));
+            }
+        }
+
+        private static void DrawLine(Painter2D painter, Vector2 from, Vector2 to)
+        {
             painter.BeginPath();
-            // カーブの両端で途切れると、カーブの一部に見えるので、枠の端まで引く
-            painter.MoveTo(new Vector2(area.xMin, y));
-            painter.LineTo(new Vector2(area.xMax, y));
+            painter.MoveTo(from);
+            painter.LineTo(to);
             painter.Stroke();
         }
     }
