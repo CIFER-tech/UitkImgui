@@ -179,7 +179,9 @@
     background-color: var(--uitkimgui-border);
 }
 
-.uitkimgui-window .unity-min-max-slider__dragger {
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger {
+    /* 既定のテーマは、hover で枠の色を変えるので、枠をなくす */
+    border-width: 0;
     border-radius: 0;
     /* ノブ (--uitkimgui-bg-button-active) と見分けられるよう、暗い青にする */
     background-color: var(--uitkimgui-bg-button-pressed);
