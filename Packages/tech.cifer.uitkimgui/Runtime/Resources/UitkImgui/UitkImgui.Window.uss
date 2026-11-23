@@ -484,7 +484,7 @@
     /* 入力部の中身の幅で欄が広がり、隣のラベルへ食い込まないよう、等分の幅に収める */
     min-width: 0;
     overflow: hidden;
-    margin: 0 8px 0 0;
+    margin: 0 16px 0 0;
 }
 
 .uitkimgui-window .uitkimgui-curve-editor__field:last-child {
