@@ -275,6 +275,22 @@
     -unity-text-align: middle-left;
 }
 
+/* 普通のドロップダウンの矢印の代わりに、枠線で三角形を描く */
+.uitkimgui-multidropdown__arrow {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    width: 0;
+    height: 0;
+    margin-top: -2px;
+    border-top-width: 5px;
+    border-left-width: 4px;
+    border-right-width: 4px;
+    border-top-color: var(--uitkimgui-text-dim);
+    border-left-color: transparent;
+    border-right-color: transparent;
+}
+
 /* 普通のドロップダウンの一覧 (UitkImgui.Popup.uss) と同じ見た目にする */
 .uitkimgui-multidropdown__list {
     position: absolute;
