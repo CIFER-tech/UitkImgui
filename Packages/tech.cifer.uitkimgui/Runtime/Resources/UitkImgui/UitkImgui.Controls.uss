@@ -172,11 +172,27 @@
     font-size: var(--uitkimgui-font-size-small);
 }
 
+/*
+ * つまみは入力部の padding の外 (枠の内側の端) から動くので、枠と余白は本体に持たせ、入力部を内側へ寄せる。
+ * 通常の Slider と、最小・最大のときのつまみの余白 (枠 1px + 4px) をそろえる
+ */
+.uitkimgui-window .unity-min-max-slider.uitkimgui-part__input {
+    height: var(--uitkimgui-row-height);
+    padding: 0 4px;
+    border-width: 1px;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-input);
+}
+
+.uitkimgui-window .unity-min-max-slider.uitkimgui-part__input .unity-min-max-slider__input {
+    height: 100%;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+}
+
 .uitkimgui-window .unity-min-max-slider__tracker {
     height: 2px;
-    /* 線を枠の左右から離す。つまみの端 (入力部の padding の内側) に合わせる */
-    left: 4px;
-    right: 4px;
     /* 既定の margin-top (-3px) を置き換えて、線を行の中央に置く。Unity 6000.6.9f1 で測った値 */
     margin-top: -1px;
     border-width: 0;
@@ -264,6 +280,7 @@
 }
 
 .uitkimgui-window .uitkimgui-part__input .unity-base-slider__text-field {
+    width: 44px;
     margin: 0 0 0 4px;
 }
 
