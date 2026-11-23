@@ -9,7 +9,7 @@ namespace UitkImgui.Tests
         private const float Padding = 4f;
 
         [Test]
-        public void Zoomed_はアンカーの下の点を動かさずに拡大する()
+        public void Zoomed_はアンカの下の点を動かさずに拡大する()
         {
             var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
             var anchor = viewport.ToPosition(0.25f, 0.75f);
@@ -17,8 +17,8 @@ namespace UitkImgui.Tests
             var zoomed = viewport.Zoomed(anchor, 2f);
 
             var after = zoomed.ToPosition(0.25f, 0.75f);
-            Assert.AreEqual(anchor.x, after.x, 1e-3f, "アンカーの x");
-            Assert.AreEqual(anchor.y, after.y, 1e-3f, "アンカーの y");
+            Assert.AreEqual(anchor.x, after.x, 1e-3f, "アンカの x");
+            Assert.AreEqual(anchor.y, after.y, 1e-3f, "アンカの y");
             Assert.AreEqual(viewport.PixelsPerTime * 2f, zoomed.PixelsPerTime, 1e-3f, "1 time あたりの画素数");
         }
 
