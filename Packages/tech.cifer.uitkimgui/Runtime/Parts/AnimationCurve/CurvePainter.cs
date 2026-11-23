@@ -23,7 +23,7 @@ namespace UitkImgui
             {
                 DrawGrid(painter, viewport);
             }
-            DrawAxes(painter, viewport);
+            DrawAxes(painter, viewport, isGridVisible);
 
             // 最初のキーより前と、最後のキーより後ろには描かない。
             // 拡大したときに折れ線が粗くならないよう、見えている範囲だけを、同じ数の点で描く
@@ -81,7 +81,7 @@ namespace UitkImgui
         }
 
         // time = 0 と value = 0 の線。カーブの端で途切れると、カーブの一部に見えるので、枠の端まで引く
-        private static void DrawAxes(Painter2D painter, CurveViewport viewport)
+        private static void DrawAxes(Painter2D painter, CurveViewport viewport, bool isVerticalAxisVisible)
         {
             var area = viewport.Area;
             var origin = viewport.ToPosition(0f, 0f);
@@ -91,7 +91,8 @@ namespace UitkImgui
             {
                 DrawLine(painter, new Vector2(area.xMin, origin.y), new Vector2(area.xMax, origin.y));
             }
-            if (viewport.IsInPlotX(origin.x))
+            // プレビューは、左右の余白が 0 で、time = 0 の縦線が、枠の縁に重なり、枠のゴミに見えるので、引かない
+            if (isVerticalAxisVisible && viewport.IsInPlotX(origin.x))
             {
                 DrawLine(painter, new Vector2(origin.x, area.yMin), new Vector2(origin.x, area.yMax));
             }
