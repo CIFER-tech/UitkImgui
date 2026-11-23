@@ -39,6 +39,18 @@ namespace UitkImgui.Tests
             Assert.AreEqual(5f, moved[1].value, "value");
         }
 
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void MoveKey_は有限でない_time_と_value_を無視して_元の値を保つ(float nonFinite)
+        {
+            var curve = AnimationCurve.Linear(0f, 0f, 1f, 2f);
+
+            var moved = CurveKeyEditing.MoveKey(curve, 1, nonFinite, nonFinite, out _);
+
+            Assert.AreEqual(1f, moved[1].time, "time");
+            Assert.AreEqual(2f, moved[1].value, "value");
+        }
+
         [Test]
         public void AddKey_は指定した_time_と_value_にキーを足す()
         {

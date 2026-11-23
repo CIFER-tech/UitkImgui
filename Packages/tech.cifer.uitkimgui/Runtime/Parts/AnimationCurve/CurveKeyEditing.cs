@@ -8,14 +8,19 @@ namespace UitkImgui
         private const float MinKeyGap = 1e-4f;
         private const int MinKeyCount = 2;
 
-        // 隣のキーと time が重なる位置へは動かせないので、そのときは value だけ変える
+        // 隣のキーと time が重なる位置へは動かせないので、そのときは value だけ変える。
+        // 数値欄に入力された NaN や Infinity は、カーブを壊し、隣との距離の比較もすり抜けるので、元の値を保つ
         internal static AnimationCurve MoveKey(AnimationCurve curve, int index, float time, float value, out int newIndex)
         {
             var copy = Copy(curve);
             var key = copy[index];
-            if (!IsFarFromOtherKeys(copy, index, time))
+            if (!float.IsFinite(time) || !IsFarFromOtherKeys(copy, index, time))
             {
                 time = key.time;
+            }
+            if (!float.IsFinite(value))
+            {
+                value = key.value;
             }
             key.time = time;
             key.value = value;
