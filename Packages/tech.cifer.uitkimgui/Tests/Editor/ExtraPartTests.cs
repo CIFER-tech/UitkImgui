@@ -147,6 +147,26 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void IntRangeSlider_はバーを丸ごと動かしても幅を保つ()
+        {
+            var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
+
+            range.Root.Q<MinMaxSlider>("input").value = new Vector2(2.5f, 8.5f);
+
+            Assert.AreEqual(new Vector2Int(2, 8), range.Value.Value);
+        }
+
+        [Test]
+        public void IntRangeSlider_は片端だけ動かすと、その端だけ丸める()
+        {
+            var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
+
+            range.Root.Q<MinMaxSlider>("input").value = new Vector2(3.4f, 8f);
+
+            Assert.AreEqual(new Vector2Int(3, 8), range.Value.Value);
+        }
+
+        [Test]
         public void ProgressBar_の_Current_は割合()
         {
             var bar = window.AddProgressBar("Load", 0f, 200f, 50f);
