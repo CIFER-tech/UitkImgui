@@ -199,14 +199,26 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-/* 通常のスライダーのつまみと同じ青にそろえる。既定のテーマは hover で色を変えるので、hover も同じ色を指定する */
+/*
+ * Unity の既定のテーマは、hover・active・focus で色を変える。変えないよう、通常と同じ色を指定する。
+ * 通常のスライダーのつまみと同じ青にそろえる。
+ */
 .uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb:hover,
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb:hover {
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb:active,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb:hover,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb:active {
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger:hover {
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger:hover,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger:active {
     background-color: var(--uitkimgui-bg-button-pressed);
+}
+
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:hover,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:active,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:focus {
+    background-color: var(--uitkimgui-border);
 }
 
 .uitkimgui-window .uitkimgui-part__row-toggle {
