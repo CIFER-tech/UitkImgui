@@ -31,7 +31,7 @@
     background-color: var(--uitkimgui-border);
 }
 
-/* 通常と同じ色に見えるのは、Unity の既定のテーマの hover の色を打ち消すため。消すと、hover で色が変わる */
+/* Unity の既定のテーマは、hover で線の色を変える。変えないよう、通常と同じ色を hover にも指定する */
 .uitkimgui-window .unity-scroller .unity-base-slider__tracker:hover,
 .uitkimgui-window .unity-scroller .unity-scroller__slider:hover .unity-base-slider__tracker,
 .unity-base-dropdown .unity-scroller .unity-base-slider__tracker:hover,
@@ -48,7 +48,7 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-/* 同上 */
+/* つまみも、既定のテーマが hover で色を変えるので、通常と同じ色を指定する */
 .uitkimgui-window .unity-scroller .unity-base-slider__dragger:hover,
 .unity-base-dropdown .unity-scroller .unity-base-slider__dragger:hover {
     background-color: var(--uitkimgui-bg-button-active);
