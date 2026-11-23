@@ -29,9 +29,19 @@ namespace UitkImgui
                 return;
             }
 
+            // style の書き込みはレイアウトの変更を呼び、このコールバックにまた入るので、値が違うときだけ書く
+            var trackHeight = track.resolvedStyle.height;
+            var isAlreadyFilled = knob.style.visibility.value == Visibility.Visible
+                && knob.style.top.value.value == 0f
+                && knob.style.height.value.value == trackHeight;
+            if (float.IsNaN(trackHeight) || isAlreadyFilled)
+            {
+                return;
+            }
+
             knob.style.visibility = Visibility.Visible;
             knob.style.top = 0f;
-            knob.style.height = track.resolvedStyle.height;
+            knob.style.height = trackHeight;
         }
     }
 }
