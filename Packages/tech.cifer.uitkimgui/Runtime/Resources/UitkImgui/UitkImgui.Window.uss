@@ -268,6 +268,7 @@
 .uitkimgui-window .unity-button.uitkimgui-part__input,
 .uitkimgui-window .unity-button.uitkimgui-part__input:hover {
     height: var(--uitkimgui-row-height);
+    /* 右は、矢印 (12px) と右の余白 (4px) と、文字との間隔 (4px) */
     padding: 0 20px 0 4px;
     border-width: 1px;
     border-color: var(--uitkimgui-border);
@@ -295,7 +296,7 @@
     background-color: var(--uitkimgui-bg-popup);
 }
 
-/* Controls.uss の `.uitkimgui-window .unity-toggle` に負けないよう、同じ接頭辞を付ける。Toggle は、ラベルの右にチェックボックスを置くので、行を逆順にして左端へ寄せる */
+/* Toggle は、ラベルの右にチェックボックスを置くので、行を逆順にして左端へ寄せる */
 .uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle {
     height: var(--uitkimgui-row-height);
     padding: 0 4px;
