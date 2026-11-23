@@ -33,7 +33,9 @@ namespace UitkImgui
         internal static AnimationCurve AddKey(AnimationCurve curve, float time, float value, out int newIndex)
         {
             var copy = Copy(curve);
-            if (!IsFarFromOtherKeys(copy, -1, time))
+            // 領域が余白より小さいときの座標変換は NaN を返し、NaN は、距離の比較をすり抜けるので、ここで断る
+            var isPlaceable = float.IsFinite(time) && float.IsFinite(value) && IsFarFromOtherKeys(copy, -1, time);
+            if (!isPlaceable)
             {
                 newIndex = -1;
                 return copy;

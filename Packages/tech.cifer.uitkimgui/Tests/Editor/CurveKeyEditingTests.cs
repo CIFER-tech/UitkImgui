@@ -86,6 +86,19 @@ namespace UitkImgui.Tests
             Assert.Less(newIndex, 0, "newIndex");
         }
 
+        [TestCase(float.NaN, 0.5f)]
+        [TestCase(0.5f, float.NaN)]
+        [TestCase(float.PositiveInfinity, 0.5f)]
+        public void AddKey_は有限でない_time_と_value_には足さない(float time, float value)
+        {
+            var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+
+            var added = CurveKeyEditing.AddKey(curve, time, value, out var newIndex);
+
+            Assert.AreEqual(2, added.length, "キーの数");
+            Assert.Less(newIndex, 0, "newIndex");
+        }
+
         [Test]
         public void RemoveKey_はキーを減らす()
         {
