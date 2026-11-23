@@ -158,9 +158,11 @@ namespace UitkImgui
             var origin = currentViewport.ToPosition(0f, 0f);
             var isOriginVisible = currentViewport.IsInPlotX(origin.x) && currentViewport.IsInPlotY(origin.y);
             originLabel.style.display = isOriginVisible ? DisplayStyle.Flex : DisplayStyle.None;
-            // 原点の右上には、カーブとキーが来るので、左下に置く
-            originLabel.style.right = area.width - origin.x + OriginLabelMargin;
-            originLabel.style.top = origin.y + OriginLabelMargin;
+            // 原点の右上には、カーブとキーが来るので、左下に置く。
+            // origin は枠線を含む座標だが、絶対配置の right と top は、枠の内側から測るので、枠の太さを引く
+            var originInsideBorder = origin - new Vector2(canvas.resolvedStyle.borderLeftWidth, canvas.resolvedStyle.borderTopWidth);
+            originLabel.style.right = area.width - originInsideBorder.x + OriginLabelMargin;
+            originLabel.style.top = originInsideBorder.y + OriginLabelMargin;
         }
 
         private void EditSelectedKey(float time, float value)
