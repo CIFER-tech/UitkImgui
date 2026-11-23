@@ -191,7 +191,7 @@ namespace UitkImgui
         // 値の大きさは環境で違うので、向きだけを使い、ポインタの下の点を動かさずに拡大縮小する
         private void OnZoomPerformed(InputAction.CallbackContext context)
         {
-            // 割り当て先は、スクロール (Vector2) のほか、キーやトリガー (float) でもよい。ほかの型は、読めないので無視する
+            // 割り当て先は、スクロール (Vector2) のほか、キーやトリガ (float) でもよい。ほかの型は、読めないので無視する
             float scrollY;
             if (context.valueType == typeof(Vector2))
             {
