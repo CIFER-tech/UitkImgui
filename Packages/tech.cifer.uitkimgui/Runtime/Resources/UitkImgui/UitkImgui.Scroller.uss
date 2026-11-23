@@ -23,9 +23,10 @@
 
 .uitkimgui-window .unity-scroller .unity-base-slider__tracker,
 .unity-base-dropdown .unity-scroller .unity-base-slider__tracker {
-    width: 100%;
+    width: 2px;
     height: 100%;
-    background-color: transparent;
+    margin-left: 3px;
+    background-color: var(--uitkimgui-border);
 }
 
 .uitkimgui-window .unity-scroller .unity-base-slider__dragger,
@@ -34,12 +35,7 @@
     margin-left: 1px;
     border-width: 0;
     border-radius: 0;
-    background-color: var(--uitkimgui-border);
-}
-
-.uitkimgui-window .unity-scroller .unity-base-slider__dragger:hover,
-.unity-base-dropdown .unity-scroller .unity-base-slider__dragger:hover {
-    background-color: var(--uitkimgui-bg-button-hover);
+    background-color: var(--uitkimgui-bg-button-active);
 }
 
 .uitkimgui-window .unity-scroller .unity-base-slider__dragger-border,
