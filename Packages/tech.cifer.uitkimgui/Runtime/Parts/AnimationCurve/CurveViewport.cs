@@ -82,6 +82,16 @@ namespace UitkImgui
             valueSpan = Mathf.Max(maxValue - minValue, MinSpan);
         }
 
+        private CurveViewport(CurveViewport source, Rect newArea)
+        {
+            area = newArea;
+            padding = source.padding;
+            beginTime = source.beginTime;
+            timeSpan = source.timeSpan;
+            minValue = source.minValue;
+            valueSpan = source.valueSpan;
+        }
+
         internal static CurveViewport Fit(AnimationCurve curve, Rect area, float padding)
         {
             return Fit(curve, area, new Vector2(padding, padding));
@@ -145,10 +155,11 @@ namespace UitkImgui
                 beginTime + Mathf.Clamp01(ratio.x) * timeSpan, minValue + Mathf.Clamp01(ratio.y) * valueSpan);
         }
 
-        // 範囲は変えず、領域だけを差し替える。ウィンドウの大きさが変わったとき用
+        // 範囲は変えず、領域だけを差し替える。ウィンドウの大きさが変わったとき用。
+        // 描画や当たり判定のたびに呼ばれるので、幅を、終端との引き算で作り直さず、そのまま引き継ぐ
         internal CurveViewport WithArea(Rect newArea)
         {
-            return new CurveViewport(newArea, padding, beginTime, EndTime, minValue, MaxValue);
+            return new CurveViewport(this, newArea);
         }
 
         // anchorPosition の下にある time と value を動かさずに、factor 倍に拡大する (1 より小さいと縮小)。

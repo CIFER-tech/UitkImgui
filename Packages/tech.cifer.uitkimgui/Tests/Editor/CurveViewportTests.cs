@@ -70,6 +70,21 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void WithArea_は開始が大きく幅が小さくても_何度呼んでも幅が変わらない()
+        {
+            var curve = new AnimationCurve(new Keyframe(1000f, 0f), new Keyframe(1000.001f, 1f));
+            var viewport = CurveViewport.Fit(curve, Area, Padding);
+            var expectedPixelsPerTime = viewport.PixelsPerTime;
+
+            for (var i = 0; i < 100; i++)
+            {
+                viewport = viewport.WithArea(Area);
+            }
+
+            Assert.AreEqual(expectedPixelsPerTime, viewport.PixelsPerTime, "1 time あたりの画素数");
+        }
+
+        [Test]
         public void WithArea_は範囲を変えずに領域だけ差し替える()
         {
             var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
