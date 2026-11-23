@@ -18,6 +18,7 @@ namespace UitkImgui
         internal LogPart(Bindable<int> maxLines) : base("Log", string.Empty)
         {
             scroll = Root.Q<ScrollView>("scroll");
+            ScrollerKnob.KeepVisible(scroll);
             // 行を足したあとのレイアウトで最大値が決まるので、その時点でスクロールする
             scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToBottomIfPending());
             MaxLines = BindProperty(maxLines);

@@ -47,6 +47,19 @@
 .uitkimgui-window__content {
     flex-grow: 1;
     padding: var(--uitkimgui-gap);
+    /* スクロールバーを、右下のリサイズハンドルの線 (右端から 2px) から離す */
+    padding-right: 4px;
+}
+
+/* 縦スクロールバーと、パーツの間を空ける。ScrollView の内部の構造に頼らないよう、コードで付けたクラスで指す */
+.uitkimgui-window__body {
+    padding-right: 2px;
+}
+
+/* バーが、窓の枠いっぱいまで伸びて切れて見えないよう、パーツの上下の端に合わせる。Log の中のバーには当てない */
+.uitkimgui-window__scroller {
+    margin-top: var(--uitkimgui-gap);
+    margin-bottom: var(--uitkimgui-gap);
 }
 
 .uitkimgui-window__resize-handle {
@@ -264,12 +277,70 @@
     align-items: stretch;
 }
 
-.uitkimgui-multidropdown__list {
-    position: absolute;
-    padding: 2px 4px;
+/* Controls.uss の `.unity-button` に負けないよう、クラスを 1 つ足す */
+.uitkimgui-window .unity-button.uitkimgui-part__input,
+.uitkimgui-window .unity-button.uitkimgui-part__input:hover {
+    height: var(--uitkimgui-row-height);
+    /* 右は、矢印 (12px) と右の余白 (4px) と、文字との間隔 (4px) */
+    padding: 0 20px 0 4px;
     border-width: 1px;
     border-color: var(--uitkimgui-border);
     background-color: var(--uitkimgui-bg-input);
+    -unity-text-align: middle-left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* テーマの `.unity-base-popup-field__arrow` に位置と大きさで負けないよう、接頭辞を付ける */
+.uitkimgui-window .uitkimgui-multidropdown__arrow {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 0;
+}
+
+.uitkimgui-multidropdown__list {
+    position: absolute;
+    border-width: 1px;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-popup);
+}
+
+/* Toggle は、ラベルの右にチェックボックスを置くので、行を逆順にして左端へ寄せる */
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle {
+    height: var(--uitkimgui-row-height);
+    padding: 0 4px;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    color: var(--uitkimgui-text);
+    font-size: var(--uitkimgui-font-size);
+}
+
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle .unity-base-field__label {
+    width: auto;
+    min-width: 0;
+    flex-grow: 0;
+}
+
+/* Controls.uss の `.unity-base-field__input` が、チェックボックスの外側に入力欄の枠と背景を付けるので消す */
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle__input {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 16px;
+    border-width: 0;
+    background-color: transparent;
+}
+
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle__checkmark {
+    flex-shrink: 0;
+}
+
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle:hover {
+    background-color: var(--uitkimgui-bg-button-active);
 }
 
 .uitkimgui-separator {

@@ -1,6 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:VisualElement name="genre-tabs" class="uitkimgui-tabs">
-        <ui:ScrollView name="genres" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" class="uitkimgui-tabs__genres" />
+        <ui:ScrollView name="genres" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" mouse-wheel-scroll-size="9" class="uitkimgui-tabs__genres" />
         <ui:VisualElement name="windows" class="uitkimgui-tabs__windows" />
     </ui:VisualElement>
 </ui:UXML>
