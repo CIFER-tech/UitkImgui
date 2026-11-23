@@ -103,12 +103,6 @@ namespace UitkImgui
             Refresh();
         }
 
-        internal void Deselect()
-        {
-            selectedIndex = -1;
-            Refresh();
-        }
-
         internal void Refresh()
         {
             var curve = curveProperty.Value;
@@ -277,7 +271,8 @@ namespace UitkImgui
                 }
                 return;
             }
-            Deselect();
+            selectedIndex = -1;
+            Refresh();
         }
 
         private void BeginDrag(PointerDownEvent evt)
