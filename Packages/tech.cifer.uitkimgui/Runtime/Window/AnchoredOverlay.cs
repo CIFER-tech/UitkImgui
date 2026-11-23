@@ -15,7 +15,8 @@ namespace UitkImgui
         private readonly VisualElement home;
         private VisualElement panelRoot;
         private VisualElement openedHost;
-        private float anchoredTop;
+        private float belowAnchorTop;
+        private float anchorTop;
         private VisualElement backdrop;
         private IVisualElementScheduledItem anchorWatch;
         private Rect openedAnchorBounds;
@@ -62,8 +63,9 @@ namespace UitkImgui
             var anchorBounds = host.WorldToLocal(anchor.worldBound);
             // 絶対配置の座標は、枠の内側から測るので、枠の太さのぶんを引く
             overlay.style.left = anchorBounds.x - host.resolvedStyle.borderLeftWidth;
-            anchoredTop = anchorBounds.yMax - host.resolvedStyle.borderTopWidth;
-            overlay.style.top = anchoredTop;
+            belowAnchorTop = anchorBounds.yMax - host.resolvedStyle.borderTopWidth;
+            anchorTop = anchorBounds.y - host.resolvedStyle.borderTopWidth;
+            overlay.style.top = belowAnchorTop;
             openedHost = host;
             overlay.style.width = anchorBounds.width;
             overlay.RemoveFromHierarchy();
@@ -116,22 +118,35 @@ namespace UitkImgui
 
             var panelBounds = openedHost.WorldToLocal(panel.visualTree.worldBound);
             var borderTop = openedHost.resolvedStyle.borderTopWidth;
-            var top = ClampTop(anchoredTop, panelBounds.yMin - borderTop, panelBounds.yMax - borderTop, overlay.layout.height);
+            var top = PlaceTop(
+                belowAnchorTop, anchorTop, overlay.layout.height, panelBounds.yMin - borderTop, panelBounds.yMax - borderTop);
             if (!Mathf.Approximately(overlay.style.top.value.value, top))
             {
                 overlay.style.top = top;
             }
         }
 
-        // 画面の下にはみ出すときは、はみ出したぶん上へずらす。画面より高いときは、上端を合わせる
-        internal static float ClampTop(float desiredTop, float minTop, float maxBottom, float height)
+        // 下に収まるときは、基準の下。収まらず、上に収まるときは、基準を覆わないよう、基準の上。
+        // どちらにも収まらないときは、画面の中に収め、画面より高いときは、上端を合わせる
+        internal static float PlaceTop(float belowAnchorTop, float anchorTop, float height, float minTop, float maxBottom)
         {
+            if (belowAnchorTop + height <= maxBottom)
+            {
+                return belowAnchorTop;
+            }
+
+            var aboveAnchorTop = anchorTop - height;
+            if (aboveAnchorTop >= minTop)
+            {
+                return aboveAnchorTop;
+            }
+
             var maxTop = maxBottom - height;
             if (maxTop < minTop)
             {
                 return minTop;
             }
-            return Mathf.Clamp(desiredTop, minTop, maxTop);
+            return Mathf.Clamp(belowAnchorTop, minTop, maxTop);
         }
 
         // ドキュメントのルートは PickingMode.Ignore で、何もない背景を押しても PointerDown が来ない。

@@ -44,13 +44,14 @@ namespace UitkImgui.Tests
             Assert.AreEqual(0, closedCount);
         }
 
-        [TestCase(100f, 0f, 400f, 150f, 100f)]
-        [TestCase(300f, 0f, 400f, 150f, 250f)]
-        [TestCase(-20f, 0f, 400f, 150f, 0f)]
-        [TestCase(100f, 0f, 100f, 150f, 0f)]
-        public void ClampTopKeepsOverlayInsidePanel(float desiredTop, float minTop, float maxBottom, float height, float expectedTop)
+        [TestCase(100f, 80f, 150f, 0f, 400f, 100f)]
+        [TestCase(300f, 280f, 150f, 0f, 400f, 130f)]
+        [TestCase(300f, 280f, 350f, 0f, 400f, 50f)]
+        [TestCase(100f, 80f, 500f, 0f, 400f, 0f)]
+        public void PlaceTopKeepsOverlayInsidePanelAndOffTheAnchor(
+            float belowAnchorTop, float anchorTop, float height, float minTop, float maxBottom, float expectedTop)
         {
-            Assert.AreEqual(expectedTop, AnchoredOverlay.ClampTop(desiredTop, minTop, maxBottom, height), 1e-3f);
+            Assert.AreEqual(expectedTop, AnchoredOverlay.PlaceTop(belowAnchorTop, anchorTop, height, minTop, maxBottom), 1e-3f);
         }
     }
 }
