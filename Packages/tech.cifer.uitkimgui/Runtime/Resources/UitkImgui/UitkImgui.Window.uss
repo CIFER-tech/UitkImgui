@@ -318,10 +318,14 @@
 /* Controls.uss の `.unity-base-field__input` が、チェックボックスの外側に入力欄の枠と背景を付けるので消す */
 .uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle__input {
     flex-grow: 0;
-    width: auto;
-    height: auto;
+    flex-shrink: 0;
+    width: 16px;
     border-width: 0;
     background-color: transparent;
+}
+
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle__checkmark {
+    flex-shrink: 0;
 }
 
 .uitkimgui-multidropdown__list .unity-toggle:hover {
