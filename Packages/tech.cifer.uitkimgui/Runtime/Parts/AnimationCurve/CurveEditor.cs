@@ -252,7 +252,8 @@ namespace UitkImgui
 
             if (evt.clickCount == DoubleClickCount)
             {
-                var added = CurveKeyEditing.AddKey(curve, currentViewport.ToTimeValue(position).x, out var addedIndex);
+                var clicked = currentViewport.ToTimeValue(position);
+                var added = CurveKeyEditing.AddKey(curve, clicked.x, clicked.y, out var addedIndex);
                 if (addedIndex >= 0)
                 {
                     selectedIndex = addedIndex;

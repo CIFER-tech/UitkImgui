@@ -40,15 +40,16 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void AddKey_はカーブの上にキーを足す()
+        public void AddKey_は指定した_time_と_value_にキーを足す()
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
-            var added = CurveKeyEditing.AddKey(curve, 0.5f, out var newIndex);
+            var added = CurveKeyEditing.AddKey(curve, 0.5f, 0.9f, out var newIndex);
 
             Assert.AreEqual(3, added.length, "キーの数");
             Assert.AreEqual(1, newIndex, "新しい番号");
-            Assert.AreEqual(0.5f, added[1].value, 1e-4f, "足したキーの value");
+            Assert.AreEqual(0.5f, added[1].time, 1e-4f, "足したキーの time");
+            Assert.AreEqual(0.9f, added[1].value, 1e-4f, "カーブの上の値 (0.5) ではなく、指定した value");
         }
 
         [Test]
@@ -56,7 +57,7 @@ namespace UitkImgui.Tests
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
-            var added = CurveKeyEditing.AddKey(curve, 1f, out var newIndex);
+            var added = CurveKeyEditing.AddKey(curve, 1f, 0f, out var newIndex);
 
             Assert.AreEqual(2, added.length, "キーの数");
             Assert.Less(newIndex, 0, "newIndex");

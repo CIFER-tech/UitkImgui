@@ -23,11 +23,11 @@ namespace UitkImgui
             return copy;
         }
 
-        // 形が変わらないよう、キーはカーブの上に置く。すでにキーがある time には置けず、newIndex は -1 になる
-        internal static AnimationCurve AddKey(AnimationCurve curve, float time, out int newIndex)
+        // すでにキーがある time には置けず、newIndex は -1 になる
+        internal static AnimationCurve AddKey(AnimationCurve curve, float time, float value, out int newIndex)
         {
             var copy = Copy(curve);
-            newIndex = copy.AddKey(time, copy.Evaluate(time));
+            newIndex = copy.AddKey(time, value);
             if (newIndex >= 0)
             {
                 copy.SmoothTangents(newIndex, 0f);
