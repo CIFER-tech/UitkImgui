@@ -1,8 +1,8 @@
 # Third Party Notices
 
-## Noto Sans JP
+## Noto Sans JP (Medium)
 
-`Runtime/Resources/UitkImgui/Fonts/NotoSansJP.ttf` は Noto Sans JP で、SIL Open Font License 1.1 の下で配布されている。
+`Runtime/Resources/UitkImgui/Fonts/NotoSansJP-Medium.otf` は Noto Sans JP の Medium で、SIL Open Font License 1.1 の下で配布されている。
 
 ```
 Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'

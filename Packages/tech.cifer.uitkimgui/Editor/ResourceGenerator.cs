@@ -10,6 +10,7 @@ namespace UitkImgui.Editor
     public static class ResourceGenerator
     {
         private const string ResourcesDirectory = "Packages/tech.cifer.uitkimgui/Runtime/Resources/UitkImgui";
+        private const string FontName = "NotoSansJP-Medium";
         private const int SamplingPointSize = 64;
         private const int AtlasPadding = 6;
         private const int AtlasSize = 1024;
@@ -25,10 +26,10 @@ namespace UitkImgui.Editor
 
         private static FontAsset CreateFontAsset()
         {
-            var assetPath = ResourcesDirectory + "/Fonts/NotoSansJP SDF.asset";
+            var assetPath = ResourcesDirectory + "/Fonts/" + FontName + " SDF.asset";
             AssetDatabase.DeleteAsset(assetPath);
 
-            var font = AssetDatabase.LoadAssetAtPath<Font>(ResourcesDirectory + "/Fonts/NotoSansJP.ttf");
+            var font = AssetDatabase.LoadAssetAtPath<Font>(ResourcesDirectory + "/Fonts/" + FontName + ".otf");
             var fontAsset = FontAsset.CreateFontAsset(
                 font, SamplingPointSize, AtlasPadding, GlyphRenderMode.SDFAA, AtlasSize, AtlasSize, AtlasPopulationMode.Dynamic);
             AssetDatabase.CreateAsset(fontAsset, assetPath);

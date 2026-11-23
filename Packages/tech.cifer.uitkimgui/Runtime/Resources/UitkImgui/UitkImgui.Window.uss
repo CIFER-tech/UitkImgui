@@ -13,7 +13,6 @@
     border-color: var(--uitkimgui-border);
     color: var(--uitkimgui-text);
     font-size: var(--uitkimgui-font-size);
-    -unity-font-style: bold;
 }
 
 .uitkimgui-window__titlebar {
@@ -68,7 +67,6 @@
     bottom: 0;
     flex-direction: row;
     font-size: var(--uitkimgui-font-size);
-    -unity-font-style: bold;
 }
 
 /* ジャンルが多く、画面の高さを超えても、ホイールでスクロールして、すべてのボタンへ届くようにする */
