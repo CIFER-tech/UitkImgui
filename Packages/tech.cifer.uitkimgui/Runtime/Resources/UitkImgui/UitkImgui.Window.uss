@@ -46,7 +46,12 @@
 
 .uitkimgui-window__content {
     flex-grow: 1;
-    padding: 4px;
+    padding: var(--uitkimgui-gap);
+}
+
+/* 縦スクロールバーと、パーツの間を空ける。Log の中の ScrollView には当てない */
+.uitkimgui-window__content > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+    padding-right: 4px;
 }
 
 .uitkimgui-window__resize-handle {
