@@ -47,13 +47,16 @@
 .uitkimgui-window__content {
     flex-grow: 1;
     padding: var(--uitkimgui-gap);
-    /* 右下のリサイズハンドル (14px) と、縦スクロールバーが重ならないよう空ける。スクロールバーは padding の内側に収まるが、top・bottom・margin では動かせなかった */
-    padding-bottom: 14px;
 }
 
 /* 縦スクロールバーと、パーツの間を空ける。ScrollView の内部の構造に頼らないよう、コードで付けたクラスで指す */
 .uitkimgui-window__body {
     padding-right: 4px;
+}
+
+/* 右下のリサイズハンドル (14px) の上にバーが重ならないよう、下を空ける。Log の中のスクロールバーには当てない */
+.uitkimgui-window__scroller {
+    margin-bottom: 14px;
 }
 
 .uitkimgui-window__resize-handle {
