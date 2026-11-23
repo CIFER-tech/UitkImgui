@@ -141,7 +141,7 @@ namespace UitkImgui.Tests
         {
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
 
-            range.Root.Q<IntegerField>("upper").value = 99;
+            range.SetValueFromUi(2, 99);
 
             Assert.AreEqual(new Vector2Int(2, 10), range.Value.Value);
         }
@@ -151,7 +151,7 @@ namespace UitkImgui.Tests
         {
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
 
-            range.Root.Q<MinMaxSlider>("input").value = new Vector2(2.5f, 8.5f);
+            range.SetValueFromSlider(new Vector2(2.5f, 8.5f));
 
             Assert.AreEqual(new Vector2Int(2, 8), range.Value.Value);
         }
@@ -161,7 +161,7 @@ namespace UitkImgui.Tests
         {
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
 
-            range.Root.Q<MinMaxSlider>("input").value = new Vector2(3.4f, 8f);
+            range.SetValueFromSlider(new Vector2(3.4f, 8f));
 
             Assert.AreEqual(new Vector2Int(3, 8), range.Value.Value);
         }
