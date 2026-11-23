@@ -14,6 +14,7 @@ namespace UitkImgui
         private readonly VisualElement list;
         private readonly Button header;
         private VisualElement panelRoot;
+        private VisualElement backdrop;
         private IVisualElementScheduledItem headerWatch;
         private Rect openedHeaderBounds;
         private bool isListOpen;
@@ -75,6 +76,7 @@ namespace UitkImgui
 
             // 窓の外へ広がる一覧が、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
             host.BringToFront();
+            ShowBackdrop(host);
             var headerBounds = host.WorldToLocal(header.worldBound);
             // 絶対配置の座標は、枠の内側から測るので、枠の太さのぶんを引く
             list.style.left = headerBounds.x - host.resolvedStyle.borderLeftWidth;
@@ -94,6 +96,25 @@ namespace UitkImgui
             panelRoot = host.panel?.visualTree;
             panelRoot?.RegisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
             panelRoot?.RegisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
+        }
+
+        // ドキュメントのルートは PickingMode.Ignore で、何もない背景を押しても PointerDown が来ないので、
+        // 窓の直前に透明な板を敷いて、押されたら閉じる
+        private void ShowBackdrop(VisualElement host)
+        {
+            if (host.parent == null)
+            {
+                return;
+            }
+
+            backdrop = new VisualElement { pickingMode = PickingMode.Position };
+            backdrop.style.position = Position.Absolute;
+            backdrop.style.left = 0;
+            backdrop.style.top = 0;
+            backdrop.style.right = 0;
+            backdrop.style.bottom = 0;
+            backdrop.RegisterCallback<PointerDownEvent>(_ => CloseList());
+            host.parent.Insert(host.parent.IndexOf(host), backdrop);
         }
 
         // 窓の外 (上の帯など) にあるパーツでも開けるよう、窓がなければ、いちばん上の親へ重ねる
@@ -124,6 +145,8 @@ namespace UitkImgui
             panelRoot?.UnregisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
             panelRoot?.UnregisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
             panelRoot = null;
+            backdrop?.RemoveFromHierarchy();
+            backdrop = null;
             list.style.display = DisplayStyle.None;
             list.RemoveFromHierarchy();
             Root.Add(list);
