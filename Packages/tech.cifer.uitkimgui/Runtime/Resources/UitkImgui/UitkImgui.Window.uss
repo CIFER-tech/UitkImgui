@@ -268,11 +268,14 @@
 .uitkimgui-window .unity-button.uitkimgui-part__input,
 .uitkimgui-window .unity-button.uitkimgui-part__input:hover {
     height: var(--uitkimgui-row-height);
-    padding: 0 4px;
+    padding: 0 20px 0 4px;
     border-width: 1px;
     border-color: var(--uitkimgui-border);
     background-color: var(--uitkimgui-bg-input);
     -unity-text-align: middle-left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* 矢印の画像は、普通のドロップダウンと同じ .unity-base-popup-field__arrow のものを使い、ここでは位置だけ決める */
