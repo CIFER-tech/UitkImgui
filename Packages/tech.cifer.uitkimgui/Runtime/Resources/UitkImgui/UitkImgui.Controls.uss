@@ -105,10 +105,6 @@
 .uitkimgui-window .unity-toggle__checkmark,
 .uitkimgui-status-bar .unity-toggle__checkmark {
     align-self: center;
-}
-
-.uitkimgui-window .unity-toggle__checkmark,
-.uitkimgui-status-bar .unity-toggle__checkmark {
     width: 12px;
     height: 12px;
     margin: 0;
