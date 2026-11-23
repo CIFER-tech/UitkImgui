@@ -51,9 +51,14 @@
     background-image: none;
 }
 
-/* 選択中の状態は、マークではなく項目の :checked に付く。hover の背景と同じ色では見えないので、文字色にする */
+/* 選択中の状態は、マークではなく項目の :checked に付く */
 .unity-base-dropdown__item:checked .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
-    background-color: var(--uitkimgui-text);
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
+/* hover の背景が同じ色なので、マークが消えないよう、暗い色にする */
+.unity-base-dropdown__item:checked:hover .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
+    background-color: var(--uitkimgui-bg-popup);
 }
 
 .unity-base-dropdown__label {
