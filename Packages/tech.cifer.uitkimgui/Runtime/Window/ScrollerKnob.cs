@@ -18,6 +18,7 @@ namespace UitkImgui
             track.RegisterCallback<GeometryChangedEvent>(_ => FillTrackIfContentFits(scrollView, knob, track));
             knob.RegisterCallback<GeometryChangedEvent>(_ => FillTrackIfContentFits(scrollView, knob, track));
             scrollView.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => FillTrackIfContentFits(scrollView, knob, track));
+            scrollView.contentViewport.RegisterCallback<GeometryChangedEvent>(_ => FillTrackIfContentFits(scrollView, knob, track));
         }
 
         // 収まらないときは、ScrollView 自身がつまみの大きさと位置を決めるので触らない
