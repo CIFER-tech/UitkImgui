@@ -42,6 +42,7 @@ namespace UitkImgui
         private static void DrawZeroLine(Painter2D painter, CurveViewport viewport, float time)
         {
             var plot = viewport.PlotArea;
+            var area = viewport.Area;
             var y = viewport.ToPosition(time, 0f).y;
             if (y < plot.yMin || y > plot.yMax)
             {
@@ -51,8 +52,9 @@ namespace UitkImgui
             painter.lineWidth = ZeroLineWidth;
             painter.strokeColor = ZeroLineColor;
             painter.BeginPath();
-            painter.MoveTo(new Vector2(plot.xMin, y));
-            painter.LineTo(new Vector2(plot.xMax, y));
+            // カーブの両端で途切れると、カーブの一部に見えるので、枠の端まで引く
+            painter.MoveTo(new Vector2(area.xMin, y));
+            painter.LineTo(new Vector2(area.xMax, y));
             painter.Stroke();
         }
     }

@@ -100,8 +100,9 @@ namespace UitkImgui
             var zeroY = viewport.ToPosition(curve[0].time, 0f).y;
             var isZeroVisible = zeroY >= plot.yMin && zeroY <= plot.yMax;
             zeroLabel.style.display = isZeroVisible ? DisplayStyle.Flex : DisplayStyle.None;
-            zeroLabel.style.left = plot.xMin + ZeroLabelMargin;
-            zeroLabel.style.top = zeroY - ZeroLabelHeight;
+            // 左端は、最初のキーとハンドルが来るので、右端の線の上に置く
+            zeroLabel.style.right = area.width - plot.xMax + ZeroLabelMargin;
+            zeroLabel.style.top = zeroY - ZeroLabelHeight - ZeroLabelMargin;
         }
 
         private void EditSelectedKey(float time, float value)
