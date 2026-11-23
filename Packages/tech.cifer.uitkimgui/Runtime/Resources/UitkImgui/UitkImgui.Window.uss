@@ -295,21 +295,18 @@
     background-color: var(--uitkimgui-bg-popup);
 }
 
-.uitkimgui-multidropdown__list .unity-toggle {
+/* Controls.uss の `.uitkimgui-window .unity-toggle` に負けないよう、同じ接頭辞を付ける。Toggle は、ラベルの右にチェックボックスを置くので、行を逆順にして左端へ寄せる */
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle {
     height: var(--uitkimgui-row-height);
     padding: 0 4px;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
     align-items: center;
     color: var(--uitkimgui-text);
     font-size: var(--uitkimgui-font-size);
 }
 
-/* Toggle は、ラベルの右にチェックボックスを置くので、行を逆順にして左端へ寄せる */
-.uitkimgui-multidropdown__list .unity-toggle {
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-}
-
-.uitkimgui-multidropdown__list .unity-toggle .unity-base-field__label {
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle .unity-base-field__label {
     width: auto;
     min-width: 0;
     flex-grow: 0;
@@ -328,7 +325,7 @@
     flex-shrink: 0;
 }
 
-.uitkimgui-multidropdown__list .unity-toggle:hover {
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle:hover {
     background-color: var(--uitkimgui-bg-button-active);
 }
 
