@@ -28,7 +28,7 @@ namespace UitkImgui
         // AnimationCurve の編集パネルの拡大縮小。上向きが拡大。値の大きさは、環境で違うので、向きだけを使う。
         // 割り当て先は、Vector2 (スクロール) か、float (キーやトリガ) の操作
         public static InputAction CurveZoomAction { get; } =
-            new("UitkImgui.CurveZoom", InputActionType.Value, "<Mouse>/scroll", expectedControlType: "Vector2");
+            new("UitkImgui.CurveZoom", InputActionType.Value, "<Mouse>/scroll");
 
         // AnimationCurve の編集パネルの移動。押している間、ポインタの動きに合わせて動く
         public static InputAction CurvePanAction { get; } =
