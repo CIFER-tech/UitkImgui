@@ -1,0 +1,88 @@
+using UnityEngine;
+
+namespace UitkImgui
+{
+    // 渡された AnimationCurve は書き換えず、編集したコピーを返す
+    internal static class CurveKeyEditing
+    {
+        private const float MinKeyGap = 1e-4f;
+        private const int MinKeyCount = 2;
+
+        // 隣のキーと time が重なる位置へは動かせないので、そのときは value だけ変える
+        internal static AnimationCurve MoveKey(AnimationCurve curve, int index, float time, float value, out int newIndex)
+        {
+            var copy = Copy(curve);
+            var key = copy[index];
+            if (!IsFarFromOtherKeys(copy, index, time))
+            {
+                time = key.time;
+            }
+            key.time = time;
+            key.value = value;
+            newIndex = copy.MoveKey(index, key);
+            return copy;
+        }
+
+        // 形が変わらないよう、キーはカーブの上に置く。すでにキーがある time には置けず、newIndex は -1 になる
+        internal static AnimationCurve AddKey(AnimationCurve curve, float time, out int newIndex)
+        {
+            var copy = Copy(curve);
+            newIndex = copy.AddKey(time, copy.Evaluate(time));
+            if (newIndex >= 0)
+            {
+                copy.SmoothTangents(newIndex, 0f);
+            }
+            return copy;
+        }
+
+        internal static AnimationCurve RemoveKey(AnimationCurve curve, int index)
+        {
+            var copy = Copy(curve);
+            if (copy.length > MinKeyCount)
+            {
+                copy.RemoveKey(index);
+            }
+            return copy;
+        }
+
+        // isLinked のときは、反対側も同じ傾きにして、キーの前後をなめらかにつなぐ
+        internal static AnimationCurve SetTangent(AnimationCurve curve, int index, CurveTangentSide side, float slope, bool isLinked)
+        {
+            var copy = Copy(curve);
+            var keys = copy.keys;
+            var key = keys[index];
+            if (side == CurveTangentSide.In || isLinked)
+            {
+                key.inTangent = slope;
+            }
+            if (side == CurveTangentSide.Out || isLinked)
+            {
+                key.outTangent = slope;
+            }
+            keys[index] = key;
+            copy.keys = keys;
+            return copy;
+        }
+
+        private static AnimationCurve Copy(AnimationCurve curve)
+        {
+            return new AnimationCurve(curve.keys)
+            {
+                preWrapMode = curve.preWrapMode,
+                postWrapMode = curve.postWrapMode,
+            };
+        }
+
+        private static bool IsFarFromOtherKeys(AnimationCurve curve, int index, float time)
+        {
+            for (var i = 0; i < curve.length; i++)
+            {
+                if (i != index && Mathf.Abs(curve[i].time - time) < MinKeyGap)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+}
