@@ -303,6 +303,18 @@
     font-size: var(--uitkimgui-font-size);
 }
 
+/* Toggle は、ラベルの右にチェックボックスを置くので、行を逆順にして左端へ寄せる */
+.uitkimgui-multidropdown__list .unity-toggle {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+}
+
+.uitkimgui-multidropdown__list .unity-toggle .unity-base-field__label {
+    width: auto;
+    min-width: 0;
+    flex-grow: 0;
+}
+
 .uitkimgui-multidropdown__list .unity-toggle:hover {
     background-color: var(--uitkimgui-bg-button-active);
 }
