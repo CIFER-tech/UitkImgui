@@ -130,6 +130,12 @@ namespace UitkImgui
             return new Vector2(beginTime + timeRatio * timeSpan, minValue + valueRatio * valueSpan);
         }
 
+        // 範囲の外の x も、範囲を延長した time を返す
+        internal float TimeAt(float x)
+        {
+            return beginTime + (x - area.x - padding) / (area.width - padding * 2f) * timeSpan;
+        }
+
         // 範囲は変えず、領域だけを差し替える。ウィンドウの大きさが変わったとき用
         internal CurveViewport WithArea(Rect newArea)
         {

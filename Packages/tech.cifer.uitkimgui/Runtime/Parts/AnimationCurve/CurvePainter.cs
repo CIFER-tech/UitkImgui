@@ -27,21 +27,17 @@ namespace UitkImgui
             }
             DrawAxes(painter, viewport);
 
+            // キーの外も、枠の端まで描く (延長は AnimationCurve の WrapMode に従う)。
             // 拡大したときに折れ線が粗くならないよう、見えている範囲だけを、同じ数の点で描く
-            var beginTime = Mathf.Max(curve[0].time, viewport.BeginTime);
-            var endTime = Mathf.Min(curve[curve.length - 1].time, viewport.EndTime);
-            if (beginTime >= endTime)
-            {
-                return;
-            }
-
+            var area = viewport.Area;
             painter.lineWidth = CurveLineWidth;
             painter.strokeColor = CurveColor;
             painter.BeginPath();
             for (var i = 0; i <= SampleCount; i++)
             {
-                var time = Mathf.Lerp(beginTime, endTime, i / (float)SampleCount);
-                var position = viewport.ToPosition(time, curve.Evaluate(time));
+                var x = Mathf.Lerp(area.xMin, area.xMax, i / (float)SampleCount);
+                var time = viewport.TimeAt(x);
+                var position = new Vector2(x, viewport.ToPosition(time, curve.Evaluate(time)).y);
                 if (i == 0)
                 {
                     painter.MoveTo(position);
