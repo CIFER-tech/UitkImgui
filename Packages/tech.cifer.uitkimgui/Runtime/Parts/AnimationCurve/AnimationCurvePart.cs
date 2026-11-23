@@ -6,7 +6,8 @@ namespace UitkImgui
 {
     public sealed class AnimationCurvePart : ValuePart<AnimationCurve, string>
     {
-        private const float PreviewPadding = 4f;
+        // 左右は、線を枠の端まで届かせるため 0
+        private static readonly Vector2 PreviewPadding = new(0f, 4f);
 
         private readonly VisualElement canvas;
         private readonly CurveEditor editor;
@@ -82,7 +83,7 @@ namespace UitkImgui
             var curve = Value.Value;
             var area = canvas.contentRect;
             if (curve == null || curve.length < CurveKeyEditing.MinKeyCount
-                || area.width <= PreviewPadding * 2f || area.height <= PreviewPadding * 2f)
+                || area.width <= PreviewPadding.x * 2f || area.height <= PreviewPadding.y * 2f)
             {
                 return;
             }

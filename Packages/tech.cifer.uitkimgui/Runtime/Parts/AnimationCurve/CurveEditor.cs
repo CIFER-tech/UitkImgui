@@ -21,8 +21,8 @@ namespace UitkImgui
         private const float OriginLabelMargin = 2f;
         private const float ZoomStepFactor = 1.15f;
 
-        // 左右は、端のキーの点が欠けない大きさ。上下は、原点の「0」を軸の左下に収める大きさ
-        private static readonly Vector2 Padding = new(8f, 14f);
+        // 左右は、線を枠の端まで届かせるため 0 (端のキーの点は、半分が枠で切れる)。上下は、原点の「0」を軸の左下に収める大きさ
+        private static readonly Vector2 Padding = new(0f, 14f);
         private static readonly Color KeyColor = new(1f, 1f, 1f, 0.9f);
         private static readonly Color SelectedKeyColor = new(1f, 0.75f, 0.2f);
         private static readonly Color HandleColor = new(1f, 0.75f, 0.2f, 0.8f);
