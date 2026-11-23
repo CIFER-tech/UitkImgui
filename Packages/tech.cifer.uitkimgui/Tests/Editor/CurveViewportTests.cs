@@ -40,11 +40,29 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Fit_は値が一定のカーブを_領域の中央に置く()
+        public void Fit_は_0_から離れたカーブでも_value_0_を範囲に入れる()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Constant(0f, 1f, 3f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 2f, 1f, 4f), Area, Padding);
 
-            Assert.AreEqual(70f, viewport.ToPosition(0.5f, 3f).y, 1e-3f);
+            Assert.AreEqual(116f, viewport.ToPosition(0f, 0f).y, 1e-3f, "value = 0 は、領域の下端");
+            Assert.AreEqual(24f, viewport.ToPosition(1f, 4f).y, 1e-3f, "最大の value は、領域の上端");
+        }
+
+        [Test]
+        public void Fit_は値が一定で_0_のカーブを_領域の中央に置く()
+        {
+            var viewport = CurveViewport.Fit(AnimationCurve.Constant(0f, 1f, 0f), Area, Padding);
+
+            Assert.AreEqual(70f, viewport.ToPosition(0.5f, 0f).y, 1e-3f);
+        }
+
+        [Test]
+        public void ToPosition_は範囲の外の_value_を端に張り付けない()
+        {
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 1f, 1f, 2f), Area, Padding);
+
+            Assert.AreEqual(116f, viewport.ToPosition(0f, 0f).y, 1e-3f, "範囲の下端");
+            Assert.Greater(viewport.ToPosition(0f, -1f).y, 116f, "範囲の下端より下");
         }
 
         [Test]

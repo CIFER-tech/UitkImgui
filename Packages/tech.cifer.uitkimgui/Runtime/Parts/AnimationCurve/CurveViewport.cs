@@ -7,7 +7,7 @@ namespace UitkImgui
     {
         private const int SampleCount = 64;
         private const float MinSpan = 1e-4f;
-        // 値が一定のカーブは、範囲が 0 になり、編集できないので、値を中央に置く幅
+        // 値が一定で 0 のカーブは、範囲が 0 になり、編集できないので、0 を中央に置く幅
         private const float FlatCurveHalfSpan = 0.5f;
 
         private readonly Rect area;
@@ -53,8 +53,9 @@ namespace UitkImgui
         {
             var beginTime = curve[0].time;
             var endTime = curve[curve.length - 1].time;
-            var minValue = float.MaxValue;
-            var maxValue = float.MinValue;
+            // value = 0 を基準の線として見せるので、カーブが 0 から離れていても、範囲に入れる
+            var minValue = 0f;
+            var maxValue = 0f;
             // キーの間でふくらむ値も範囲に入れる
             for (var i = 0; i <= SampleCount; i++)
             {
@@ -79,9 +80,10 @@ namespace UitkImgui
         {
             var timeRatio = (time - beginTime) / timeSpan;
             var valueRatio = (value - minValue) / valueSpan;
+            // 範囲の外 (表示範囲に入らない value = 0 の線など) は、端に張り付かず、範囲の外の位置を返す
             return new Vector2(
-                area.x + Mathf.Lerp(padding, area.width - padding, timeRatio),
-                area.y + Mathf.Lerp(area.height - padding, padding, valueRatio));
+                area.x + Mathf.LerpUnclamped(padding, area.width - padding, timeRatio),
+                area.y + Mathf.LerpUnclamped(area.height - padding, padding, valueRatio));
         }
 
         // 範囲の外を指しても、範囲の端に収める。x が time、y が value
