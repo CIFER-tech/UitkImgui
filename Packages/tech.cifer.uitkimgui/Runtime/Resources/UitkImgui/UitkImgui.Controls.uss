@@ -237,6 +237,13 @@
 .uitkimgui-window .uitkimgui-part__input .unity-base-slider__drag-container {
     align-self: stretch;
     justify-content: center;
+    /* 既定のテーマの左右の余白を除き、線を左端、数値欄を右端へ付ける */
+    margin: 0;
+    padding: 0;
+}
+
+.uitkimgui-window .uitkimgui-part__input .unity-base-slider__text-field {
+    margin: 0 0 0 4px;
 }
 
 .uitkimgui-window .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__tracker {

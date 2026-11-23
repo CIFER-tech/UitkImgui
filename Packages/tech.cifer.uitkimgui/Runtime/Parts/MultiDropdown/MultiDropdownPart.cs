@@ -76,7 +76,6 @@ namespace UitkImgui
 
             // 窓の外へ広がる一覧が、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
             host.BringToFront();
-            ShowBackdrop(host);
             var headerBounds = host.WorldToLocal(header.worldBound);
             // 絶対配置の座標は、枠の内側から測るので、枠の太さのぶんを引く
             list.style.left = headerBounds.x - host.resolvedStyle.borderLeftWidth;
@@ -86,6 +85,7 @@ namespace UitkImgui
             host.Add(list);
             list.style.display = DisplayStyle.Flex;
             isListOpen = true;
+            ShowBackdrop(host);
 
             // 見出しの上のパーツの高さが変わると、見出しの親の中の位置は同じまま、画面の位置だけが動き、イベントが来ない。
             // 一覧だけが取り残されないよう、開いている間は、見出しの画面上の位置を確かめる
@@ -98,22 +98,23 @@ namespace UitkImgui
             panelRoot?.RegisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
         }
 
-        // ドキュメントのルートは PickingMode.Ignore で、何もない背景を押しても PointerDown が来ないので、
-        // 窓の直前に透明な板を敷いて、押されたら閉じる
+        // ドキュメントのルートは PickingMode.Ignore で、何もない背景を押しても PointerDown が来ない。
+        // 押されるものを敷いて、パネルルートの OnPanelInput まで届かせる
         private void ShowBackdrop(VisualElement host)
         {
-            if (host.parent == null)
-            {
-                return;
-            }
-
             backdrop = new VisualElement { pickingMode = PickingMode.Position };
             backdrop.style.position = Position.Absolute;
             backdrop.style.left = 0;
             backdrop.style.top = 0;
             backdrop.style.right = 0;
             backdrop.style.bottom = 0;
-            backdrop.RegisterCallback<PointerDownEvent>(_ => CloseList());
+
+            // 窓がないときは、host が最上位で親を持たないので、host の中の一番下に敷く
+            if (host.parent == null)
+            {
+                host.Insert(0, backdrop);
+                return;
+            }
             host.parent.Insert(host.parent.IndexOf(host), backdrop);
         }
 

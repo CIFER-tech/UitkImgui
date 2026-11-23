@@ -178,6 +178,20 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdown_は一覧を閉じると_背景の板も外す()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            var siblingCount = window.Root.parent?.childCount ?? 0;
+            var childCount = window.Root.childCount;
+
+            dropdown.ToggleList();
+            dropdown.ToggleList();
+
+            Assert.AreEqual(siblingCount, window.Root.parent?.childCount ?? 0, "閉じたのに、窓の隣に板が残っている");
+            Assert.AreEqual(childCount, window.Root.childCount, "閉じたのに、窓の中に板が残っている");
+        }
+
+        [Test]
         public void MultiDropdown_は_Visible_を_false_にすると一覧を閉じる()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
