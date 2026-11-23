@@ -447,6 +447,33 @@
     background-color: rgba(0, 0, 0, 0.3);
 }
 
+.uitkimgui-curve-editor {
+    position: absolute;
+    height: 230px;
+    padding: 4px;
+    border-width: 1px;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-popup);
+}
+
+.uitkimgui-curve-editor__canvas {
+    flex-grow: 1;
+    border-width: 1px;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-input);
+}
+
+.uitkimgui-curve-editor__fields {
+    flex-direction: row;
+    margin-top: 4px;
+}
+
+.uitkimgui-curve-editor__field {
+    flex-grow: 1;
+    flex-basis: 0;
+    margin: 0 2px;
+}
+
 /* ScrollView の中で、行が縮んで重ならないようにする */
 .uitkimgui-part {
     flex-shrink: 0;

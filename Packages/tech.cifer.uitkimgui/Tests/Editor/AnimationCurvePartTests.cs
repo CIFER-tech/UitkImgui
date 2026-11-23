@@ -29,6 +29,17 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void Value_に新しいカーブを入れると_Current_が更新される()
+        {
+            using var window = new UIWindow("Test", "Curve", 0);
+            var part = window.AddAnimationCurve("Curve", AnimationCurve.Linear(0f, 0f, 1f, 1f));
+
+            part.Value.Value = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0f));
+
+            Assert.AreEqual("3 keys", part.Current.CurrentValue);
+        }
+
+        [Test]
         public void カーブが_null_でも_Current_は_0_keys()
         {
             using var window = new UIWindow("Test", "Curve", 0);
