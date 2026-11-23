@@ -3,7 +3,9 @@
         <ui:Label name="label" class="uitkimgui-part__label" />
         <ui:VisualElement name="canvas" class="uitkimgui-curve" />
         <ui:VisualElement name="editor" class="uitkimgui-curve-editor">
-            <ui:VisualElement name="editor-canvas" class="uitkimgui-curve-editor__canvas" />
+            <ui:VisualElement name="editor-canvas" class="uitkimgui-curve-editor__canvas">
+                <ui:Label name="zero-label" text="0" picking-mode="Ignore" class="uitkimgui-curve-editor__zero-label" />
+            </ui:VisualElement>
             <ui:VisualElement class="uitkimgui-curve-editor__fields">
                 <ui:FloatField name="time" label="time" class="uitkimgui-curve-editor__field" />
                 <ui:FloatField name="value" label="value" class="uitkimgui-curve-editor__field" />

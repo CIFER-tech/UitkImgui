@@ -17,12 +17,15 @@ namespace UitkImgui
         private const float HandleRadius = 3f;
         private const float HandleLineWidth = 1f;
         private const int DoubleClickCount = 2;
+        private const float ZeroLabelHeight = 12f;
+        private const float ZeroLabelMargin = 2f;
 
         private static readonly Color KeyColor = new(1f, 1f, 1f, 0.9f);
         private static readonly Color SelectedKeyColor = new(1f, 0.75f, 0.2f);
         private static readonly Color HandleColor = new(1f, 0.75f, 0.2f, 0.8f);
 
         private readonly VisualElement canvas;
+        private readonly Label zeroLabel;
         private readonly FloatField timeField;
         private readonly FloatField valueField;
         private readonly ReactiveProperty<AnimationCurve> curveProperty;
@@ -37,12 +40,13 @@ namespace UitkImgui
             VisualElement canvas, FloatField timeField, FloatField valueField, ReactiveProperty<AnimationCurve> curveProperty)
         {
             this.canvas = canvas;
+            zeroLabel = canvas.Q<Label>("zero-label");
             this.timeField = timeField;
             this.valueField = valueField;
             this.curveProperty = curveProperty;
 
             canvas.generateVisualContent += Draw;
-            canvas.RegisterCallback<GeometryChangedEvent>(_ => canvas.MarkDirtyRepaint());
+            canvas.RegisterCallback<GeometryChangedEvent>(_ => Refresh());
             canvas.RegisterCallback<PointerDownEvent>(OnPointerDown);
             canvas.RegisterCallback<PointerMoveEvent>(OnPointerMove);
             canvas.RegisterCallback<PointerUpEvent>(OnPointerUp);
@@ -75,7 +79,29 @@ namespace UitkImgui
             valueField.SetEnabled(hasSelection);
             timeField.SetValueWithoutNotify(hasSelection ? curve[selectedIndex].time : 0f);
             valueField.SetValueWithoutNotify(hasSelection ? curve[selectedIndex].value : 0f);
+            ShowZeroLabel();
             canvas.MarkDirtyRepaint();
+        }
+
+        // 線だけでは、どれが value = 0 か分かりにくいので、数字を添える
+        private void ShowZeroLabel()
+        {
+            var curve = curveProperty.Value;
+            var area = canvas.contentRect;
+            var isDrawable = curve != null && curve.length >= 2 && area.width > Padding * 2f && area.height > Padding * 2f;
+            if (!isDrawable)
+            {
+                zeroLabel.style.display = DisplayStyle.None;
+                return;
+            }
+
+            var viewport = GetViewport();
+            var plot = viewport.PlotArea;
+            var zeroY = viewport.ToPosition(curve[0].time, 0f).y;
+            var isZeroVisible = zeroY >= plot.yMin && zeroY <= plot.yMax;
+            zeroLabel.style.display = isZeroVisible ? DisplayStyle.Flex : DisplayStyle.None;
+            zeroLabel.style.left = plot.xMin + ZeroLabelMargin;
+            zeroLabel.style.top = zeroY - ZeroLabelHeight;
         }
 
         private void EditSelectedKey(float time, float value)

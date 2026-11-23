@@ -11,7 +11,7 @@ namespace UitkImgui
 
         // UitkImgui.Tokens.uss の --uitkimgui-bg-button-active と同じ青。USS の変数は、描画の色へ渡せない
         private static readonly Color CurveColor = new Color32(91, 141, 239, 255);
-        private static readonly Color ZeroLineColor = new(1f, 1f, 1f, 0.25f);
+        private static readonly Color ZeroLineColor = new(1f, 1f, 1f, 0.45f);
 
         // curve は 2 つ以上のキーを持つこと
         internal static void Draw(Painter2D painter, AnimationCurve curve, CurveViewport viewport)

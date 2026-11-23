@@ -463,6 +463,13 @@
     background-color: var(--uitkimgui-bg-input);
 }
 
+.uitkimgui-window .uitkimgui-curve-editor__zero-label {
+    position: absolute;
+    height: 12px;
+    font-size: var(--uitkimgui-font-size-small);
+    color: var(--uitkimgui-text-dim);
+}
+
 .uitkimgui-curve-editor__fields {
     flex-direction: row;
     margin-top: 4px;
