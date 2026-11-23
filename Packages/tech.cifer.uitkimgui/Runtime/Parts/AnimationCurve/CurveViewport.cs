@@ -175,8 +175,9 @@ namespace UitkImgui
             var anchorTime = beginTime + ratio.x * timeSpan;
             var anchorValue = minValue + ratio.y * valueSpan;
 
-            var newTimeSpan = Mathf.Clamp(timeSpan / factor, MinZoomSpan, MaxZoomSpan);
-            var newValueSpan = Mathf.Clamp(valueSpan / factor, MinZoomSpan, MaxZoomSpan);
+            // Fit は、下限より狭い幅も作るので、今の幅を基準に収め、拡大の一歩で、幅が逆に広がらないようにする
+            var newTimeSpan = Mathf.Clamp(timeSpan / factor, Mathf.Min(MinZoomSpan, timeSpan), Mathf.Max(MaxZoomSpan, timeSpan));
+            var newValueSpan = Mathf.Clamp(valueSpan / factor, Mathf.Min(MinZoomSpan, valueSpan), Mathf.Max(MaxZoomSpan, valueSpan));
             var newBeginTime = anchorTime - ratio.x * newTimeSpan;
             var newMinValue = anchorValue - ratio.y * newValueSpan;
             return new CurveViewport(area, padding, newBeginTime, newTimeSpan, newMinValue, newValueSpan);

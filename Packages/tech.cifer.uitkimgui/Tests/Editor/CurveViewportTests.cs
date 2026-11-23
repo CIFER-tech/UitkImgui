@@ -33,6 +33,18 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void Zoomed_は下限より狭い範囲を拡大しても_範囲が広がらない()
+        {
+            var curve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.0005f, 1f));
+            var viewport = CurveViewport.Fit(curve, Area, Padding);
+            var spanBefore = viewport.EndTime - viewport.BeginTime;
+
+            var zoomed = viewport.Zoomed(viewport.ToPosition(0.00025f, 0.5f), 1.15f);
+
+            Assert.LessOrEqual(zoomed.EndTime - zoomed.BeginTime, spanBefore + 1e-7f);
+        }
+
+        [Test]
         public void Zoomed_は拡大しすぎても範囲が下限より小さくならない()
         {
             var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
