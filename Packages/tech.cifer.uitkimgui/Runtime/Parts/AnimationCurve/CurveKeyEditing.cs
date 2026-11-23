@@ -7,7 +7,8 @@ namespace UitkImgui
     internal static class CurveKeyEditing
     {
         private const float MinKeyGap = 1e-4f;
-        private const int MinKeyCount = 2;
+        // これを下回ると、カーブとして編集も描画もできない
+        internal const int MinKeyCount = 2;
 
         // 隣のキーと time が重なる位置へは動かせないので、そのときは value だけ変える。
         // 数値欄に入力された NaN や Infinity は、カーブを壊し、隣との距離の比較もすり抜けるので、元の値を保つ
@@ -55,7 +56,6 @@ namespace UitkImgui
             return copy;
         }
 
-        // 2 キーを下回ると、カーブとして編集できなくなる
         internal static bool CanRemoveKey(AnimationCurve curve)
         {
             return curve.length > MinKeyCount;

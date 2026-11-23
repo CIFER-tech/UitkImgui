@@ -123,7 +123,7 @@ namespace UitkImgui
         private CurveViewport? FitToCurve()
         {
             var curve = curveProperty.Value;
-            if (curve == null || curve.length < 2)
+            if (curve == null || curve.length < CurveKeyEditing.MinKeyCount)
             {
                 return null;
             }
@@ -141,7 +141,7 @@ namespace UitkImgui
         {
             var curve = curveProperty.Value;
             var area = canvas.contentRect;
-            var isDrawable = curve != null && curve.length >= 2 && area.width > Padding.x * 2f && area.height > Padding.y * 2f;
+            var isDrawable = curve != null && curve.length >= CurveKeyEditing.MinKeyCount && area.width > Padding.x * 2f && area.height > Padding.y * 2f;
             if (!isDrawable)
             {
                 originLabel.style.display = DisplayStyle.None;
@@ -183,7 +183,7 @@ namespace UitkImgui
         private void OnZoomPerformed(InputAction.CallbackContext context)
         {
             var scrollY = context.ReadValue<Vector2>().y;
-            if (!overlay.IsOpen || !isPointerInside || scrollY == 0f || curveProperty.Value is not { length: >= 2 })
+            if (!overlay.IsOpen || !isPointerInside || scrollY == 0f || curveProperty.Value is not { length: >= CurveKeyEditing.MinKeyCount })
             {
                 return;
             }
@@ -226,7 +226,7 @@ namespace UitkImgui
         private void OnPointerDown(PointerDownEvent evt)
         {
             var curve = curveProperty.Value;
-            if (activePointerId >= 0 || evt.button != 0 || isPanning || curve == null || curve.length < 2)
+            if (activePointerId >= 0 || evt.button != 0 || isPanning || curve == null || curve.length < CurveKeyEditing.MinKeyCount)
             {
                 return;
             }
@@ -302,7 +302,7 @@ namespace UitkImgui
 
             // ドラッグの最中に、外から Value が差し替わると、つかんでいたキーがなくなることがある
             var curve = curveProperty.Value;
-            var isSelectionValid = curve != null && curve.length >= 2 && selectedIndex >= 0 && selectedIndex < curve.length;
+            var isSelectionValid = curve != null && curve.length >= CurveKeyEditing.MinKeyCount && selectedIndex >= 0 && selectedIndex < curve.length;
             if (!isSelectionValid)
             {
                 EndDrag();
@@ -428,7 +428,7 @@ namespace UitkImgui
         {
             var curve = curveProperty.Value;
             var area = canvas.contentRect;
-            if (curve == null || curve.length < 2 || area.width <= Padding.x * 2f || area.height <= Padding.y * 2f)
+            if (curve == null || curve.length < CurveKeyEditing.MinKeyCount || area.width <= Padding.x * 2f || area.height <= Padding.y * 2f)
             {
                 return;
             }

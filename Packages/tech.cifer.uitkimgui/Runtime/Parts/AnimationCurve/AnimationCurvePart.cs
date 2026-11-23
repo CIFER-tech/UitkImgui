@@ -7,7 +7,6 @@ namespace UitkImgui
     public sealed class AnimationCurvePart : ValuePart<AnimationCurve, string>
     {
         private const float PreviewPadding = 4f;
-        private const int MinEditableKeyCount = 2;
 
         private readonly VisualElement canvas;
         private readonly CurveEditor editor;
@@ -58,7 +57,7 @@ namespace UitkImgui
         private void OnPreviewPointerDown(PointerDownEvent evt)
         {
             var curve = Value.Value;
-            if (evt.button != 0 || curve == null || curve.length < MinEditableKeyCount)
+            if (evt.button != 0 || curve == null || curve.length < CurveKeyEditing.MinKeyCount)
             {
                 return;
             }
@@ -74,7 +73,7 @@ namespace UitkImgui
         {
             var curve = Value.Value;
             var area = canvas.contentRect;
-            if (curve == null || curve.length < MinEditableKeyCount
+            if (curve == null || curve.length < CurveKeyEditing.MinKeyCount
                 || area.width <= PreviewPadding * 2f || area.height <= PreviewPadding * 2f)
             {
                 return;
