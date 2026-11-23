@@ -238,7 +238,8 @@ namespace UitkImgui
             var keyIndex = FindKey(curve, currentViewport, position);
             if (keyIndex >= 0)
             {
-                if (evt.clickCount == DoubleClickCount)
+                // 消せないときは、消えないのに、選択を外して同じ内容を通知しないよう、ふつうのクリックと同じに扱う
+                if (evt.clickCount == DoubleClickCount && CurveKeyEditing.CanRemoveKey(curve))
                 {
                     selectedIndex = -1;
                     curveProperty.Value = CurveKeyEditing.RemoveKey(curve, keyIndex);
