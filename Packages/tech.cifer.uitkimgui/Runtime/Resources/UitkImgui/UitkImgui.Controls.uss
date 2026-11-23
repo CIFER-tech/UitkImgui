@@ -93,6 +93,7 @@
     padding: 0;
     align-self: stretch;
     align-items: center;
+    justify-content: center;
 }
 
 .uitkimgui-window .unity-toggle__checkmark,
@@ -104,7 +105,7 @@
 .uitkimgui-status-bar .unity-toggle__checkmark {
     width: 12px;
     height: 12px;
-    margin: 0 4px 0 0;
+    margin: 0;
     border-width: 1px;
     border-radius: 0;
     border-color: var(--uitkimgui-border);
@@ -189,6 +190,10 @@
     flex-direction: row-reverse;
     justify-content: flex-end;
     flex-grow: 0;
+}
+
+.uitkimgui-window .uitkimgui-part__row-toggle .unity-toggle__input {
+    margin-right: 4px;
 }
 
 /* 行の高さ 18px、つまみの高さ 12px に合わせて、線とつまみを中央へ置く。スクロールバーのスライダは縦向きなので除く */
