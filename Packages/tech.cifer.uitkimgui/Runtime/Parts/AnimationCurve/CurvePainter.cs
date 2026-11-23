@@ -10,8 +10,6 @@ namespace UitkImgui
         private const float CurveLineWidth = 1.5f;
         private const float AxisLineWidth = 1f;
         private const float GridLineWidth = 1f;
-        // 線の番号を整数に丸めるときの、浮動小数点の誤差の許容
-        private const float IndexTolerance = 1e-4f;
 
         // UitkImgui.Tokens.uss の --uitkimgui-bg-button-active と同じ青。USS の変数は、描画の色へ渡せない
         private static readonly Color CurveColor = new Color32(91, 141, 239, 255);
@@ -63,21 +61,23 @@ namespace UitkImgui
             painter.strokeColor = GridColor;
 
             var timeStep = CurveGrid.NiceStep(viewport.EndTime - viewport.BeginTime, GridLineCount);
-            var firstTimeIndex = Mathf.CeilToInt(viewport.BeginTime / timeStep - IndexTolerance);
-            var lastTimeIndex = Mathf.FloorToInt(viewport.EndTime / timeStep + IndexTolerance);
-            for (var i = firstTimeIndex; i <= lastTimeIndex; i++)
+            if (CurveGrid.TryGetLineIndexRange(viewport.BeginTime, viewport.EndTime, timeStep, out var firstTimeIndex, out var lastTimeIndex))
             {
-                var x = viewport.ToPosition(i * timeStep, 0f).x;
-                DrawLine(painter, new Vector2(x, area.yMin), new Vector2(x, area.yMax));
+                for (var i = firstTimeIndex; i <= lastTimeIndex; i++)
+                {
+                    var x = viewport.ToPosition(i * timeStep, 0f).x;
+                    DrawLine(painter, new Vector2(x, area.yMin), new Vector2(x, area.yMax));
+                }
             }
 
             var valueStep = CurveGrid.NiceStep(viewport.MaxValue - viewport.MinValue, GridLineCount);
-            var firstValueIndex = Mathf.CeilToInt(viewport.MinValue / valueStep - IndexTolerance);
-            var lastValueIndex = Mathf.FloorToInt(viewport.MaxValue / valueStep + IndexTolerance);
-            for (var i = firstValueIndex; i <= lastValueIndex; i++)
+            if (CurveGrid.TryGetLineIndexRange(viewport.MinValue, viewport.MaxValue, valueStep, out var firstValueIndex, out var lastValueIndex))
             {
-                var y = viewport.ToPosition(0f, i * valueStep).y;
-                DrawLine(painter, new Vector2(area.xMin, y), new Vector2(area.xMax, y));
+                for (var i = firstValueIndex; i <= lastValueIndex; i++)
+                {
+                    var y = viewport.ToPosition(0f, i * valueStep).y;
+                    DrawLine(painter, new Vector2(area.xMin, y), new Vector2(area.xMax, y));
+                }
             }
         }
 
