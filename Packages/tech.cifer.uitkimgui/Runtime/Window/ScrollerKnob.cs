@@ -12,22 +12,26 @@ namespace UitkImgui
         {
             var slider = scrollView.verticalScroller.slider;
             var knob = slider.Q(className: KnobClassName);
-            slider.RegisterCallback<GeometryChangedEvent>(_ => ShowIfHidden(slider));
-            knob.RegisterCallback<GeometryChangedEvent>(_ => ShowIfHidden(slider));
-            scrollView.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ShowIfHidden(slider));
+            var track = slider.Q(className: TrackClassName);
+
+            // 窓の高さを変えたときは、軌道の高さが変わるので、つまみの高さも合わせ直す
+            track.RegisterCallback<GeometryChangedEvent>(_ => FillTrackIfContentFits(scrollView, knob, track));
+            knob.RegisterCallback<GeometryChangedEvent>(_ => FillTrackIfContentFits(scrollView, knob, track));
+            scrollView.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => FillTrackIfContentFits(scrollView, knob, track));
         }
 
-        private static void ShowIfHidden(Slider slider)
+        // 収まらないときは、ScrollView 自身がつまみの大きさと位置を決めるので触らない
+        private static void FillTrackIfContentFits(ScrollView scrollView, VisualElement knob, VisualElement track)
         {
-            var knob = slider.Q(className: KnobClassName);
-            if (knob.style.visibility.value != Visibility.Hidden)
+            var isContentFitting = scrollView.contentContainer.layout.height <= scrollView.contentViewport.layout.height;
+            if (!isContentFitting)
             {
                 return;
             }
 
             knob.style.visibility = Visibility.Visible;
             knob.style.top = 0f;
-            knob.style.height = slider.Q(className: TrackClassName).resolvedStyle.height;
+            knob.style.height = track.resolvedStyle.height;
         }
     }
 }
