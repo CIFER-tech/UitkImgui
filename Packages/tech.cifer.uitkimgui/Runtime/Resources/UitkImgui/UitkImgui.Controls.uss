@@ -97,7 +97,9 @@
     /* 枠を正方形にして、チェックボックスの上下左右の間隔を等しくする */
     flex-grow: 0;
     flex-shrink: 0;
+    flex-basis: auto;
     width: var(--uitkimgui-row-height);
+    min-width: var(--uitkimgui-row-height);
 }
 
 .uitkimgui-window .unity-toggle__checkmark,
