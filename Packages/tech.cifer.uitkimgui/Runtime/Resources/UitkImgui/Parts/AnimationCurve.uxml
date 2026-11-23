@@ -2,5 +2,14 @@
     <ui:VisualElement name="part" class="uitkimgui-part">
         <ui:Label name="label" class="uitkimgui-part__label" />
         <ui:VisualElement name="canvas" class="uitkimgui-curve" />
+        <ui:VisualElement name="editor" class="uitkimgui-curve-editor">
+            <ui:VisualElement name="editor-canvas" class="uitkimgui-curve-editor__canvas">
+                <ui:Label name="origin-label" text="0" picking-mode="Ignore" class="uitkimgui-curve-editor__axis-label" />
+            </ui:VisualElement>
+            <ui:VisualElement class="uitkimgui-curve-editor__fields">
+                <ui:FloatField name="time" label="time" class="uitkimgui-curve-editor__field" />
+                <ui:FloatField name="value" label="value" class="uitkimgui-curve-editor__field" />
+            </ui:VisualElement>
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

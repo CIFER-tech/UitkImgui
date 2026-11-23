@@ -1,0 +1,169 @@
+using System;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace UitkImgui
+{
+    // 他のパーツを押し下げず、ScrollView にも切られないよう、窓の直下へ移して、基準の要素の下に重ねる
+    internal sealed class AnchoredOverlay
+    {
+        internal const string BackdropClass = "uitkimgui-backdrop";
+        private const long AnchorWatchIntervalMs = 50;
+
+        private readonly VisualElement overlay;
+        private readonly VisualElement anchor;
+        private readonly VisualElement home;
+        private VisualElement panelRoot;
+        private VisualElement backdrop;
+        private IVisualElementScheduledItem anchorWatch;
+        private Rect openedAnchorBounds;
+
+        internal bool IsOpen { get; private set; }
+
+        // 中身が、ドラッグなどの途中で閉じられても、隠れた要素の上で、操作を続けないようにするため
+        internal event Action Closed;
+
+        // ホイールで中身を拡大縮小する重なりは、重なりの上のホイールで閉じない。
+        // 重なりは窓の直下にあり、ScrollView の中ではないので、重なりの上のホイールが、取り残される側を動かすことはない
+        internal bool CanStayOpenOnWheelInside { get; set; }
+
+        // home は、閉じたときに overlay を戻す親
+        internal AnchoredOverlay(VisualElement overlay, VisualElement anchor, VisualElement home)
+        {
+            this.overlay = overlay;
+            this.anchor = anchor;
+            this.home = home;
+            overlay.style.display = DisplayStyle.None;
+        }
+
+        internal void Toggle()
+        {
+            if (IsOpen)
+            {
+                Close();
+                return;
+            }
+            Open();
+        }
+
+        internal void Open()
+        {
+            var host = FindHost();
+            if (host == null)
+            {
+                return;
+            }
+
+            // 窓の外へ広がる重なりが、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
+            host.BringToFront();
+            var anchorBounds = host.WorldToLocal(anchor.worldBound);
+            // 絶対配置の座標は、枠の内側から測るので、枠の太さのぶんを引く
+            overlay.style.left = anchorBounds.x - host.resolvedStyle.borderLeftWidth;
+            overlay.style.top = anchorBounds.yMax - host.resolvedStyle.borderTopWidth;
+            overlay.style.width = anchorBounds.width;
+            overlay.RemoveFromHierarchy();
+            host.Add(overlay);
+            overlay.style.display = DisplayStyle.Flex;
+            IsOpen = true;
+            ShowBackdrop(host);
+
+            // 基準の上のパーツの高さが変わると、基準の親の中の位置は同じまま、画面の位置だけが動き、イベントが来ない。
+            // 重なりだけが取り残されないよう、開いている間は、基準の画面上の位置を確かめる
+            openedAnchorBounds = anchor.worldBound;
+            anchorWatch = overlay.schedule.Execute(CloseIfAnchorMoved).Every(AnchorWatchIntervalMs);
+
+            // 窓の外を押したときと、窓をスクロールしたときは、重なりだけが取り残されないよう閉じる
+            panelRoot = host.panel?.visualTree;
+            panelRoot?.RegisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
+            panelRoot?.RegisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
+        }
+
+        internal void Close()
+        {
+            if (!IsOpen)
+            {
+                return;
+            }
+
+            IsOpen = false;
+            anchorWatch?.Pause();
+            anchorWatch = null;
+            panelRoot?.UnregisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
+            panelRoot?.UnregisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
+            panelRoot = null;
+            backdrop?.RemoveFromHierarchy();
+            backdrop = null;
+            overlay.style.display = DisplayStyle.None;
+            overlay.RemoveFromHierarchy();
+            home.Add(overlay);
+            Closed?.Invoke();
+        }
+
+        // ドキュメントのルートは PickingMode.Ignore で、何もない背景を押しても PointerDown が来ない。
+        // 押されるものを敷いて、パネルルートの OnPanelInput まで届かせる
+        private void ShowBackdrop(VisualElement host)
+        {
+            backdrop = new VisualElement { pickingMode = PickingMode.Position };
+            backdrop.AddToClassList(BackdropClass);
+            // テーマの USS が届かないパネル直下にも敷くので、配置は USS でなくコードで指定する
+            backdrop.style.position = Position.Absolute;
+            backdrop.style.left = 0;
+            backdrop.style.top = 0;
+            backdrop.style.right = 0;
+            backdrop.style.bottom = 0;
+
+            // 窓がないときは、host が最上位で親を持たないので、host の中で重ねる要素の直前に敷く
+            if (host.parent == null)
+            {
+                host.Insert(host.IndexOf(overlay), backdrop);
+                return;
+            }
+            host.parent.Insert(host.parent.IndexOf(host), backdrop);
+        }
+
+        // 窓の外 (上の帯など) にあるパーツでも開けるよう、窓がなければ、いちばん上の親へ重ねる
+        private VisualElement FindHost()
+        {
+            VisualElement topmost = null;
+            for (var ancestor = home.parent; ancestor != null; ancestor = ancestor.parent)
+            {
+                if (ancestor.ClassListContains("uitkimgui-window"))
+                {
+                    return ancestor;
+                }
+                topmost = ancestor;
+            }
+            return topmost;
+        }
+
+        private void CloseIfAnchorMoved()
+        {
+            if (anchor.worldBound != openedAnchorBounds)
+            {
+                Close();
+            }
+        }
+
+        private void OnPanelInput(EventBase inputEvent)
+        {
+            var target = inputEvent.target as VisualElement;
+            var isInsideOverlay = target == overlay || overlay.Contains(target);
+            if (inputEvent is WheelEvent && CanStayOpenOnWheelInside && isInsideOverlay)
+            {
+                return;
+            }
+
+            // ホイールは、基準の上でも ScrollView を動かし、基準だけが動いて重なりが取り残されるので、常に閉じる
+            if (inputEvent is PointerDownEvent)
+            {
+                var isInsideAnchor = target == anchor || anchor.Contains(target);
+                // 基準の要素は、自分で開閉するので、ここでは閉じない
+                if (isInsideOverlay || isInsideAnchor)
+                {
+                    return;
+                }
+            }
+            Close();
+        }
+    }
+}

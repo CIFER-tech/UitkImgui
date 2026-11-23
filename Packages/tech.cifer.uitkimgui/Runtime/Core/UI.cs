@@ -25,6 +25,15 @@ namespace UitkImgui
         // 利用側が、キーの変更やゲームパッドの追加を、Input System の割り当てとして行えるよう、InputAction のまま公開する
         public static InputAction ToggleAction { get; } = new("UitkImgui.Toggle", InputActionType.Button, "<Keyboard>/tab");
 
+        // AnimationCurve の編集パネルの拡大縮小。上向きが拡大。値の大きさは、環境で違うので、向きだけを使う。
+        // 割り当て先は、Vector2 (スクロール) か、float (キーやトリガ) の操作
+        public static InputAction CurveZoomAction { get; } =
+            new("UitkImgui.CurveZoom", InputActionType.Value, "<Mouse>/scroll");
+
+        // AnimationCurve の編集パネルの移動。押している間、ポインタの動きに合わせて動く
+        public static InputAction CurvePanAction { get; } =
+            new("UitkImgui.CurvePan", InputActionType.Button, "<Mouse>/middleButton");
+
         public static UIWindow AddWindow(string genreName, string windowName)
         {
             return GetRoot().AddWindow(genreName, windowName);
@@ -45,14 +54,35 @@ namespace UitkImgui
         {
             root = null;
             IsVisible.Value = true;
-            ToggleAction.Disable();
-            ToggleAction.RemoveAllBindingOverrides();
-            // AddBinding で足された割り当てが、再生のたびに積み重ならないよう、既定の 1 つだけを残す
-            for (var i = ToggleAction.bindings.Count - 1; i > 0; i--)
-            {
-                ToggleAction.ChangeBinding(i).Erase();
-            }
+            ResetAction(ToggleAction);
+            ResetAction(CurveZoomAction);
+            ResetAction(CurvePanAction);
             UIRoot.ResetEnabledRootCount();
+        }
+
+        private static void ResetAction(InputAction action)
+        {
+            action.Disable();
+            action.RemoveAllBindingOverrides();
+            // AddBinding で足された割り当てが、再生のたびに積み重ならないよう、既定の 1 つだけを残す
+            for (var i = action.bindings.Count - 1; i > 0; i--)
+            {
+                action.ChangeBinding(i).Erase();
+            }
+        }
+
+        internal static void EnableActions()
+        {
+            ToggleAction.Enable();
+            CurveZoomAction.Enable();
+            CurvePanAction.Enable();
+        }
+
+        internal static void DisableActions()
+        {
+            ToggleAction.Disable();
+            CurveZoomAction.Disable();
+            CurvePanAction.Disable();
         }
 
         private static void OnTogglePerformed(InputAction.CallbackContext context)
