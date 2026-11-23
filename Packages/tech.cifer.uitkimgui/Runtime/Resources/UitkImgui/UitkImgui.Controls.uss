@@ -174,20 +174,52 @@
 
 .uitkimgui-window .unity-min-max-slider__tracker {
     height: 2px;
+    /* 既定の margin-top (-3px) を置き換えて、線を行の中央に置く。Unity 6000.6.9f1 で測った値 */
+    margin-top: -1px;
     border-width: 0;
     border-radius: 0;
     background-color: var(--uitkimgui-border);
 }
 
-.uitkimgui-window .unity-min-max-slider__dragger {
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger {
+    /* 既定のテーマは、hover で枠の色を変えるので、枠をなくす */
+    border-width: 0;
+    border-radius: 0;
+    /* ノブ (--uitkimgui-bg-button-active) と見分けられるよう、暗い青にする */
+    background-color: var(--uitkimgui-bg-button-pressed);
+}
+
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb {
+    width: 8px;
+    height: 12px;
+    min-height: 0;
+    max-height: 12px;
+    /* つまみの top の基準は、行の上端から 6px の位置 (既定の配置)。そこから 3px 上げて、12px のつまみを行の中央に置く。Unity 6000.6.9f1 で測って決めた値。既定のテーマの配置に依存するので、Unity を上げたときは見直す */
+    top: -3px;
+    margin: 0;
+    border-width: 0;
     border-radius: 0;
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-.uitkimgui-window .unity-min-max-slider__min-thumb,
-.uitkimgui-window .unity-min-max-slider__max-thumb {
-    border-radius: 0;
-    background-color: var(--uitkimgui-text);
+/* Unity の既定のテーマは、hover・active で色を変える (線は focus でも変える)。変えないよう、通常と同じ色を指定する */
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb:hover,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb:active,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb:hover,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb:active {
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger:hover,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger:active {
+    background-color: var(--uitkimgui-bg-button-pressed);
+}
+
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:hover,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:active,
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:focus {
+    background-color: var(--uitkimgui-border);
 }
 
 .uitkimgui-window .uitkimgui-part__row-toggle {
