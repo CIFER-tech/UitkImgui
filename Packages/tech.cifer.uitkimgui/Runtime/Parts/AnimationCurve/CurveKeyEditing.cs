@@ -35,10 +35,16 @@ namespace UitkImgui
             return copy;
         }
 
+        // 2 キーを下回ると、カーブとして編集できなくなる
+        internal static bool CanRemoveKey(AnimationCurve curve)
+        {
+            return curve.length > MinKeyCount;
+        }
+
         internal static AnimationCurve RemoveKey(AnimationCurve curve, int index)
         {
             var copy = Copy(curve);
-            if (copy.length > MinKeyCount)
+            if (CanRemoveKey(copy))
             {
                 copy.RemoveKey(index);
             }

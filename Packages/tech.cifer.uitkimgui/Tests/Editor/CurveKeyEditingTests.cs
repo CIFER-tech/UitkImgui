@@ -74,6 +74,16 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void CanRemoveKey_は_3_キー以上のときだけ_true()
+        {
+            var twoKeys = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+            var threeKeys = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(1f, 1f), new Keyframe(2f, 2f));
+
+            Assert.IsFalse(CurveKeyEditing.CanRemoveKey(twoKeys), "2 キー");
+            Assert.IsTrue(CurveKeyEditing.CanRemoveKey(threeKeys), "3 キー");
+        }
+
+        [Test]
         public void RemoveKey_は_2_キーより減らさない()
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
