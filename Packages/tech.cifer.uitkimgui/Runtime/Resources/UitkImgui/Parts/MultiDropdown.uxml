@@ -3,7 +3,7 @@
         <ui:VisualElement class="uitkimgui-part__header">
             <ui:Label name="label" class="uitkimgui-part__label" />
             <ui:Button name="header" class="uitkimgui-part__input">
-                <ui:VisualElement class="uitkimgui-multidropdown__arrow" picking-mode="Ignore" />
+                <ui:VisualElement class="unity-base-popup-field__arrow uitkimgui-multidropdown__arrow" picking-mode="Ignore" />
             </ui:Button>
         </ui:VisualElement>
         <ui:VisualElement name="list" class="uitkimgui-multidropdown__list" />

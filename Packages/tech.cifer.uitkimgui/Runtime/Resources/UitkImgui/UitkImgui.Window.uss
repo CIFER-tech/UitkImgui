@@ -275,20 +275,14 @@
     -unity-text-align: middle-left;
 }
 
-/* 普通のドロップダウンの矢印の代わりに、枠線で三角形を描く */
+/* 矢印の画像は、普通のドロップダウンと同じ .unity-base-popup-field__arrow のものを使い、ここでは位置だけ決める */
 .uitkimgui-multidropdown__arrow {
     position: absolute;
     right: 4px;
     top: 50%;
-    width: 0;
-    height: 0;
-    margin-top: -2px;
-    border-top-width: 5px;
-    border-left-width: 4px;
-    border-right-width: 4px;
-    border-top-color: var(--uitkimgui-text-dim);
-    border-left-color: transparent;
-    border-right-color: transparent;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 0;
 }
 
 /* 普通のドロップダウンの一覧 (UitkImgui.Popup.uss) と同じ見た目にする */
