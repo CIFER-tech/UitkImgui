@@ -9,7 +9,8 @@ namespace UitkImgui
         private const float CurveLineWidth = 1.5f;
         private const float ZeroLineWidth = 1f;
 
-        private static readonly Color CurveColor = new(0.4f, 0.8f, 1f);
+        // UitkImgui.Tokens.uss の --uitkimgui-bg-button-active と同じ青。USS の変数は、描画の色へ渡せない
+        private static readonly Color CurveColor = new Color32(91, 141, 239, 255);
         private static readonly Color ZeroLineColor = new(1f, 1f, 1f, 0.25f);
 
         // curve は 2 つ以上のキーを持つこと
