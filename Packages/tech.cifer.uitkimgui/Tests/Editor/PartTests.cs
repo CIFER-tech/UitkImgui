@@ -184,12 +184,12 @@ namespace UitkImgui.Tests
             var searchRoot = window.Root.parent ?? window.Root;
 
             dropdown.ToggleList();
-            var backdrop = searchRoot.Q(className: MultiDropdownPart.BackdropClass);
+            var backdrop = searchRoot.Q(className: AnchoredOverlay.BackdropClass);
             Assert.IsNotNull(backdrop, "開いたのに、背景の板がない");
             Assert.AreEqual(PickingMode.Position, backdrop.pickingMode, "板が押せない");
 
             dropdown.ToggleList();
-            Assert.IsNull(searchRoot.Q(className: MultiDropdownPart.BackdropClass), "閉じたのに、板が残っている");
+            Assert.IsNull(searchRoot.Q(className: AnchoredOverlay.BackdropClass), "閉じたのに、板が残っている");
         }
 
         [Test]
@@ -200,12 +200,12 @@ namespace UitkImgui.Tests
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
 
             dropdown.ToggleList();
-            var backdrop = layer.Q(className: MultiDropdownPart.BackdropClass);
+            var backdrop = layer.Q(className: AnchoredOverlay.BackdropClass);
             Assert.IsNotNull(backdrop, "開いたのに、背景の板がない");
             Assert.AreEqual(layer.IndexOf(window.Root) - 1, layer.IndexOf(backdrop), "板が、窓の直前にない");
 
             dropdown.ToggleList();
-            Assert.IsNull(layer.Q(className: MultiDropdownPart.BackdropClass), "閉じたのに、板が残っている");
+            Assert.IsNull(layer.Q(className: AnchoredOverlay.BackdropClass), "閉じたのに、板が残っている");
         }
 
         [Test]
@@ -217,7 +217,7 @@ namespace UitkImgui.Tests
 
             dropdown.Dispose();
 
-            Assert.IsNull(searchRoot.Q(className: MultiDropdownPart.BackdropClass), "破棄したのに、板が残っている");
+            Assert.IsNull(searchRoot.Q(className: AnchoredOverlay.BackdropClass), "破棄したのに、板が残っている");
         }
 
         [Test]
