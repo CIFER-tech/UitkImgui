@@ -88,6 +88,13 @@ namespace UitkImgui
         // パネルを開くたびに、選択を外し、表示範囲をカーブに合わせ直す
         internal void Open()
         {
+            // 前に開いていたときのドラッグやパンが、閉じられた拍に終わらず残っていると、開き直したあと、クリックを受け付けなくなる
+            EndPan();
+            if (activePointerId >= 0)
+            {
+                EndDrag();
+            }
+
             selectedIndex = -1;
             isPointerInside = false;
             viewport = FitToCurve();
