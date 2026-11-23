@@ -230,3 +230,19 @@
 .uitkimgui-window .unity-scroller .unity-base-slider__dragger {
     left: 0;
 }
+
+/*
+ * Log の ScrollView は uitkimgui-part__input を持つので、上のスライダー用の規則 (tracker 2px、dragger 8px、drag-container の中央寄せ) が
+ * スクロールバーにも当たる。詳細度を 1 つ上げて、スクロールバーの値で上書きする。
+ */
+.uitkimgui-window .unity-scroller .unity-scroller__slider .unity-base-slider__drag-container {
+    justify-content: flex-start;
+}
+
+.uitkimgui-window .unity-scroller .unity-scroller__slider .unity-base-slider__tracker {
+    height: 100%;
+}
+
+.uitkimgui-window .unity-scroller .unity-scroller__slider .unity-base-slider__dragger {
+    width: 6px;
+}
