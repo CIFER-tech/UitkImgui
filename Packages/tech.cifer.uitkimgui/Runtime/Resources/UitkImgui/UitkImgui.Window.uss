@@ -278,8 +278,8 @@
     white-space: nowrap;
 }
 
-/* 画像は .unity-base-popup-field__arrow のものを使う */
-.uitkimgui-multidropdown__arrow {
+/* テーマの `.unity-base-popup-field__arrow` に位置と大きさで負けないよう、接頭辞を付ける */
+.uitkimgui-window .uitkimgui-multidropdown__arrow {
     position: absolute;
     right: 4px;
     top: 50%;
