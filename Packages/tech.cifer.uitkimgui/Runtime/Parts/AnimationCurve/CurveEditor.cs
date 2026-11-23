@@ -239,7 +239,10 @@ namespace UitkImgui
 
             var currentViewport = GetViewport();
             var position = (Vector2)evt.localPosition;
-            if (TryFindHandle(curve, currentViewport, position, out var side))
+            // 選択中のキーのハンドルの近くに別のキーがあるとき、ハンドルが先に当たると、そのキーを選べないので、近いほうを選ぶ
+            var keyIndex = FindKey(curve, currentViewport, position, out var keyDistance);
+            var isHandleHit = TryFindHandle(curve, currentViewport, position, out var side, out var handleDistance);
+            if (isHandleHit && (keyIndex < 0 || handleDistance <= keyDistance))
             {
                 draggedHandle = side;
                 grabOffset = GetHandlePosition(curve[selectedIndex], currentViewport, side) - position;
@@ -247,7 +250,6 @@ namespace UitkImgui
                 return;
             }
 
-            var keyIndex = FindKey(curve, currentViewport, position);
             if (keyIndex >= 0)
             {
                 // 消せないときは、消えないのに、選択を外して同じ内容を通知しないよう、ふつうのクリックと同じに扱う
@@ -377,27 +379,29 @@ namespace UitkImgui
             Refresh();
         }
 
-        private int FindKey(AnimationCurve curve, CurveViewport currentViewport, Vector2 position)
+        private int FindKey(AnimationCurve curve, CurveViewport currentViewport, Vector2 position, out float distance)
         {
             var nearestIndex = -1;
             var nearestDistance = KeyHitRadius;
             for (var i = 0; i < curve.length; i++)
             {
-                var distance = Vector2.Distance(position, currentViewport.ToPosition(curve[i].time, curve[i].value));
-                if (distance <= nearestDistance)
+                var keyDistance = Vector2.Distance(position, currentViewport.ToPosition(curve[i].time, curve[i].value));
+                if (keyDistance <= nearestDistance)
                 {
                     nearestIndex = i;
-                    nearestDistance = distance;
+                    nearestDistance = keyDistance;
                 }
             }
+            distance = nearestDistance;
             return nearestIndex;
         }
 
         // ハンドルを出しているのは、選んだキーだけ
         private bool TryFindHandle(
-            AnimationCurve curve, CurveViewport currentViewport, Vector2 position, out CurveTangentSide side)
+            AnimationCurve curve, CurveViewport currentViewport, Vector2 position, out CurveTangentSide side, out float distance)
         {
             side = CurveTangentSide.In;
+            distance = float.MaxValue;
             if (selectedIndex < 0)
             {
                 return false;
@@ -406,7 +410,8 @@ namespace UitkImgui
             var key = curve[selectedIndex];
             var inDistance = Vector2.Distance(position, GetHandlePosition(key, currentViewport, CurveTangentSide.In));
             var outDistance = Vector2.Distance(position, GetHandlePosition(key, currentViewport, CurveTangentSide.Out));
-            if (Mathf.Min(inDistance, outDistance) > HandleHitRadius)
+            distance = Mathf.Min(inDistance, outDistance);
+            if (distance > HandleHitRadius)
             {
                 return false;
             }
