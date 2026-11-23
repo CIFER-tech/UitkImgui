@@ -77,6 +77,7 @@ public sealed class UitkImguiSample : MonoBehaviour
 
         var foldout = window.AddFoldout("Range", isExpanded: false);
         foldout.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+        foldout.AddIntRangeSlider("Int Range", 0, 10, new Vector2Int(2, 8));
         window.AddSpace();
     }
 

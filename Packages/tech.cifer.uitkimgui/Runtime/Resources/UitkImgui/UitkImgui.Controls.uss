@@ -59,9 +59,11 @@
 }
 
 .uitkimgui-window .unity-composite-field__field .unity-base-field__label {
-    min-width: 12px;
+    min-width: 16px;
     width: auto;
+    padding-left: 4px;
     padding-right: 2px;
+    overflow: hidden;
 }
 
 .uitkimgui-window .unity-button,
@@ -91,13 +93,23 @@
 .uitkimgui-status-bar .unity-toggle__input {
     margin: 0;
     padding: 0;
+    align-self: stretch;
+    align-items: center;
+    justify-content: center;
+    /* 枠を正方形にして、チェックボックスの上下左右の間隔を等しくする */
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    width: var(--uitkimgui-row-height);
+    min-width: var(--uitkimgui-row-height);
 }
 
 .uitkimgui-window .unity-toggle__checkmark,
 .uitkimgui-status-bar .unity-toggle__checkmark {
+    align-self: center;
     width: 12px;
     height: 12px;
-    margin: 0 4px 0 0;
+    margin: 0;
     border-width: 1px;
     border-radius: 0;
     border-color: var(--uitkimgui-border);
@@ -187,6 +199,10 @@
     flex-grow: 0;
 }
 
+.uitkimgui-window .uitkimgui-part__row-toggle .unity-toggle__input {
+    margin-right: 4px;
+}
+
 /* 行の高さ 18px、つまみの高さ 12px に合わせて、線とつまみを中央へ置く。スクロールバーのスライダは縦向きなので除く */
 
 .uitkimgui-window .uitkimgui-part__input .unity-base-slider__drag-container {
@@ -232,4 +248,20 @@
 
 .uitkimgui-window .unity-scroller .unity-base-slider__dragger {
     left: 0;
+}
+
+/*
+ * Log の ScrollView は uitkimgui-part__input を持つので、上のスライダー用の規則 (tracker 2px、dragger 8px、drag-container の中央寄せ) が
+ * スクロールバーにも当たる。詳細度を 1 つ上げて、スクロールバーの値で上書きする。
+ */
+.uitkimgui-window .unity-scroller .unity-scroller__slider .unity-base-slider__drag-container {
+    justify-content: flex-start;
+}
+
+.uitkimgui-window .unity-scroller .unity-scroller__slider .unity-base-slider__tracker {
+    height: 100%;
+}
+
+.uitkimgui-window .unity-scroller .unity-scroller__slider .unity-base-slider__dragger {
+    width: 6px;
 }
