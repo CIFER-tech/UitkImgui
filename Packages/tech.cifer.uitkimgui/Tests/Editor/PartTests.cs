@@ -193,6 +193,22 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdown_は窓が親の下にあるとき_板を窓の直前に敷く()
+        {
+            var layer = new VisualElement();
+            layer.Add(window.Root);
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+
+            dropdown.ToggleList();
+            var backdrop = layer.Q(className: MultiDropdownPart.BackdropClass);
+            Assert.IsNotNull(backdrop, "開いたのに、背景の板がない");
+            Assert.AreEqual(layer.IndexOf(window.Root) - 1, layer.IndexOf(backdrop), "板が、窓の直前にない");
+
+            dropdown.ToggleList();
+            Assert.IsNull(layer.Q(className: MultiDropdownPart.BackdropClass), "閉じたのに、板が残っている");
+        }
+
+        [Test]
         public void MultiDropdown_は一覧を開いたまま破棄すると_背景の板も外す()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
