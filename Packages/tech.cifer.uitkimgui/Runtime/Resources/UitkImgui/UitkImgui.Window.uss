@@ -471,6 +471,9 @@
 .uitkimgui-curve-editor__field {
     flex-grow: 1;
     flex-basis: 0;
+    /* 入力部の中身の幅で欄が広がり、隣のラベルへ食い込まないよう、等分の幅に収める */
+    min-width: 0;
+    overflow: hidden;
     margin: 0 2px;
 }
 
