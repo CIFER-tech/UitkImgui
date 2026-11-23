@@ -38,7 +38,8 @@
 .unity-base-dropdown__item .unity-base-dropdown__item-content .unity-base-dropdown__checkmark,
 .unity-base-dropdown__item:checked .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
     position: absolute;
-    left: 0;
+    /* 項目の左の余白 (4px) と、文字までの間隔 (12px - 6px - left) が等しくなる値 */
+    left: 1px;
     top: 50%;
     width: 6px;
     height: 6px;
