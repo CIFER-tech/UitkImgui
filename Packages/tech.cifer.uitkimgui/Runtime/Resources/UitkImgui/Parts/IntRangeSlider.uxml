@@ -1,0 +1,8 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="part" class="uitkimgui-part ">
+        <ui:Label name="label" class="uitkimgui-part__label" />
+        <ui:IntegerField name="lower" class="uitkimgui-range__field" />
+        <ui:MinMaxSlider name="input" class="uitkimgui-part__input" />
+        <ui:IntegerField name="upper" class="uitkimgui-range__field" />
+    </ui:VisualElement>
+</ui:UXML>

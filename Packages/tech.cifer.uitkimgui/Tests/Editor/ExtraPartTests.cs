@@ -99,6 +99,24 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void IntRangeSlider_の_Current_は下限と上限()
+        {
+            var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
+
+            Assert.AreEqual("2 - 8", range.Current.CurrentValue);
+        }
+
+        [Test]
+        public void IntRangeSlider_は範囲の外の値を範囲に収める()
+        {
+            var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
+
+            range.Value.Value = new Vector2Int(-5, 20);
+
+            Assert.AreEqual(new Vector2Int(0, 10), range.Value.Value);
+        }
+
+        [Test]
         public void ProgressBar_の_Current_は割合()
         {
             var bar = window.AddProgressBar("Load", 0f, 200f, 50f);
