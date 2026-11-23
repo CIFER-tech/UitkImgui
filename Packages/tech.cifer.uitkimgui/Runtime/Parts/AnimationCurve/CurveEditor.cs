@@ -42,6 +42,8 @@ namespace UitkImgui
         private bool isPointerInside;
         private bool isPanning;
         private Vector2 pointerPosition;
+        // つかんだ点 (キーやハンドルの中心) は、押した位置から少しずれていることがあるので、最初の移動で飛ばないよう、そのずれを覚える
+        private Vector2 grabOffset;
 
         internal CurveEditor(
             VisualElement canvas,
@@ -238,6 +240,7 @@ namespace UitkImgui
             if (TryFindHandle(curve, currentViewport, position, out var side))
             {
                 draggedHandle = side;
+                grabOffset = GetHandlePosition(curve[selectedIndex], currentViewport, side) - position;
                 BeginDrag(evt);
                 return;
             }
@@ -254,6 +257,7 @@ namespace UitkImgui
                 }
                 selectedIndex = keyIndex;
                 isDraggingKey = true;
+                grabOffset = currentViewport.ToPosition(curve[keyIndex].time, curve[keyIndex].value) - position;
                 BeginDrag(evt);
                 return;
             }
@@ -305,9 +309,10 @@ namespace UitkImgui
             }
 
             var currentViewport = GetViewport();
+            var grabbedPosition = position + grabOffset;
             if (isDraggingKey)
             {
-                var timeValue = currentViewport.ToTimeValue(position);
+                var timeValue = currentViewport.ToTimeValue(grabbedPosition);
                 curveProperty.Value = CurveKeyEditing.MoveKey(curve, selectedIndex, timeValue.x, timeValue.y, out selectedIndex);
                 return;
             }
@@ -315,7 +320,7 @@ namespace UitkImgui
             if (draggedHandle is { } side)
             {
                 var key = curve[selectedIndex];
-                var offset = position - currentViewport.ToPosition(key.time, key.value);
+                var offset = grabbedPosition - currentViewport.ToPosition(key.time, key.value);
                 offset.x = side == CurveTangentSide.In
                     ? Mathf.Min(offset.x, -MinHandleOffsetX)
                     : Mathf.Max(offset.x, MinHandleOffsetX);
