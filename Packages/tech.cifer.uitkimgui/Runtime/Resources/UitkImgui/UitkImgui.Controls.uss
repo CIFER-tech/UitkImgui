@@ -91,6 +91,13 @@
 .uitkimgui-status-bar .unity-toggle__input {
     margin: 0;
     padding: 0;
+    align-self: stretch;
+    align-items: center;
+}
+
+.uitkimgui-window .unity-toggle__checkmark,
+.uitkimgui-status-bar .unity-toggle__checkmark {
+    align-self: center;
 }
 
 .uitkimgui-window .unity-toggle__checkmark,
