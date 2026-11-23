@@ -172,6 +172,25 @@
     font-size: var(--uitkimgui-font-size-small);
 }
 
+/*
+ * つまみは入力部の padding の外 (枠の内側の端) から動くので、枠と余白は本体に持たせ、入力部を内側へ寄せる。
+ * 通常の Slider と、最小・最大のときのつまみの余白 (枠 1px + 4px) をそろえる
+ */
+.uitkimgui-window .unity-min-max-slider.uitkimgui-part__input {
+    height: var(--uitkimgui-row-height);
+    padding: 0 4px;
+    border-width: 1px;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-input);
+}
+
+.uitkimgui-window .unity-min-max-slider.uitkimgui-part__input .unity-min-max-slider__input {
+    height: 100%;
+    padding: 0;
+    border-width: 0;
+    background-color: transparent;
+}
+
 .uitkimgui-window .unity-min-max-slider__tracker {
     height: 2px;
     /* 既定の margin-top (-3px) を置き換えて、線を行の中央に置く。Unity 6000.6.9f1 で測った値 */
@@ -237,6 +256,32 @@
 .uitkimgui-window .uitkimgui-part__input .unity-base-slider__drag-container {
     align-self: stretch;
     justify-content: center;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/*
+ * 数値欄は入力部の枠の中にある。枠の内側 (高さ 16px) に、枠付きで高さ 18px の入力を入れると、1px はみ出す。
+ * 外枠は入力部のものを使い、数値欄の入力は、線との区切りの左の枠だけを残して、高さを枠の内側に合わせる。
+ * 右は数値欄を枠に付け、左は線を枠から離す
+ */
+.uitkimgui-window .uitkimgui-part__input .unity-base-slider__input {
+    padding-left: 4px;
+    padding-right: 0;
+}
+
+.uitkimgui-window .uitkimgui-part__input .unity-base-slider__text-field .unity-base-text-field__input {
+    height: 100%;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+}
+
+.uitkimgui-window .uitkimgui-part__input .unity-base-slider__text-field {
+    width: 44px;
+    margin: 0 0 0 4px;
 }
 
 .uitkimgui-window .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__tracker {

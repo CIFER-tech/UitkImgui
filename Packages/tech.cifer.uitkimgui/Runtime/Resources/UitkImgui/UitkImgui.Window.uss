@@ -415,6 +415,15 @@
     margin: 0 2px;
 }
 
+/* スライダの枠と隣り合う側の枠を除き、区切りの線を 1px にする */
+.uitkimgui-window .uitkimgui-range__field#lower .unity-base-field__input {
+    border-right-width: 0;
+}
+
+.uitkimgui-window .uitkimgui-range__field#upper .unity-base-field__input {
+    border-left-width: 0;
+}
+
 .uitkimgui-image {
     flex-grow: 1;
     height: 64px;
