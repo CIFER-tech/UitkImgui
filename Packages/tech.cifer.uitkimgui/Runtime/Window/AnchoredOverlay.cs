@@ -14,6 +14,8 @@ namespace UitkImgui
         private readonly VisualElement anchor;
         private readonly VisualElement home;
         private VisualElement panelRoot;
+        private VisualElement openedHost;
+        private float anchoredTop;
         private VisualElement backdrop;
         private IVisualElementScheduledItem anchorWatch;
         private Rect openedAnchorBounds;
@@ -34,6 +36,7 @@ namespace UitkImgui
             this.anchor = anchor;
             this.home = home;
             overlay.style.display = DisplayStyle.None;
+            overlay.RegisterCallback<GeometryChangedEvent>(OnOverlayGeometryChanged);
         }
 
         internal void Toggle()
@@ -59,7 +62,9 @@ namespace UitkImgui
             var anchorBounds = host.WorldToLocal(anchor.worldBound);
             // 絶対配置の座標は、枠の内側から測るので、枠の太さのぶんを引く
             overlay.style.left = anchorBounds.x - host.resolvedStyle.borderLeftWidth;
-            overlay.style.top = anchorBounds.yMax - host.resolvedStyle.borderTopWidth;
+            anchoredTop = anchorBounds.yMax - host.resolvedStyle.borderTopWidth;
+            overlay.style.top = anchoredTop;
+            openedHost = host;
             overlay.style.width = anchorBounds.width;
             overlay.RemoveFromHierarchy();
             host.Add(overlay);
@@ -86,6 +91,7 @@ namespace UitkImgui
             }
 
             IsOpen = false;
+            openedHost = null;
             anchorWatch?.Pause();
             anchorWatch = null;
             panelRoot?.UnregisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
@@ -97,6 +103,35 @@ namespace UitkImgui
             overlay.RemoveFromHierarchy();
             home.Add(overlay);
             Closed?.Invoke();
+        }
+
+        // 重なりの高さは、レイアウトのあとにしか分からないので、レイアウトのたびに、同じ計算で置き直す
+        private void OnOverlayGeometryChanged(GeometryChangedEvent evt)
+        {
+            var panel = openedHost?.panel;
+            if (!IsOpen || panel == null || float.IsNaN(overlay.layout.height))
+            {
+                return;
+            }
+
+            var panelBounds = openedHost.WorldToLocal(panel.visualTree.worldBound);
+            var borderTop = openedHost.resolvedStyle.borderTopWidth;
+            var top = ClampTop(anchoredTop, panelBounds.yMin - borderTop, panelBounds.yMax - borderTop, overlay.layout.height);
+            if (!Mathf.Approximately(overlay.style.top.value.value, top))
+            {
+                overlay.style.top = top;
+            }
+        }
+
+        // 画面の下にはみ出すときは、はみ出したぶん上へずらす。画面より高いときは、上端を合わせる
+        internal static float ClampTop(float desiredTop, float minTop, float maxBottom, float height)
+        {
+            var maxTop = maxBottom - height;
+            if (maxTop < minTop)
+            {
+                return minTop;
+            }
+            return Mathf.Clamp(desiredTop, minTop, maxTop);
         }
 
         // ドキュメントのルートは PickingMode.Ignore で、何もない背景を押しても PointerDown が来ない。
