@@ -440,7 +440,7 @@ namespace UitkImgui
 
             var currentViewport = GetViewport();
             var painter = context.painter2D;
-            CurvePainter.Draw(painter, curve, currentViewport, true);
+            CurvePainter.Draw(painter, curve, currentViewport, isGridVisible: true);
             for (var i = 0; i < curve.length; i++)
             {
                 var isSelected = i == selectedIndex;
