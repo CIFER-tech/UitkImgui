@@ -28,14 +28,14 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-/* 要素の並び順に関わらず左端に置くため、絶対配置にして、項目の左の余白に出す */
-.unity-base-dropdown__item {
-    padding-left: 16px;
+/* マークは項目の中の .unity-base-dropdown__item-content の子なので、要素の並び順に関わらず左端に置くため、そこを基準に絶対配置する */
+.unity-base-dropdown__item-content {
+    padding-left: 12px;
 }
 
 .unity-base-dropdown__checkmark {
     position: absolute;
-    left: 4px;
+    left: 0;
     top: 50%;
     width: 8px;
     height: 8px;
@@ -43,9 +43,9 @@
     background-image: none;
 }
 
-.unity-base-dropdown__item--selected .unity-base-dropdown__checkmark,
-.unity-base-dropdown__checkmark:checked {
-    background-color: var(--uitkimgui-bg-button-active);
+/* 選択中の状態は、マークではなく項目の :checked に付く。hover の背景と同じ色では見えないので、文字色にする */
+.unity-base-dropdown__item:checked .unity-base-dropdown__checkmark {
+    background-color: var(--uitkimgui-text);
 }
 
 .unity-base-dropdown__label {
