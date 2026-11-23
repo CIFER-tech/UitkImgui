@@ -200,5 +200,27 @@ namespace UitkImgui.Tests
             Assert.AreEqual(30f, viewport.ToHandleOffset(0.2f, 30f).magnitude, 1e-3f, "ゆるい傾き");
             Assert.AreEqual(30f, viewport.ToHandleOffset(50f, 30f).magnitude, 1e-3f, "急な傾き");
         }
+
+        [Test]
+        public void ToHandleOffsetStaysFiniteForHugeSlope()
+        {
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);
+
+            var offset = viewport.ToHandleOffset(1e30f, 30f);
+
+            Assert.AreEqual(30f, offset.magnitude, 1e-3f);
+        }
+
+        [TestCase(float.PositiveInfinity, -30f)]
+        [TestCase(float.NegativeInfinity, 30f)]
+        public void ToHandleOffsetPointsStraightVerticallyForInfiniteSlope(float slope, float expectedY)
+        {
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);
+
+            var offset = viewport.ToHandleOffset(slope, 30f);
+
+            Assert.AreEqual(0f, offset.x, 1e-3f, "x");
+            Assert.AreEqual(expectedY, offset.y, 1e-3f, "y");
+        }
     }
 }

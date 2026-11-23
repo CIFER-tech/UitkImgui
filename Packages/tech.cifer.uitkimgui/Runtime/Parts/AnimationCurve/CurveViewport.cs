@@ -167,14 +167,12 @@ namespace UitkImgui
             return new CurveViewport(area, padding, beginTime + timeShift, timeSpan, minValue + valueShift, valueSpan);
         }
 
-        // 傾きが急でも画面上の長さがそろうよう、向きだけを傾きから決める
+        // 傾きが急でも画面上の長さがそろうよう、向きだけを傾きから決める。
+        // Atan2 は、Infinity も、2 乗すると桁あふれする大きな傾きも、向きにできる (normalized は、NaN になる)
         internal Vector2 ToHandleOffset(float slope, float length)
         {
-            if (float.IsInfinity(slope))
-            {
-                return new Vector2(0f, slope > 0f ? -length : length);
-            }
-            return new Vector2(PixelsPerTime, -slope * PixelsPerValue).normalized * length;
+            var angleRadians = Mathf.Atan2(-slope * PixelsPerValue, PixelsPerTime);
+            return new Vector2(Mathf.Cos(angleRadians), Mathf.Sin(angleRadians)) * length;
         }
 
         // offset.x が 0 のときは、傾きが決まらないので、呼ぶ側で 0 を避ける

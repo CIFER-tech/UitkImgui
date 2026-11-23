@@ -438,7 +438,9 @@ namespace UitkImgui
             var inDistance = Vector2.Distance(position, GetHandlePosition(key, currentViewport, CurveTangentSide.In));
             var outDistance = Vector2.Distance(position, GetHandlePosition(key, currentViewport, CurveTangentSide.Out));
             distance = Mathf.Min(inDistance, outDistance);
-            if (distance > HandleHitRadius)
+            // 距離が NaN のときも、当たりにしないよう、当たる条件を肯定形で書く
+            var isHit = distance <= HandleHitRadius;
+            if (!isHit)
             {
                 return false;
             }
