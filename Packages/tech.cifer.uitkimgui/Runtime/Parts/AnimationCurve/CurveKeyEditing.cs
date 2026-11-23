@@ -26,6 +26,11 @@ namespace UitkImgui
             key.time = time;
             key.value = value;
             newIndex = copy.MoveKey(index, key);
+            // Unity は、独自の基準で移動を断り、-1 を返すことがある。選択が外れてドラッグが終わらないよう、同じ番号のまま返す
+            if (newIndex < 0)
+            {
+                newIndex = index;
+            }
             return copy;
         }
 
