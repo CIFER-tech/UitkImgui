@@ -46,3 +46,8 @@
 .unity-base-dropdown .unity-scroller .unity-base-slider__dragger-border {
     display: none;
 }
+
+/* 右下のリサイズハンドル (14px) の上にバーが重ならないよう、その分を下に空ける */
+.uitkimgui-window__content > .unity-scroller--vertical {
+    margin-bottom: 14px;
+}
