@@ -8,12 +8,14 @@ namespace UitkImgui
 {
     public sealed class MultiDropdownPart : ValuePart<IReadOnlyList<int>, IReadOnlyList<string>>
     {
+        internal const string BackdropClass = "uitkimgui-backdrop";
         private const string NoneText = "-";
         private const long HeaderWatchIntervalMs = 50;
 
         private readonly VisualElement list;
         private readonly Button header;
         private VisualElement panelRoot;
+        private VisualElement backdrop;
         private IVisualElementScheduledItem headerWatch;
         private Rect openedHeaderBounds;
         private bool isListOpen;
@@ -84,6 +86,7 @@ namespace UitkImgui
             host.Add(list);
             list.style.display = DisplayStyle.Flex;
             isListOpen = true;
+            ShowBackdrop(host);
 
             // 見出しの上のパーツの高さが変わると、見出しの親の中の位置は同じまま、画面の位置だけが動き、イベントが来ない。
             // 一覧だけが取り残されないよう、開いている間は、見出しの画面上の位置を確かめる
@@ -94,6 +97,28 @@ namespace UitkImgui
             panelRoot = host.panel?.visualTree;
             panelRoot?.RegisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
             panelRoot?.RegisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
+        }
+
+        // ドキュメントのルートは PickingMode.Ignore で、何もない背景を押しても PointerDown が来ない。
+        // 押されるものを敷いて、パネルルートの OnPanelInput まで届かせる
+        private void ShowBackdrop(VisualElement host)
+        {
+            backdrop = new VisualElement { pickingMode = PickingMode.Position };
+            backdrop.AddToClassList(BackdropClass);
+            // テーマの USS が届かないパネル直下にも敷くので、配置は USS でなくコードで指定する
+            backdrop.style.position = Position.Absolute;
+            backdrop.style.left = 0;
+            backdrop.style.top = 0;
+            backdrop.style.right = 0;
+            backdrop.style.bottom = 0;
+
+            // 窓がないときは、host が最上位で親を持たないので、host の中で一覧の直前に敷く
+            if (host.parent == null)
+            {
+                host.Insert(host.IndexOf(list), backdrop);
+                return;
+            }
+            host.parent.Insert(host.parent.IndexOf(host), backdrop);
         }
 
         // 窓の外 (上の帯など) にあるパーツでも開けるよう、窓がなければ、いちばん上の親へ重ねる
@@ -124,6 +149,8 @@ namespace UitkImgui
             panelRoot?.UnregisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
             panelRoot?.UnregisterCallback<WheelEvent>(OnPanelInput, TrickleDown.TrickleDown);
             panelRoot = null;
+            backdrop?.RemoveFromHierarchy();
+            backdrop = null;
             list.style.display = DisplayStyle.None;
             list.RemoveFromHierarchy();
             Root.Add(list);
