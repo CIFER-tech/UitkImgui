@@ -67,7 +67,7 @@ namespace UitkImgui
                 return;
             }
 
-            // 開いている間に Value が編集できないカーブへ替わっても、プレビューで閉じられるよう、開くときにだけ、キーの数を確かめる
+            // 編集できないカーブへ替わったパネルも、プレビューで閉じられるよう、閉じる側は、キーの数を確かめずに通す
             if (editorOverlay.IsOpen)
             {
                 editorOverlay.Close();
