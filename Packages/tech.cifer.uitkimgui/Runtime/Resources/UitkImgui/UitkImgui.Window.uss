@@ -264,12 +264,35 @@
     align-items: stretch;
 }
 
-.uitkimgui-multidropdown__list {
-    position: absolute;
-    padding: 2px 4px;
+/* 普通のドロップダウン (.unity-base-popup-field__input) と同じ見た目にする。Controls.uss の `.unity-button` に負けないよう、クラスを 1 つ足す */
+.uitkimgui-window .unity-button.uitkimgui-part__input,
+.uitkimgui-window .unity-button.uitkimgui-part__input:hover {
+    height: var(--uitkimgui-row-height);
+    padding: 0 4px;
     border-width: 1px;
     border-color: var(--uitkimgui-border);
     background-color: var(--uitkimgui-bg-input);
+    -unity-text-align: middle-left;
+}
+
+/* 普通のドロップダウンの一覧 (UitkImgui.Popup.uss) と同じ見た目にする */
+.uitkimgui-multidropdown__list {
+    position: absolute;
+    border-width: 1px;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-popup);
+}
+
+.uitkimgui-multidropdown__list .unity-toggle {
+    height: var(--uitkimgui-row-height);
+    padding: 0 4px;
+    align-items: center;
+    color: var(--uitkimgui-text);
+    font-size: var(--uitkimgui-font-size);
+}
+
+.uitkimgui-multidropdown__list .unity-toggle:hover {
+    background-color: var(--uitkimgui-bg-button-active);
 }
 
 .uitkimgui-separator {
