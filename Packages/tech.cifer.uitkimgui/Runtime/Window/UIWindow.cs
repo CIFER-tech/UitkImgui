@@ -49,6 +49,7 @@ namespace UitkImgui
             Content = contentScroll.contentContainer;
             Content.AddToClassList("uitkimgui-window__body");
             contentScroll.verticalScroller.AddToClassList("uitkimgui-window__scroller");
+            ScrollerKnob.KeepVisible(contentScroll);
             var titleLabel = Root.Q<Label>("title");
             titleLabel.text = windowName;
 
