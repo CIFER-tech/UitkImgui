@@ -292,5 +292,20 @@ namespace UitkImgui.Tests
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             yield return null;
         }
+
+        [UnityTest]
+        public IEnumerator IntRangeSliderControlsUpdateValue()
+        {
+            var window = UI.AddWindow("Range", "Window");
+            var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
+            yield return null;
+            yield return null;
+
+            range.Root.Q<IntegerField>("upper").value = 99;
+            Assert.AreEqual(new Vector2Int(2, 10), range.Value.Value, "integer field input");
+
+            range.Root.Q<MinMaxSlider>("input").value = new Vector2(3.4f, 8f);
+            Assert.AreEqual(new Vector2Int(3, 8), range.Value.Value, "slider input");
+        }
     }
 }
