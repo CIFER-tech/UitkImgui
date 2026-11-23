@@ -472,17 +472,6 @@
     color: var(--uitkimgui-text-dim);
 }
 
-/* 縦軸の名前は左上、横軸の名前は右下に置く */
-.uitkimgui-window .uitkimgui-curve-editor__axis-label--value {
-    left: 4px;
-    top: 2px;
-}
-
-.uitkimgui-window .uitkimgui-curve-editor__axis-label--time {
-    right: 4px;
-    bottom: 2px;
-}
-
 .uitkimgui-curve-editor__fields {
     flex-direction: row;
     margin-top: 4px;

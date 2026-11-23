@@ -4,8 +4,6 @@
         <ui:VisualElement name="canvas" class="uitkimgui-curve" />
         <ui:VisualElement name="editor" class="uitkimgui-curve-editor">
             <ui:VisualElement name="editor-canvas" class="uitkimgui-curve-editor__canvas">
-                <ui:Label text="value" picking-mode="Ignore" class="uitkimgui-curve-editor__axis-label uitkimgui-curve-editor__axis-label--value" />
-                <ui:Label text="time" picking-mode="Ignore" class="uitkimgui-curve-editor__axis-label uitkimgui-curve-editor__axis-label--time" />
                 <ui:Label name="origin-label" text="0" picking-mode="Ignore" class="uitkimgui-curve-editor__axis-label" />
             </ui:VisualElement>
             <ui:VisualElement class="uitkimgui-curve-editor__fields">
