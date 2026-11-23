@@ -271,8 +271,11 @@ namespace UitkImgui
 
             if (keyIndex >= 0)
             {
+                // 1 回目に選んだキーと同じキーのときだけ、ダブルクリックと見なす。
+                // 近くのキーを続けて押したとき、押した覚えのないキーが消えないようにする。
                 // 消せないときは、消えないのに、選択を外して同じ内容を通知しないよう、ふつうのクリックと同じに扱う
-                if (evt.clickCount == DoubleClickCount && CurveKeyEditing.CanRemoveKey(curve))
+                var isDoubleClickOnSelectedKey = evt.clickCount == DoubleClickCount && keyIndex == selectedIndex;
+                if (isDoubleClickOnSelectedKey && CurveKeyEditing.CanRemoveKey(curve))
                 {
                     selectedIndex = -1;
                     curveProperty.Value = CurveKeyEditing.RemoveKey(curve, keyIndex);
@@ -285,7 +288,8 @@ namespace UitkImgui
                 return;
             }
 
-            if (evt.clickCount == DoubleClickCount)
+            // キーを押した直後の空き地は、ダブルクリックではない。空き地の 1 回目は、選択を外すので、本当のダブルクリックなら、ここで選択は外れている
+            if (evt.clickCount == DoubleClickCount && selectedIndex < 0)
             {
                 var clicked = currentViewport.ToTimeValue(position);
                 var added = CurveKeyEditing.AddKey(curve, clicked.x, clicked.y, out var addedIndex);
