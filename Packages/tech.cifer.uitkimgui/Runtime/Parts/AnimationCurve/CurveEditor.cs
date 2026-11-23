@@ -69,6 +69,7 @@ namespace UitkImgui
             canvas.RegisterCallback<PointerCancelEvent>(OnPointerCancel);
             canvas.RegisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
 
+            overlay.Closed += ReleaseInteraction;
             UI.CurveZoomAction.performed += OnZoomPerformed;
             UI.CurvePanAction.performed += OnPanPerformed;
             UI.CurvePanAction.canceled += OnPanCanceled;
@@ -85,11 +86,20 @@ namespace UitkImgui
             UI.CurveZoomAction.performed -= OnZoomPerformed;
             UI.CurvePanAction.performed -= OnPanPerformed;
             UI.CurvePanAction.canceled -= OnPanCanceled;
+            overlay.Closed -= ReleaseInteraction;
 
-            // 破棄されたあとも、ポインタを捕まえたままにしない。canceled の購読は、もう外れているので、ここで解放する
+            // canceled の購読は、もう外れているので、パンの途中のキャプチャは、ここで解放する
+            ReleaseInteraction();
+        }
+
+        // 閉じられたあと (破棄を含む) も、ポインタを捕まえたままにせず、隠れたキャンバスの上で、移動を処理し続けない
+        private void ReleaseInteraction()
+        {
             EndPan();
             var capturedPointerId = activePointerId;
             activePointerId = -1;
+            isDraggingKey = false;
+            draggedHandle = null;
             if (capturedPointerId >= 0 && canvas.HasPointerCapture(capturedPointerId))
             {
                 canvas.ReleasePointer(capturedPointerId);
@@ -99,13 +109,6 @@ namespace UitkImgui
         // パネルを開くたびに、選択を外し、表示範囲をカーブに合わせ直す
         internal void Open()
         {
-            // 前に開いていたときのドラッグやパンが、閉じられた拍に終わらず残っていると、開き直したあと、クリックを受け付けなくなる
-            EndPan();
-            if (activePointerId >= 0)
-            {
-                EndDrag();
-            }
-
             selectedIndex = -1;
             isPointerInside = false;
             viewport = FitToCurve();

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -18,6 +19,9 @@ namespace UitkImgui
         private Rect openedAnchorBounds;
 
         internal bool IsOpen { get; private set; }
+
+        // 中身が、ドラッグなどの途中で閉じられても、隠れた要素の上で、操作を続けないようにするため
+        internal event Action Closed;
 
         // ホイールで中身を拡大縮小する重なりは、重なりの上のホイールで閉じない。
         // 重なりは窓の直下にあり、ScrollView の中ではないので、重なりの上のホイールが、取り残される側を動かすことはない
@@ -92,6 +96,7 @@ namespace UitkImgui
             overlay.style.display = DisplayStyle.None;
             overlay.RemoveFromHierarchy();
             home.Add(overlay);
+            Closed?.Invoke();
         }
 
         // ドキュメントのルートは PickingMode.Ignore で、何もない背景を押しても PointerDown が来ない。
