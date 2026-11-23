@@ -33,7 +33,9 @@
     padding-left: 12px;
 }
 
-.unity-base-dropdown__checkmark {
+/* テーマの `:checked` つきの規則 (大きさ・位置・色) に負けないよう、:checked の有無それぞれで、同じ詳細度の規則を書く */
+.unity-base-dropdown__item .unity-base-dropdown__item-content .unity-base-dropdown__checkmark,
+.unity-base-dropdown__item:checked .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
     position: absolute;
     left: 0;
     top: 50%;
@@ -44,7 +46,7 @@
 }
 
 /* 選択中の状態は、マークではなく項目の :checked に付く。hover の背景と同じ色では見えないので、文字色にする */
-.unity-base-dropdown__item:checked .unity-base-dropdown__checkmark {
+.unity-base-dropdown__item:checked .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
     background-color: var(--uitkimgui-text);
 }
 
