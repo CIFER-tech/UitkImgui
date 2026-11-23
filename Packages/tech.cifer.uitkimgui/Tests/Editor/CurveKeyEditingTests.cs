@@ -129,6 +129,18 @@ namespace UitkImgui.Tests
             Assert.AreEqual(2, removed.length);
         }
 
+        [TestCase(float.NaN)]
+        [TestCase(float.PositiveInfinity)]
+        public void SetTangent_は有限でない傾きを無視して_元の傾きを保つ(float nonFinite)
+        {
+            var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
+            var beforeOutTangent = curve[0].outTangent;
+
+            var edited = CurveKeyEditing.SetTangent(curve, 0, CurveTangentSide.Out, nonFinite, true);
+
+            Assert.AreEqual(beforeOutTangent, edited[0].outTangent);
+        }
+
         [Test]
         public void SetTangent_は連動のとき_入る側と出る側を同じ傾きにする()
         {

@@ -67,9 +67,15 @@ namespace UitkImgui
         }
 
         // isLinked のときは、反対側も同じ傾きにして、キーの前後をなめらかにつなぐ
+        // ドラッグ中に領域が余白より小さくなると、傾きが NaN や Infinity になり、カーブを壊すので、そのときは変えない
         internal static AnimationCurve SetTangent(AnimationCurve curve, int index, CurveTangentSide side, float slope, bool isLinked)
         {
             var copy = Copy(curve);
+            if (!float.IsFinite(slope))
+            {
+                return copy;
+            }
+
             var keys = copy.keys;
             var key = keys[index];
             if (side == CurveTangentSide.In || isLinked)
