@@ -25,7 +25,8 @@ namespace UitkImgui
         // 利用側が、キーの変更やゲームパッドの追加を、Input System の割り当てとして行えるよう、InputAction のまま公開する
         public static InputAction ToggleAction { get; } = new("UitkImgui.Toggle", InputActionType.Button, "<Keyboard>/tab");
 
-        // AnimationCurve の編集パネルの拡大縮小。上向きが拡大。値の大きさは、環境で違うので、向きだけを使う
+        // AnimationCurve の編集パネルの拡大縮小。上向きが拡大。値の大きさは、環境で違うので、向きだけを使う。
+        // 割り当て先は、Vector2 (スクロール) か、float (キーやトリガー) の操作
         public static InputAction CurveZoomAction { get; } =
             new("UitkImgui.CurveZoom", InputActionType.Value, "<Mouse>/scroll", expectedControlType: "Vector2");
 

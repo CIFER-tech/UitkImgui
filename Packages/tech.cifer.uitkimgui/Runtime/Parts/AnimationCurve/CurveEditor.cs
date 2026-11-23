@@ -182,7 +182,20 @@ namespace UitkImgui
         // 値の大きさは環境で違うので、向きだけを使い、ポインタの下の点を動かさずに拡大縮小する
         private void OnZoomPerformed(InputAction.CallbackContext context)
         {
-            var scrollY = context.ReadValue<Vector2>().y;
+            // 割り当て先は、スクロール (Vector2) のほか、キーやトリガー (float) でもよい。ほかの型は、読めないので無視する
+            float scrollY;
+            if (context.valueType == typeof(Vector2))
+            {
+                scrollY = context.ReadValue<Vector2>().y;
+            }
+            else if (context.valueType == typeof(float))
+            {
+                scrollY = context.ReadValue<float>();
+            }
+            else
+            {
+                return;
+            }
             var isEditable = curveProperty.Value is { length: >= CurveKeyEditing.MinKeyCount };
             // ドラッグの最中に範囲が変わると、つかんだ点のずれ (grabOffset) が合わなくなり、キーが飛ぶ
             var isDragging = activePointerId >= 0;
