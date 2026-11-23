@@ -1,3 +1,4 @@
+using System;
 using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -51,7 +52,7 @@ namespace UitkImgui
             lowerField.RegisterValueChangedCallback(changeEvent => SetValueFromUi(changeEvent.newValue, Value.Value.y));
             upperField.RegisterValueChangedCallback(changeEvent => SetValueFromUi(Value.Value.x, changeEvent.newValue));
             // 範囲に収める入れ子の通知で、古い値があとから届くので、通知された値ではなく今の Value から作る
-            BindCurrent(Value.Select(_ => $"{Value.Value.x} - {Value.Value.y}"));
+            BindCurrent(Value.Select(_ => FormattableString.Invariant($"{Value.Value.x} - {Value.Value.y}")));
         }
 
         // MinMaxSlider は float なので、整数へ丸める。
