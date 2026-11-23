@@ -20,7 +20,7 @@ namespace UitkImgui
             canvas.generateVisualContent += DrawCurve;
             canvas.RegisterCallback<PointerDownEvent>(OnPreviewPointerDown);
 
-            editorOverlay = new AnchoredOverlay(Root.Q("editor"), canvas, Root) { KeepsOpenOnWheelInside = true };
+            editorOverlay = new AnchoredOverlay(Root.Q("editor"), canvas, Root) { CanStayOpenOnWheelInside = true };
             editor = new CurveEditor(
                 Root.Q("editor-canvas"), Root.Q<FloatField>("time"), Root.Q<FloatField>("value"), Value, editorOverlay);
             Disposable.Create(editorOverlay.Close).AddTo(Disposables);
