@@ -53,7 +53,13 @@
 
 /* 縦スクロールバーと、パーツの間を空ける。ScrollView の内部の構造に頼らないよう、コードで付けたクラスで指す */
 .uitkimgui-window__body {
-    padding-right: 4px;
+    padding-right: 2px;
+}
+
+/* バーが、窓の枠いっぱいまで伸びて切れて見えないよう、パーツの上下の端に合わせる。Log の中のバーには当てない */
+.uitkimgui-window__scroller {
+    margin-top: var(--uitkimgui-gap);
+    margin-bottom: var(--uitkimgui-gap);
 }
 
 .uitkimgui-window__resize-handle {
