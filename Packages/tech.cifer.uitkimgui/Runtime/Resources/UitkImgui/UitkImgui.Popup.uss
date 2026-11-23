@@ -33,32 +33,41 @@
     padding-left: 12px;
 }
 
-/* テーマの `:checked` つきの規則 (大きさ・位置・色) に負けないよう、:checked の有無それぞれで、同じ詳細度の規則を書く */
+/* テーマの `:checked` つきの規則 (大きさ・位置・色) に負けないよう、:checked の有無それぞれで、同じ詳細度の規則を書く。
+   チェック記号は、右と下だけに枠線を引いた長方形を、45 度回して描く */
 .unity-base-dropdown__item .unity-base-dropdown__item-content .unity-base-dropdown__checkmark,
 .unity-base-dropdown__item:checked .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
     position: absolute;
-    left: 0;
+    left: 2px;
     top: 50%;
-    width: 8px;
-    height: 8px;
+    width: 5px;
+    height: 9px;
     min-width: 0;
     min-height: 0;
-    max-width: 8px;
-    max-height: 8px;
-    margin: -4px 0 0 0;
+    max-width: 5px;
+    max-height: 9px;
+    margin: -6px 0 0 0;
     padding: 0;
-    border-width: 0;
+    border-width: 0 2px 2px 0;
+    border-color: transparent;
+    background-color: transparent;
     background-image: none;
+    rotate: 45deg;
+}
+
+.unity-base-dropdown__item .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
+    display: none;
 }
 
 /* 選択中の状態は、マークではなく項目の :checked に付く */
 .unity-base-dropdown__item:checked .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
-    background-color: var(--uitkimgui-bg-button-active);
+    display: flex;
+    border-color: var(--uitkimgui-bg-button-active);
 }
 
 /* hover の背景が同じ色なので、マークが消えないよう、暗い色にする */
 .unity-base-dropdown__item:checked:hover .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
-    background-color: var(--uitkimgui-bg-popup);
+    border-color: var(--uitkimgui-bg-popup);
 }
 
 .unity-base-dropdown__label {
