@@ -9,8 +9,6 @@ namespace UitkImgui
     // キーの移動・追加・削除、選んだキーのタンジェントの編集、表示範囲の拡大縮小と移動を受け持つ
     internal sealed class CurveEditor : IDisposable
     {
-        // 原点の「0」を、軸の左下の余白に収める大きさ
-        private const float Padding = 14f;
         private const float KeyHitRadius = 8f;
         private const float HandleHitRadius = 7f;
         private const float HandleLength = 36f;
@@ -23,6 +21,8 @@ namespace UitkImgui
         private const float OriginLabelMargin = 2f;
         private const float ZoomStepFactor = 1.15f;
 
+        // 左右は、端のキーの点が欠けない大きさ。上下は、原点の「0」を軸の左下に収める大きさ
+        private static readonly Vector2 Padding = new(8f, 14f);
         private static readonly Color KeyColor = new(1f, 1f, 1f, 0.9f);
         private static readonly Color SelectedKeyColor = new(1f, 0.75f, 0.2f);
         private static readonly Color HandleColor = new(1f, 0.75f, 0.2f, 0.8f);
@@ -138,7 +138,7 @@ namespace UitkImgui
         {
             var curve = curveProperty.Value;
             var area = canvas.contentRect;
-            var isDrawable = curve != null && curve.length >= 2 && area.width > Padding * 2f && area.height > Padding * 2f;
+            var isDrawable = curve != null && curve.length >= 2 && area.width > Padding.x * 2f && area.height > Padding.y * 2f;
             if (!isDrawable)
             {
                 originLabel.style.display = DisplayStyle.None;
@@ -403,7 +403,7 @@ namespace UitkImgui
         {
             var curve = curveProperty.Value;
             var area = canvas.contentRect;
-            if (curve == null || curve.length < 2 || area.width <= Padding * 2f || area.height <= Padding * 2f)
+            if (curve == null || curve.length < 2 || area.width <= Padding.x * 2f || area.height <= Padding.y * 2f)
             {
                 return;
             }

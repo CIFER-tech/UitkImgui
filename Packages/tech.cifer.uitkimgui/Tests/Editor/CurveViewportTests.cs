@@ -55,16 +55,6 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void TimeAt_は余白の外の_x_でも_範囲を延長した_time_を返す()
-        {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
-
-            Assert.AreEqual(0f, viewport.TimeAt(Area.x + Padding), 1e-4f, "プロット領域の左端");
-            Assert.Less(viewport.TimeAt(Area.xMin), 0f, "枠の左端は、最初のキーより前");
-            Assert.Greater(viewport.TimeAt(Area.xMax), 1f, "枠の右端は、最後のキーより後");
-        }
-
-        [Test]
         public void WithArea_は範囲を変えずに領域だけ差し替える()
         {
             var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);

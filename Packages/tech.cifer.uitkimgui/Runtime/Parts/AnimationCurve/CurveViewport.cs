@@ -15,7 +15,8 @@ namespace UitkImgui
         private const float FlatCurveHalfSpan = 0.5f;
 
         private readonly Rect area;
-        private readonly float padding;
+        // x が左右、y が上下の余白
+        private readonly Vector2 padding;
         private readonly float beginTime;
         private readonly float timeSpan;
         private readonly float minValue;
@@ -23,12 +24,12 @@ namespace UitkImgui
 
         internal float PixelsPerTime
         {
-            get { return (area.width - padding * 2f) / timeSpan; }
+            get { return (area.width - padding.x * 2f) / timeSpan; }
         }
 
         internal float PixelsPerValue
         {
-            get { return (area.height - padding * 2f) / valueSpan; }
+            get { return (area.height - padding.y * 2f) / valueSpan; }
         }
 
         internal float BeginTime
@@ -59,10 +60,14 @@ namespace UitkImgui
         // カーブを描く領域。area から余白を除いたもの
         internal Rect PlotArea
         {
-            get { return new Rect(area.x + padding, area.y + padding, area.width - padding * 2f, area.height - padding * 2f); }
+            get
+            {
+                return new Rect(
+                    area.x + padding.x, area.y + padding.y, area.width - padding.x * 2f, area.height - padding.y * 2f);
+            }
         }
 
-        private CurveViewport(Rect area, float padding, float beginTime, float endTime, float minValue, float maxValue)
+        private CurveViewport(Rect area, Vector2 padding, float beginTime, float endTime, float minValue, float maxValue)
         {
             this.area = area;
             this.padding = padding;
@@ -72,8 +77,13 @@ namespace UitkImgui
             valueSpan = Mathf.Max(maxValue - minValue, MinSpan);
         }
 
-        // curve は 2 つ以上のキーを持つこと
         internal static CurveViewport Fit(AnimationCurve curve, Rect area, float padding)
+        {
+            return Fit(curve, area, new Vector2(padding, padding));
+        }
+
+        // curve は 2 つ以上のキーを持つこと
+        internal static CurveViewport Fit(AnimationCurve curve, Rect area, Vector2 padding)
         {
             var beginTime = curve[0].time;
             var endTime = curve[curve.length - 1].time;
@@ -105,8 +115,8 @@ namespace UitkImgui
             var valueRatio = (value - minValue) / valueSpan;
             // 範囲の外 (表示範囲に入らない value = 0 の線など) は、端に張り付かず、範囲の外の位置を返す
             return new Vector2(
-                area.x + Mathf.LerpUnclamped(padding, area.width - padding, timeRatio),
-                area.y + Mathf.LerpUnclamped(area.height - padding, padding, valueRatio));
+                area.x + Mathf.LerpUnclamped(padding.x, area.width - padding.x, timeRatio),
+                area.y + Mathf.LerpUnclamped(area.height - padding.y, padding.y, valueRatio));
         }
 
         // 範囲の端の線は、浮動小数点の誤差で外れて消えないよう、わずかに広げて見る
@@ -125,15 +135,9 @@ namespace UitkImgui
         // 範囲の外を指しても、範囲の端に収める。x が time、y が value
         internal Vector2 ToTimeValue(Vector2 position)
         {
-            var timeRatio = Mathf.Clamp01((position.x - area.x - padding) / (area.width - padding * 2f));
-            var valueRatio = Mathf.Clamp01((area.y + area.height - padding - position.y) / (area.height - padding * 2f));
-            return new Vector2(beginTime + timeRatio * timeSpan, minValue + valueRatio * valueSpan);
-        }
-
-        // 範囲の外の x も、範囲を延長した time を返す
-        internal float TimeAt(float x)
-        {
-            return beginTime + (x - area.x - padding) / (area.width - padding * 2f) * timeSpan;
+            var ratio = ToRatio(position);
+            return new Vector2(
+                beginTime + Mathf.Clamp01(ratio.x) * timeSpan, minValue + Mathf.Clamp01(ratio.y) * valueSpan);
         }
 
         // 範囲は変えず、領域だけを差し替える。ウィンドウの大きさが変わったとき用
@@ -145,15 +149,14 @@ namespace UitkImgui
         // anchorPosition の下にある time と value を動かさずに、factor 倍に拡大する (1 より小さいと縮小)
         internal CurveViewport Zoomed(Vector2 anchorPosition, float factor)
         {
-            var timeRatio = (anchorPosition.x - area.x - padding) / (area.width - padding * 2f);
-            var valueRatio = (area.y + area.height - padding - anchorPosition.y) / (area.height - padding * 2f);
-            var anchorTime = beginTime + timeRatio * timeSpan;
-            var anchorValue = minValue + valueRatio * valueSpan;
+            var ratio = ToRatio(anchorPosition);
+            var anchorTime = beginTime + ratio.x * timeSpan;
+            var anchorValue = minValue + ratio.y * valueSpan;
 
             var newTimeSpan = Mathf.Clamp(timeSpan / factor, MinZoomSpan, MaxZoomSpan);
             var newValueSpan = Mathf.Clamp(valueSpan / factor, MinZoomSpan, MaxZoomSpan);
-            var newBeginTime = anchorTime - timeRatio * newTimeSpan;
-            var newMinValue = anchorValue - valueRatio * newValueSpan;
+            var newBeginTime = anchorTime - ratio.x * newTimeSpan;
+            var newMinValue = anchorValue - ratio.y * newValueSpan;
             return new CurveViewport(
                 area, padding, newBeginTime, newBeginTime + newTimeSpan, newMinValue, newMinValue + newValueSpan);
         }
@@ -181,6 +184,14 @@ namespace UitkImgui
         internal float ToSlope(Vector2 offset)
         {
             return -offset.y / PixelsPerValue / (offset.x / PixelsPerTime);
+        }
+
+        // 範囲の端を 0 と 1 とする、範囲の中の割合。範囲の外は、0 より小さい値と、1 より大きい値になる
+        private Vector2 ToRatio(Vector2 position)
+        {
+            return new Vector2(
+                (position.x - area.x - padding.x) / (area.width - padding.x * 2f),
+                (area.y + area.height - padding.y - position.y) / (area.height - padding.y * 2f));
         }
     }
 }

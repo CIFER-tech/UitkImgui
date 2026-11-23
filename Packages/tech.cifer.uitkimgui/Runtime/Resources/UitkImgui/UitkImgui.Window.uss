@@ -484,11 +484,12 @@
     /* 入力部の中身の幅で欄が広がり、隣のラベルへ食い込まないよう、等分の幅に収める */
     min-width: 0;
     overflow: hidden;
-    margin: 0 16px 0 0;
+    margin: 0;
 }
 
-.uitkimgui-window .unity-base-field.uitkimgui-curve-editor__field:last-child {
-    margin-right: 0;
+/* USS は :last-child を解釈しないので、左の欄だけを、名前で選んで間隔を空ける */
+.uitkimgui-window .unity-base-field.uitkimgui-curve-editor__field#time {
+    margin-right: 16px;
 }
 
 /* Controls.uss が欄の入力部を行の高さにそろえるだけで幅を決めないため、ラベルの残りを入力部へ渡す */
