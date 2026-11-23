@@ -22,45 +22,21 @@ namespace UitkImgui
         private readonly float minValue;
         private readonly float valueSpan;
 
-        internal float PixelsPerTime
-        {
-            get { return (area.width - padding.x * 2f) / timeSpan; }
-        }
+        internal float PixelsPerTime => (area.width - padding.x * 2f) / timeSpan;
 
-        internal float PixelsPerValue
-        {
-            get { return (area.height - padding.y * 2f) / valueSpan; }
-        }
+        internal float PixelsPerValue => (area.height - padding.y * 2f) / valueSpan;
 
-        internal float BeginTime
-        {
-            get { return beginTime; }
-        }
+        internal float BeginTime => beginTime;
 
-        internal float EndTime
-        {
-            get { return beginTime + timeSpan; }
-        }
+        internal float EndTime => beginTime + timeSpan;
 
-        internal float MinValue
-        {
-            get { return minValue; }
-        }
+        internal float MinValue => minValue;
 
-        internal float MaxValue
-        {
-            get { return minValue + valueSpan; }
-        }
+        internal float MaxValue => minValue + valueSpan;
 
-        internal Rect Area
-        {
-            get { return area; }
-        }
+        internal Rect Area => area;
 
-        private bool HasPlotArea
-        {
-            get { return area.width > padding.x * 2f && area.height > padding.y * 2f; }
-        }
+        private bool HasPlotArea => area.width > padding.x * 2f && area.height > padding.y * 2f;
 
         internal Rect PlotArea
         {
