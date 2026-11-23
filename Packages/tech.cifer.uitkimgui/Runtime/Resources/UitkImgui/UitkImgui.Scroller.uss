@@ -56,3 +56,22 @@
 .unity-base-dropdown .unity-scroller .unity-base-slider__dragger-border {
     display: none;
 }
+
+/* 内容が収まると Scroller は無効になり、既定のテーマが薄くするので、通常と同じ色で出す */
+
+.uitkimgui-window .unity-scroller:disabled,
+.uitkimgui-window .unity-scroller:disabled *,
+.unity-base-dropdown .unity-scroller:disabled,
+.unity-base-dropdown .unity-scroller:disabled * {
+    opacity: 1;
+}
+
+.uitkimgui-window .unity-scroller:disabled .unity-base-slider__tracker,
+.unity-base-dropdown .unity-scroller:disabled .unity-base-slider__tracker {
+    background-color: var(--uitkimgui-border);
+}
+
+.uitkimgui-window .unity-scroller:disabled .unity-base-slider__dragger,
+.unity-base-dropdown .unity-scroller:disabled .unity-base-slider__dragger {
+    background-color: var(--uitkimgui-bg-button-active);
+}
