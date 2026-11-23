@@ -332,6 +332,9 @@
     top: 50%;
     width: 6px;
     height: 6px;
+    /* Controls.uss が、Toggle の入力欄を 18px の正方形にするので、丸の大きさに戻す */
+    min-width: 0;
+    min-height: 0;
     margin: -2px 0 0 0;
     padding: 0;
     border-width: 0;
