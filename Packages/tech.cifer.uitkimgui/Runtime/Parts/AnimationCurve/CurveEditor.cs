@@ -183,7 +183,10 @@ namespace UitkImgui
         private void OnZoomPerformed(InputAction.CallbackContext context)
         {
             var scrollY = context.ReadValue<Vector2>().y;
-            if (!overlay.IsOpen || !isPointerInside || scrollY == 0f || curveProperty.Value is not { length: >= CurveKeyEditing.MinKeyCount })
+            var isEditable = curveProperty.Value is { length: >= CurveKeyEditing.MinKeyCount };
+            // ドラッグの最中に範囲が変わると、つかんだ点のずれ (grabOffset) が合わなくなり、キーが飛ぶ
+            var isDragging = activePointerId >= 0;
+            if (!overlay.IsOpen || !isPointerInside || scrollY == 0f || !isEditable || isDragging)
             {
                 return;
             }
