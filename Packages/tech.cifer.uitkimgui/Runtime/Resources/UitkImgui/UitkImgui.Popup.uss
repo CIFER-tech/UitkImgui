@@ -28,10 +28,18 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
+/* 要素の並び順に関わらず左端に置くため、絶対配置にして、項目の左の余白に出す */
+.unity-base-dropdown__item {
+    padding-left: 16px;
+}
+
 .unity-base-dropdown__checkmark {
+    position: absolute;
+    left: 4px;
+    top: 50%;
     width: 8px;
     height: 8px;
-    margin: 0 4px 0 0;
+    margin: -4px 0 0 0;
     background-image: none;
 }
 
