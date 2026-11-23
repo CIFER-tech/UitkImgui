@@ -174,8 +174,8 @@
 
 .uitkimgui-window .unity-min-max-slider__tracker {
     height: 2px;
-    /* 既定の位置は、6px のバーの上端に合わせてあるので、2px の線を、バーの中央へ下げる */
-    margin-top: 2px;
+    /* 既定の margin-top (-3px) を置き換える。top: 50% (9px) の位置から 1px 上げると、2px の線が行の中央に来る */
+    margin-top: -1px;
     border-width: 0;
     border-radius: 0;
     background-color: var(--uitkimgui-border);
