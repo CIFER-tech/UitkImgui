@@ -51,6 +51,11 @@ namespace UitkImgui
                 lastKeyCount = keyCount;
                 SetCurrent(keyCount + " keys");
             }
+            // 開いている間に、編集できないカーブへ替わったら、空のキャンバスと無効な欄を残さず、閉じる
+            if (editorOverlay.IsOpen && keyCount < CurveKeyEditing.MinKeyCount)
+            {
+                editorOverlay.Close();
+            }
             canvas.MarkDirtyRepaint();
             editor.Refresh();
         }
