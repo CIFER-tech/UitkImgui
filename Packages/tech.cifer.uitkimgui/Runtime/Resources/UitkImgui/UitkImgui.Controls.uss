@@ -244,6 +244,14 @@
     padding-right: 0;
 }
 
+/* 上の .unity-base-field__input の塗り直しが、スライダーの入力部にも当たり、左右に余白と枠が付く */
+.uitkimgui-window .uitkimgui-part__input .unity-base-slider__input {
+    padding-left: 0;
+    padding-right: 0;
+    border-left-width: 0;
+    border-right-width: 0;
+}
+
 .uitkimgui-window .uitkimgui-part__input .unity-base-slider__text-field {
     margin: 0 0 0 4px;
 }
