@@ -85,6 +85,15 @@ namespace UitkImgui
             UI.CurveZoomAction.performed -= OnZoomPerformed;
             UI.CurvePanAction.performed -= OnPanPerformed;
             UI.CurvePanAction.canceled -= OnPanCanceled;
+
+            // 破棄されたあとも、ポインタを捕まえたままにしない。canceled の購読は、もう外れているので、ここで解放する
+            EndPan();
+            var capturedPointerId = activePointerId;
+            activePointerId = -1;
+            if (capturedPointerId >= 0 && canvas.HasPointerCapture(capturedPointerId))
+            {
+                canvas.ReleasePointer(capturedPointerId);
+            }
         }
 
         // パネルを開くたびに、選択を外し、表示範囲をカーブに合わせ直す
