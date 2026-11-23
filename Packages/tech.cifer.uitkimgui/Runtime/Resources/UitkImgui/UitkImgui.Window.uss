@@ -46,7 +46,7 @@
 
 .uitkimgui-window__content {
     flex-grow: 1;
-    padding: var(--uitkimgui-gap);
+    padding: 4px;
 }
 
 .uitkimgui-window__resize-handle {
