@@ -222,5 +222,17 @@ namespace UitkImgui.Tests
             Assert.AreEqual(0f, offset.x, 1e-3f, "x");
             Assert.AreEqual(expectedY, offset.y, 1e-3f, "y");
         }
+
+        [Test]
+        public void ToHandleOffsetPointsStraightUpForInfiniteSlopeWhenPlotHeightIsZero()
+        {
+            var flatArea = new Rect(10f, 20f, 200f, Padding * 2f);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), flatArea, PaddingVector);
+
+            var offset = viewport.ToHandleOffset(float.PositiveInfinity, 30f);
+
+            Assert.AreEqual(0f, offset.x, 1e-3f, "x");
+            Assert.AreEqual(-30f, offset.y, 1e-3f, "y");
+        }
     }
 }

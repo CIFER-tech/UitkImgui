@@ -171,7 +171,9 @@ namespace UitkImgui
         // Atan2 は、Infinity も、2 乗すると桁あふれする大きな傾きも、向きにできる (normalized は、NaN になる)
         internal Vector2 ToHandleOffset(float slope, float length)
         {
-            var angleRadians = Mathf.Atan2(-slope * PixelsPerValue, PixelsPerTime);
+            // 画面の高さが 0 でも、無限大の傾きは、真上か真下を向くよう、無限大は、掛け算の前に分ける (-Infinity * 0 は NaN)
+            var rise = float.IsInfinity(slope) ? -slope : -slope * PixelsPerValue;
+            var angleRadians = Mathf.Atan2(rise, PixelsPerTime);
             return new Vector2(Mathf.Cos(angleRadians), Mathf.Sin(angleRadians)) * length;
         }
 
