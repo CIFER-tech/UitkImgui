@@ -12,6 +12,8 @@ namespace UitkImgui
         private readonly VisualElement canvas;
         private readonly CurveEditor editor;
         private readonly AnchoredOverlay editorOverlay;
+        // ドラッグでは、編集のたびに Refresh が呼ばれるので、キーの数が変わったときだけ、文字列を作る
+        private int lastKeyCount = -1;
 
         internal AnimationCurvePart(Bindable<string> label, AnimationCurve initialCurve)
             : base("AnimationCurve", label, initialCurve)
@@ -43,7 +45,12 @@ namespace UitkImgui
         public void Refresh()
         {
             var curve = Value.Value;
-            SetCurrent(curve != null ? curve.length + " keys" : "0 keys");
+            var keyCount = curve != null ? curve.length : 0;
+            if (keyCount != lastKeyCount)
+            {
+                lastKeyCount = keyCount;
+                SetCurrent(keyCount + " keys");
+            }
             canvas.MarkDirtyRepaint();
             editor.Refresh();
         }
