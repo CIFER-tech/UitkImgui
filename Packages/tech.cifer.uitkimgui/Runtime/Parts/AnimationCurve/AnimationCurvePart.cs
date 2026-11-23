@@ -56,17 +56,25 @@ namespace UitkImgui
 
         private void OnPreviewPointerDown(PointerDownEvent evt)
         {
-            var curve = Value.Value;
-            if (evt.button != 0 || curve == null || curve.length < CurveKeyEditing.MinKeyCount)
+            if (evt.button != 0)
             {
                 return;
             }
 
-            if (!editorOverlay.IsOpen)
+            // 開いている間に Value が編集できないカーブへ替わっても、プレビューで閉じられるよう、開くときにだけ、キーの数を確かめる
+            if (editorOverlay.IsOpen)
             {
-                editor.Open();
+                editorOverlay.Close();
+                return;
             }
-            editorOverlay.Toggle();
+
+            var curve = Value.Value;
+            if (curve == null || curve.length < CurveKeyEditing.MinKeyCount)
+            {
+                return;
+            }
+            editor.Open();
+            editorOverlay.Open();
         }
 
         private void DrawCurve(MeshGenerationContext context)
