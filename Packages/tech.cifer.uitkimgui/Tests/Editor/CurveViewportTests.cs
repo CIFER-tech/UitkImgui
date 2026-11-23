@@ -7,11 +7,12 @@ namespace UitkImgui.Tests
     {
         private static readonly Rect Area = new(10f, 20f, 200f, 100f);
         private const float Padding = 4f;
+        private static readonly Vector2 PaddingVector = new(Padding, Padding);
 
         [Test]
         public void Zoomed_はアンカの下の点を動かさずに拡大する()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);
             var anchor = viewport.ToPosition(0.25f, 0.75f);
 
             var zoomed = viewport.Zoomed(anchor, 2f);
@@ -25,7 +26,7 @@ namespace UitkImgui.Tests
         [Test]
         public void Zoomed_は縮小するほど表示範囲が広がる()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);
 
             var zoomed = viewport.Zoomed(viewport.ToPosition(0.5f, 0.5f), 0.5f);
 
@@ -36,7 +37,7 @@ namespace UitkImgui.Tests
         public void Zoomed_は下限より狭い範囲を拡大しても_範囲が広がらない()
         {
             var curve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.0005f, 1f));
-            var viewport = CurveViewport.Fit(curve, Area, Padding);
+            var viewport = CurveViewport.Fit(curve, Area, PaddingVector);
             var spanBefore = viewport.EndTime - viewport.BeginTime;
 
             var zoomed = viewport.Zoomed(viewport.ToPosition(0.00025f, 0.5f), 1.15f);
@@ -47,7 +48,7 @@ namespace UitkImgui.Tests
         [Test]
         public void Zoomed_は拡大しすぎても範囲が下限より小さくならない()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);
 
             var zoomed = viewport.Zoomed(viewport.ToPosition(0.5f, 0.5f), 1e9f);
 
@@ -57,7 +58,7 @@ namespace UitkImgui.Tests
         [Test]
         public void Panned_は中身をポインタの動きと同じ向きへ動かす()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);
             var before = viewport.ToPosition(0.5f, 0.5f);
 
             var after = viewport.Panned(new Vector2(10f, -6f)).ToPosition(0.5f, 0.5f);
@@ -85,7 +86,7 @@ namespace UitkImgui.Tests
         public void WithArea_は開始が大きく幅が小さくても_何度呼んでも幅が変わらない()
         {
             var curve = new AnimationCurve(new Keyframe(1000f, 0f), new Keyframe(1000.001f, 1f));
-            var viewport = CurveViewport.Fit(curve, Area, Padding);
+            var viewport = CurveViewport.Fit(curve, Area, PaddingVector);
             var expectedPixelsPerTime = viewport.PixelsPerTime;
 
             for (var i = 0; i < 100; i++)
@@ -100,7 +101,7 @@ namespace UitkImgui.Tests
         public void Panned_は開始が大きく幅が小さくても_何度動かしても幅が変わらない()
         {
             var curve = new AnimationCurve(new Keyframe(1000f, 0f), new Keyframe(1000.001f, 1f));
-            var viewport = CurveViewport.Fit(curve, Area, Padding);
+            var viewport = CurveViewport.Fit(curve, Area, PaddingVector);
             var expectedPixelsPerTime = viewport.PixelsPerTime;
 
             for (var i = 0; i < 100; i++)
@@ -114,7 +115,7 @@ namespace UitkImgui.Tests
         [Test]
         public void WithArea_は範囲を変えずに領域だけ差し替える()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);
 
             var resized = viewport.WithArea(new Rect(0f, 0f, 400f, 200f));
 
@@ -126,7 +127,7 @@ namespace UitkImgui.Tests
         [Test]
         public void ToPosition_はカーブの左下と右上を_余白を除いた領域の隅へ置く()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);
 
             Assert.AreEqual(new Vector2(14f, 116f), viewport.ToPosition(0f, 0f), "左下");
             Assert.AreEqual(new Vector2(206f, 24f), viewport.ToPosition(1f, 1f), "右上");
@@ -135,7 +136,7 @@ namespace UitkImgui.Tests
         [Test]
         public void ToTimeValue_は_ToPosition_の逆になる()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 2f, 5f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 2f, 5f), Area, PaddingVector);
 
             var timeValue = viewport.ToTimeValue(viewport.ToPosition(1.25f, 3f));
 
@@ -146,7 +147,7 @@ namespace UitkImgui.Tests
         [Test]
         public void ToTimeValue_は範囲の外を指しても_範囲の端に収める()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);
 
             var timeValue = viewport.ToTimeValue(new Vector2(-100f, 1000f));
 
@@ -157,7 +158,7 @@ namespace UitkImgui.Tests
         [Test]
         public void Fit_は値が一定のカーブを_領域の中央に置く()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Constant(0f, 1f, 3f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Constant(0f, 1f, 3f), Area, PaddingVector);
 
             Assert.AreEqual(70f, viewport.ToPosition(0.5f, 3f).y, 1e-3f);
         }
@@ -165,7 +166,7 @@ namespace UitkImgui.Tests
         [Test]
         public void ToPosition_は範囲の外の_value_を端に張り付けない()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 1f, 1f, 2f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 1f, 1f, 2f), Area, PaddingVector);
 
             Assert.AreEqual(116f, viewport.ToPosition(0f, 1f).y, 1e-3f, "範囲の下端");
             Assert.Greater(viewport.ToPosition(0f, 0f).y, 116f, "範囲の下端より下");
@@ -176,7 +177,7 @@ namespace UitkImgui.Tests
         {
             var curve = new AnimationCurve(new Keyframe(0f, 0f, 0f, 10f), new Keyframe(1f, 0f, -10f, 0f));
 
-            var viewport = CurveViewport.Fit(curve, Area, Padding);
+            var viewport = CurveViewport.Fit(curve, Area, PaddingVector);
 
             Assert.Less(viewport.ToPosition(0.5f, curve.Evaluate(0.5f)).y, Area.y + Padding + 1e-3f, "山の頂上が領域の上に収まる");
         }
@@ -184,7 +185,7 @@ namespace UitkImgui.Tests
         [Test]
         public void ToSlope_は_ToHandleOffset_の逆になる()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 2f, 5f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 2f, 5f), Area, PaddingVector);
 
             var slope = viewport.ToSlope(viewport.ToHandleOffset(1.5f, 30f));
 
@@ -194,7 +195,7 @@ namespace UitkImgui.Tests
         [Test]
         public void ToHandleOffset_は傾きによらず_画面上で同じ長さになる()
         {
-            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, Padding);
+            var viewport = CurveViewport.Fit(AnimationCurve.Linear(0f, 0f, 1f, 1f), Area, PaddingVector);
 
             Assert.AreEqual(30f, viewport.ToHandleOffset(0.2f, 30f).magnitude, 1e-3f, "ゆるい傾き");
             Assert.AreEqual(30f, viewport.ToHandleOffset(50f, 30f).magnitude, 1e-3f, "急な傾き");

@@ -92,11 +92,6 @@ namespace UitkImgui
             valueSpan = source.valueSpan;
         }
 
-        internal static CurveViewport Fit(AnimationCurve curve, Rect area, float padding)
-        {
-            return Fit(curve, area, new Vector2(padding, padding));
-        }
-
         // curve は 2 つ以上のキーを持つこと
         internal static CurveViewport Fit(AnimationCurve curve, Rect area, Vector2 padding)
         {
