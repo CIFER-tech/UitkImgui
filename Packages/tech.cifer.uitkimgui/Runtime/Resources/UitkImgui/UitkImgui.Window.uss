@@ -51,8 +51,8 @@
     padding-bottom: 14px;
 }
 
-/* 縦スクロールバーと、パーツの間を空ける。Log の中の ScrollView には当てない */
-.uitkimgui-window__content > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+/* 縦スクロールバーと、パーツの間を空ける。ScrollView の内部の構造に頼らないよう、コードで付けたクラスで指す */
+.uitkimgui-window__body {
     padding-right: 4px;
 }
 

@@ -46,6 +46,7 @@ namespace UitkImgui
 
             Root = PackageResources.InstantiateElement("Window/Window", "window");
             Content = Root.Q<ScrollView>("content").contentContainer;
+            Content.AddToClassList("uitkimgui-window__body");
             var titleLabel = Root.Q<Label>("title");
             titleLabel.text = windowName;
 
