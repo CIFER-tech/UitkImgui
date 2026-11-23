@@ -7,7 +7,8 @@ namespace UitkImgui
     // キーの移動・追加・削除と、選んだキーのタンジェントの編集を受け持つ
     internal sealed class CurveEditor
     {
-        private const float Padding = 10f;
+        // 原点の「0」を、軸の左下の余白に収める大きさ
+        private const float Padding = 14f;
         private const float KeyHitRadius = 8f;
         private const float HandleHitRadius = 7f;
         private const float HandleLength = 36f;
@@ -17,16 +18,14 @@ namespace UitkImgui
         private const float HandleRadius = 3f;
         private const float HandleLineWidth = 1f;
         private const int DoubleClickCount = 2;
-        private const float ZeroLabelHeight = 12f;
-        private const float ZeroLabelMargin = 2f;
+        private const float OriginLabelMargin = 2f;
 
         private static readonly Color KeyColor = new(1f, 1f, 1f, 0.9f);
         private static readonly Color SelectedKeyColor = new(1f, 0.75f, 0.2f);
         private static readonly Color HandleColor = new(1f, 0.75f, 0.2f, 0.8f);
 
         private readonly VisualElement canvas;
-        private readonly Label valueZeroLabel;
-        private readonly Label timeZeroLabel;
+        private readonly Label originLabel;
         private readonly FloatField timeField;
         private readonly FloatField valueField;
         private readonly ReactiveProperty<AnimationCurve> curveProperty;
@@ -41,8 +40,7 @@ namespace UitkImgui
             VisualElement canvas, FloatField timeField, FloatField valueField, ReactiveProperty<AnimationCurve> curveProperty)
         {
             this.canvas = canvas;
-            valueZeroLabel = canvas.Q<Label>("value-zero-label");
-            timeZeroLabel = canvas.Q<Label>("time-zero-label");
+            originLabel = canvas.Q<Label>("origin-label");
             this.timeField = timeField;
             this.valueField = valueField;
             this.curveProperty = curveProperty;
@@ -81,35 +79,28 @@ namespace UitkImgui
             valueField.SetEnabled(hasSelection);
             timeField.SetValueWithoutNotify(hasSelection ? curve[selectedIndex].time : 0f);
             valueField.SetValueWithoutNotify(hasSelection ? curve[selectedIndex].value : 0f);
-            ShowZeroLabels();
+            ShowOriginLabel();
             canvas.MarkDirtyRepaint();
         }
 
-        // 線だけでは、どれが 0 の線か分かりにくいので、数字を添える
-        private void ShowZeroLabels()
+        private void ShowOriginLabel()
         {
             var curve = curveProperty.Value;
             var area = canvas.contentRect;
             var isDrawable = curve != null && curve.length >= 2 && area.width > Padding * 2f && area.height > Padding * 2f;
             if (!isDrawable)
             {
-                valueZeroLabel.style.display = DisplayStyle.None;
-                timeZeroLabel.style.display = DisplayStyle.None;
+                originLabel.style.display = DisplayStyle.None;
                 return;
             }
 
             var viewport = GetViewport();
-            var plot = viewport.PlotArea;
             var origin = viewport.ToPosition(0f, 0f);
-
-            valueZeroLabel.style.display = viewport.IsInPlotY(origin.y) ? DisplayStyle.Flex : DisplayStyle.None;
-            // 左端は、最初のキーとハンドルが来るので、右端の線の上に置く
-            valueZeroLabel.style.right = area.width - plot.xMax + ZeroLabelMargin;
-            valueZeroLabel.style.top = origin.y - ZeroLabelHeight - ZeroLabelMargin;
-
-            timeZeroLabel.style.display = viewport.IsInPlotX(origin.x) ? DisplayStyle.Flex : DisplayStyle.None;
-            timeZeroLabel.style.left = origin.x + ZeroLabelMargin;
-            timeZeroLabel.style.top = plot.yMin + ZeroLabelMargin;
+            var isOriginVisible = viewport.IsInPlotX(origin.x) && viewport.IsInPlotY(origin.y);
+            originLabel.style.display = isOriginVisible ? DisplayStyle.Flex : DisplayStyle.None;
+            // 原点の右上には、カーブとキーが来るので、左下に置く
+            originLabel.style.right = area.width - origin.x + OriginLabelMargin;
+            originLabel.style.top = origin.y + OriginLabelMargin;
         }
 
         private void EditSelectedKey(float time, float value)

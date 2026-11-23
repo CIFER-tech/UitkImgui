@@ -465,11 +465,22 @@
     background-color: var(--uitkimgui-bg-input);
 }
 
-.uitkimgui-window .uitkimgui-curve-editor__zero-label {
+.uitkimgui-window .uitkimgui-curve-editor__axis-label {
     position: absolute;
     height: 12px;
     font-size: var(--uitkimgui-font-size-small);
     color: var(--uitkimgui-text-dim);
+}
+
+/* 縦軸の名前は左上、横軸の名前は右下に置く */
+.uitkimgui-window .uitkimgui-curve-editor__axis-label--value {
+    left: 4px;
+    top: 2px;
+}
+
+.uitkimgui-window .uitkimgui-curve-editor__axis-label--time {
+    right: 4px;
+    bottom: 2px;
 }
 
 .uitkimgui-curve-editor__fields {
@@ -477,13 +488,18 @@
     margin-top: 4px;
 }
 
-.uitkimgui-curve-editor__field {
+/* Controls.uss の `.uitkimgui-window .unity-base-field` の margin: 0 に負けないよう、同じ接頭辞を付ける */
+.uitkimgui-window .uitkimgui-curve-editor__field {
     flex-grow: 1;
     flex-basis: 0;
     /* 入力部の中身の幅で欄が広がり、隣のラベルへ食い込まないよう、等分の幅に収める */
     min-width: 0;
     overflow: hidden;
-    margin: 0 2px;
+    margin: 0 8px 0 0;
+}
+
+.uitkimgui-window .uitkimgui-curve-editor__field:last-child {
+    margin-right: 0;
 }
 
 /* Controls.uss が欄の入力部を行の高さにそろえるだけで幅を決めないため、ラベルの残りを入力部へ渡す */
