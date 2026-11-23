@@ -117,6 +117,36 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void IntRangeSlider_は_Min_と_Max_を変えると_Value_を範囲に収め直す()
+        {
+            var min = new ReactiveProperty<int>(0);
+            var max = new ReactiveProperty<int>(10);
+            var range = window.AddIntRangeSlider("Range", min, max, new Vector2Int(2, 8));
+
+            max.Value = 5;
+
+            Assert.AreEqual(new Vector2Int(2, 5), range.Value.Value);
+        }
+
+        [Test]
+        public void IntRangeSlider_は_Min_が_Max_より大きくても範囲の端が入れ替わるだけ()
+        {
+            var range = window.AddIntRangeSlider("Range", 10, 0, new Vector2Int(2, 8));
+
+            Assert.AreEqual(new Vector2Int(2, 8), range.Value.Value);
+        }
+
+        [Test]
+        public void IntRangeSlider_は範囲の外の整数欄の入力を範囲に収める()
+        {
+            var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
+
+            range.Root.Q<IntegerField>("upper").value = 99;
+
+            Assert.AreEqual(new Vector2Int(2, 10), range.Value.Value);
+        }
+
+        [Test]
         public void ProgressBar_の_Current_は割合()
         {
             var bar = window.AddProgressBar("Load", 0f, 200f, 50f);

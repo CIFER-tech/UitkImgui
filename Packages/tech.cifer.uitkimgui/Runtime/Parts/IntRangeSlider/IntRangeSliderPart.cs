@@ -45,15 +45,24 @@ namespace UitkImgui
                 .AddTo(Disposables);
             Value.Subscribe(_ => ShowValue()).AddTo(Disposables);
 
-            // MinMaxSlider は float なので、整数へ丸める
-            slider.RegisterValueChangedCallback(changeEvent =>
-                SetValueFromUi(Mathf.RoundToInt(changeEvent.newValue.x), Mathf.RoundToInt(changeEvent.newValue.y)));
+            slider.RegisterValueChangedCallback(changeEvent => SetValueFromSlider(changeEvent.newValue));
             lowerField.AddManipulator(NumberDragManipulator.ForInt(lowerField));
             upperField.AddManipulator(NumberDragManipulator.ForInt(upperField));
             lowerField.RegisterValueChangedCallback(changeEvent => SetValueFromUi(changeEvent.newValue, Value.Value.y));
             upperField.RegisterValueChangedCallback(changeEvent => SetValueFromUi(Value.Value.x, changeEvent.newValue));
             // 範囲に収める入れ子の通知で、古い値があとから届くので、通知された値ではなく今の Value から作る
             BindCurrent(Value.Select(_ => $"{Value.Value.x} - {Value.Value.y}"));
+        }
+
+        // MinMaxSlider は float なので、整数へ丸める。
+        // バーを丸ごと動かしたとき、両端を別々に丸めると幅が 1 ずれるので、幅が同じなら、下限だけ丸めて幅を保つ
+        private void SetValueFromSlider(Vector2 sliderValue)
+        {
+            var lower = Mathf.RoundToInt(sliderValue.x);
+            var currentWidth = Value.Value.y - Value.Value.x;
+            var isMovedWhole = Mathf.Approximately(sliderValue.y - sliderValue.x, currentWidth);
+            var upper = isMovedWhole ? lower + currentWidth : Mathf.RoundToInt(sliderValue.y);
+            SetValueFromUi(lower, upper);
         }
 
         // 範囲の外の数値を入力されて Value が変わらないときは、Value が流れず、UI だけが入力のまま残る
