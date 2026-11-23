@@ -465,9 +465,14 @@
     background-color: var(--uitkimgui-bg-input);
 }
 
-.uitkimgui-window .uitkimgui-curve-editor__axis-label {
+/* 窓の外 (上の帯など) のパーツでも、重なりの中の位置が決まるよう、位置と大きさは、接頭辞なしにする */
+.uitkimgui-curve-editor__axis-label {
     position: absolute;
     height: 12px;
+}
+
+/* Controls.uss の `.uitkimgui-window .unity-text-element` (色と大きさ) に勝つため、接頭辞を付ける */
+.uitkimgui-window .uitkimgui-curve-editor__axis-label {
     font-size: var(--uitkimgui-font-size-small);
     color: var(--uitkimgui-text-dim);
 }
