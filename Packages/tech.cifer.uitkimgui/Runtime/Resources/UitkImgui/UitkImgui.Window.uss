@@ -309,12 +309,12 @@
     background-color: var(--uitkimgui-bg-popup);
 }
 
-/* Toggle は、ラベルの右にチェックボックスを置くので、行を逆順にして左端へ寄せる */
+/* 普通のドロップダウンの一覧 (UitkImgui.Popup.uss) と同じ寸法・位置の丸を、選択中の項目の左に出す。
+   Controls.uss の `.uitkimgui-window .unity-toggle*` に負けないよう、同じ接頭辞を付ける */
 .uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle {
+    position: relative;
     height: var(--uitkimgui-row-height);
-    padding: 0 4px;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
+    padding: 0 4px 0 16px;
     align-items: center;
     color: var(--uitkimgui-text);
     font-size: var(--uitkimgui-font-size);
@@ -326,21 +326,42 @@
     flex-grow: 0;
 }
 
-/* Controls.uss の `.unity-base-field__input` が、チェックボックスの外側に入力欄の枠と背景を付けるので消す */
 .uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle__input {
-    flex-grow: 0;
-    flex-shrink: 0;
-    width: 16px;
+    position: absolute;
+    left: 5px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    /* Controls.uss が、Toggle の入力欄を 18px の正方形にするので、丸の大きさに戻す */
+    min-width: 0;
+    min-height: 0;
+    margin: -2px 0 0 0;
+    padding: 0;
     border-width: 0;
     background-color: transparent;
 }
 
 .uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle__checkmark {
-    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    margin: 0;
+    border-width: 0;
+    border-radius: 3px;
+    background-color: transparent;
+}
+
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle__input:checked > .unity-toggle__checkmark {
+    border-width: 0;
+    background-color: var(--uitkimgui-bg-button-active);
 }
 
 .uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle:hover {
     background-color: var(--uitkimgui-bg-button-active);
+}
+
+/* hover の背景が同じ色なので、丸が消えないよう、暗い色にする */
+.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle:hover .unity-toggle__input:checked > .unity-toggle__checkmark {
+    background-color: var(--uitkimgui-bg-popup);
 }
 
 .uitkimgui-separator {

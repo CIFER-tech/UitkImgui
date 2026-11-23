@@ -157,7 +157,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IntRangeSlider_は片端だけ動かすと、その端だけ丸める()
+        public void IntRangeSlider_は片端だけ動かすと_その端だけ丸める()
         {
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
 
