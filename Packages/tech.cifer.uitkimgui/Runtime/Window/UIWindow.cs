@@ -45,7 +45,11 @@ namespace UitkImgui
             position = new Vector2(FirstWindowLeft, FirstWindowTop) + Vector2.one * (CascadeOffset * index);
 
             Root = PackageResources.InstantiateElement("Window/Window", "window");
-            Content = Root.Q<ScrollView>("content").contentContainer;
+            var contentScroll = Root.Q<ScrollView>("content");
+            Content = contentScroll.contentContainer;
+            Content.AddToClassList("uitkimgui-window__body");
+            contentScroll.verticalScroller.AddToClassList("uitkimgui-window__scroller");
+            ScrollerKnob.KeepVisible(contentScroll);
             var titleLabel = Root.Q<Label>("title");
             titleLabel.text = windowName;
 

@@ -23,9 +23,20 @@
 
 .uitkimgui-window .unity-scroller .unity-base-slider__tracker,
 .unity-base-dropdown .unity-scroller .unity-base-slider__tracker {
-    width: 100%;
+    width: 2px;
     height: 100%;
-    background-color: transparent;
+    margin-left: 3px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: var(--uitkimgui-border);
+}
+
+/* Unity の既定のテーマは、hover で線の色を変える。変えないよう、通常と同じ色を hover にも指定する */
+.uitkimgui-window .unity-scroller .unity-base-slider__tracker:hover,
+.uitkimgui-window .unity-scroller .unity-scroller__slider:hover .unity-base-slider__tracker,
+.unity-base-dropdown .unity-scroller .unity-base-slider__tracker:hover,
+.unity-base-dropdown .unity-scroller .unity-scroller__slider:hover .unity-base-slider__tracker {
+    background-color: var(--uitkimgui-border);
 }
 
 .uitkimgui-window .unity-scroller .unity-base-slider__dragger,
@@ -34,15 +45,35 @@
     margin-left: 1px;
     border-width: 0;
     border-radius: 0;
-    background-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-button-active);
 }
 
+/* つまみも、既定のテーマが hover で色を変えるので、通常と同じ色を指定する */
 .uitkimgui-window .unity-scroller .unity-base-slider__dragger:hover,
 .unity-base-dropdown .unity-scroller .unity-base-slider__dragger:hover {
-    background-color: var(--uitkimgui-bg-button-hover);
+    background-color: var(--uitkimgui-bg-button-active);
 }
 
 .uitkimgui-window .unity-scroller .unity-base-slider__dragger-border,
 .unity-base-dropdown .unity-scroller .unity-base-slider__dragger-border {
     display: none;
+}
+
+/* 内容が収まると Scroller は無効になり、既定のテーマが薄くするので、通常と同じ色で出す */
+
+.uitkimgui-window .unity-scroller:disabled,
+.uitkimgui-window .unity-scroller:disabled *,
+.unity-base-dropdown .unity-scroller:disabled,
+.unity-base-dropdown .unity-scroller:disabled * {
+    opacity: 1;
+}
+
+.uitkimgui-window .unity-scroller:disabled .unity-base-slider__tracker,
+.unity-base-dropdown .unity-scroller:disabled .unity-base-slider__tracker {
+    background-color: var(--uitkimgui-border);
+}
+
+.uitkimgui-window .unity-scroller:disabled .unity-base-slider__dragger,
+.unity-base-dropdown .unity-scroller:disabled .unity-base-slider__dragger {
+    background-color: var(--uitkimgui-bg-button-active);
 }
