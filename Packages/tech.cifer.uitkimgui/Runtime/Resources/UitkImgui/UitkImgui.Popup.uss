@@ -30,42 +30,38 @@
 
 /* マークは項目の中の .unity-base-dropdown__item-content の子なので、要素の並び順に関わらず左端に置くため、そこを基準に絶対配置する */
 .unity-base-dropdown__item-content {
-    padding-left: 12px;
+    padding-left: 16px;
 }
 
 /* テーマの `:checked` つきの規則 (大きさ・位置・色) に負けないよう、:checked の有無それぞれで、同じ詳細度の規則を書く。
-   チェック記号は、右と下だけに枠線を引いた長方形を、45 度回して描く */
+   見た目は、窓の中の Toggle のチェックボックス (UitkImgui.Controls.uss) に合わせる */
 .unity-base-dropdown__item .unity-base-dropdown__item-content .unity-base-dropdown__checkmark,
 .unity-base-dropdown__item:checked .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
     position: absolute;
-    left: 2px;
+    left: 0;
     top: 50%;
-    width: 5px;
-    height: 9px;
+    width: 12px;
+    height: 12px;
     min-width: 0;
     min-height: 0;
-    max-width: 5px;
-    max-height: 9px;
+    max-width: 12px;
+    max-height: 12px;
     margin: -6px 0 0 0;
     padding: 0;
-    border-width: 0 2px 2px 0;
-    border-color: transparent;
-    background-color: transparent;
+    border-width: 1px;
+    border-radius: 0;
+    border-color: var(--uitkimgui-border);
+    background-color: var(--uitkimgui-bg-input);
     background-image: none;
-    rotate: 45deg;
-}
-
-.unity-base-dropdown__item .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
-    display: none;
 }
 
 /* 選択中の状態は、マークではなく項目の :checked に付く */
 .unity-base-dropdown__item:checked .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
-    display: flex;
     border-color: var(--uitkimgui-bg-button-active);
+    background-color: var(--uitkimgui-bg-button-active);
 }
 
-/* hover の背景が同じ色なので、マークが消えないよう、暗い色にする */
+/* hover の背景が同じ色なので、箱が消えないよう、枠を暗い色にする */
 .unity-base-dropdown__item:checked:hover .unity-base-dropdown__item-content .unity-base-dropdown__checkmark {
     border-color: var(--uitkimgui-bg-popup);
 }
