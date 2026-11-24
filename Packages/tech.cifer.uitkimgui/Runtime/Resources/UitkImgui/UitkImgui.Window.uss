@@ -306,8 +306,13 @@
     white-space: nowrap;
 }
 
-/* 大きさは Dropdown と同じくテーマに任せる。テーマの位置に負けないよう、接頭辞を付ける */
-.uitkimgui-window .uitkimgui-multidropdown__arrow {
+/* 絶対配置の矢印に、値の文字が重ならないよう右を空ける。MultiDropdown のボタンと同じ 20px */
+.uitkimgui-window .unity-base-popup-field__input {
+    padding-right: 20px;
+}
+
+/* 大きさはテーマに任せ、位置だけを Dropdown と MultiDropdown でそろえる。テーマの位置に負けないよう、接頭辞を付ける */
+.uitkimgui-window .unity-base-popup-field__arrow {
     position: absolute;
     right: 4px;
     top: 0;
