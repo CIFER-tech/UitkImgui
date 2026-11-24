@@ -26,6 +26,12 @@
     height: 8px;
 }
 
+/* 既定のテーマは、矢印ボタンの分だけ、スライダーの左右を空ける。ボタンは消しているので、空きも消す */
+.uitkimgui-window .unity-scroller--horizontal .unity-scroller__slider,
+.unity-base-dropdown .unity-scroller--horizontal .unity-scroller__slider {
+    margin: 0;
+}
+
 .uitkimgui-window .unity-scroller .unity-base-slider__tracker,
 .unity-base-dropdown .unity-scroller .unity-base-slider__tracker {
     border-width: 0;
