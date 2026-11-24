@@ -43,18 +43,13 @@
     border-color: var(--uitkimgui-bg-button-active);
 }
 
-/* 薄くはしないので、枠と背景を消して編集できないと見分ける。大きさが変わらないよう、透明にする */
+/* 薄くなるのに加えて、枠と背景を消して編集できないと見分ける。大きさが変わらないよう、透明にする */
 
 .uitkimgui-part:disabled .unity-base-field__input,
 .uitkimgui-part:disabled .unity-base-text-field__input,
 .uitkimgui-part:disabled .unity-base-popup-field__input {
     border-color: transparent;
     background-color: transparent;
-}
-
-/* Dropdown は、選択中の値が見分けにくいので、Button と同じく薄くする */
-.uitkimgui-part:disabled .unity-base-popup-field__input {
-    opacity: var(--uitkimgui-opacity-disabled);
 }
 
 /* Vector の外枠は、中の各欄が背景を持つので塗らず、各欄を同じ幅で横に並べる */
@@ -103,7 +98,6 @@
 .uitkimgui-window .uitkimgui-part:disabled .unity-button,
 .uitkimgui-window .uitkimgui-part:disabled .unity-button:hover {
     background-color: var(--uitkimgui-bg-button);
-    opacity: var(--uitkimgui-opacity-disabled);
 }
 
 /* 選択中の青は残す。ボタン全体が薄くなるので、薄暗い青になる */
@@ -113,7 +107,7 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-/* MultiDropdown の本体ボタンは Dropdown と同じ見た目なので、同じく枠と背景を消す。薄いのは上の Button の規則による */
+/* MultiDropdown の本体ボタンは Dropdown と同じ見た目なので、同じく枠と背景を消す */
 
 .uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input,
 .uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input:hover {
