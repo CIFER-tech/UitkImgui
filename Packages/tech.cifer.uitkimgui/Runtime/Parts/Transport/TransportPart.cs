@@ -56,10 +56,18 @@ namespace UitkImgui
                 {
                     var highest = Mathf.Max(0f, duration);
                     // 長さが縮んだとき、時刻が長さの外に残らないようにする。
-                    // つまみの範囲を縮める前に値を収めておき、つまみが自分で値を丸めて変更イベントを出す (= OnSeek になる) のを防ぐ
+                    // つまみは範囲の外の値を丸めるので、伸びるときは範囲を先に広げ、縮むときは値を先に収める。
+                    // 縮める前に値を収めないと、つまみが自分で値を丸めて変更イベントを出し (= OnSeek になり)、広げる前に値を入れると、元の位置へ戻らない
+                    if (highest > seekSlider.highValue)
+                    {
+                        seekSlider.highValue = highest;
+                    }
                     Value.Value = Mathf.Clamp(Value.Value, 0f, highest);
                     seekSlider.SetValueWithoutNotify(Value.Value);
-                    seekSlider.highValue = highest;
+                    if (highest < seekSlider.highValue)
+                    {
+                        seekSlider.highValue = highest;
+                    }
                     durationTimecode.Show(highest, FrameRate.Value);
                 })
                 .AddTo(Disposables);

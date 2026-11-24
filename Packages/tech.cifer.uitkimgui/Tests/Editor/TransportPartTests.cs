@@ -67,6 +67,14 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void InitialTimeAboveSliderDefaultRangeIsShownOnSeekBar()
+        {
+            var transport = window.AddTransport(60f, 30f, 20f);
+
+            Assert.AreEqual(20f, transport.Root.Q<Slider>("seek").value, "つまみの既定の範囲に丸められた");
+        }
+
+        [Test]
         public void CurrentShowsCurrentAndDurationTimecodes()
         {
             var transport = window.AddTransport(10f, 30f, 1.5f);
