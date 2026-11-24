@@ -259,6 +259,7 @@
 
 .uitkimgui-radio__item {
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
     margin-right: 10px;
 }

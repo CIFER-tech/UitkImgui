@@ -293,6 +293,14 @@
     flex-grow: 0;
 }
 
+/* 既定のテーマのラベルの最小幅 (150px 前後) が、折り返す前の 1 項目の幅を押し広げる */
+.uitkimgui-window .uitkimgui-part__row-toggle .unity-toggle__label,
+.uitkimgui-window .uitkimgui-part__row-toggle .unity-base-field__label {
+    min-width: 0;
+    width: auto;
+    flex-shrink: 0;
+}
+
 .uitkimgui-window .uitkimgui-part__row-toggle .unity-toggle__input {
     margin-right: 4px;
 }
