@@ -78,7 +78,7 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 - Transport は、先頭へ戻る・コマ送り・再生と一時停止・シークバー・タイムコード (`hh:mm:ss:ff`)・速度・ループを 1 つにしたパーツ。`Value` が現在時刻 (秒)。時刻を進めるのは利用側で、部品は進めない。UI の操作で時刻が変わったときだけ `OnSeek` が出るので、毎フレーム `Value` へ書き込んでも、自分の書き込みと区別できる。コマ送りの 1 フレームは `1 / FrameRate` 秒。
 
 ```csharp
-var transport = window.AddTransport(director.duration, 30f);
+var transport = window.AddTransport((float)director.duration, 30f);
 transport.OnSeek.Subscribe(time => { director.time = time; director.Evaluate(); }).AddTo(this);
 transport.IsPlaying.Subscribe(isPlaying =>
 {
