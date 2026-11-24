@@ -109,7 +109,6 @@ namespace UitkImgui
             seekSlider.RegisterCallback<PointerDownEvent>(_ => isScrubbing = true, TrickleDown.TrickleDown);
             seekSlider.RegisterCallback<PointerUpEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
             // 枠の外で離す・隠す・取り消されるときは PointerUp が届かず、つまみが再生に追従しなくなるので、これらでも戻す
-            seekSlider.RegisterCallback<PointerCaptureOutEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
             seekSlider.RegisterCallback<PointerCancelEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
             seekSlider.RegisterCallback<DetachFromPanelEvent>(_ => EndScrubbing());
         }
