@@ -24,6 +24,7 @@
 .uitkimgui-window .unity-scroller--horizontal,
 .unity-base-dropdown .unity-scroller--horizontal {
     height: 8px;
+    margin-bottom: var(--uitkimgui-gap);
 }
 
 /* 既定のテーマは、矢印ボタンの分だけ、スライダーの左右を空ける。ボタンは消しているので、窓の縦バーの上下と同じ間隔 (gap) にする */
