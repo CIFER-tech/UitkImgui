@@ -98,7 +98,6 @@ namespace UitkImgui
             painter.Fill();
         }
 
-        // 矢じりの付く端を空けた円弧にする
         private static void StrokeLoop(Painter2D painter, Vector2 center, float size)
         {
             var radius = size / 2f - 1f;
