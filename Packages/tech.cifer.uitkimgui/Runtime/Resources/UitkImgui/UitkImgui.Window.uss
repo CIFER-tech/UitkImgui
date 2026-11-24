@@ -240,8 +240,12 @@
     align-items: center;
 }
 
-.uitkimgui-part:disabled {
-    opacity: 0.5;
+/* Interactable = false は ReadOnly の意味で、UI の無効ではないので、既定のテーマの薄くする表示を打ち消す。
+   Button だけは、押せないと見分けるため UitkImgui.Controls.uss で薄くする */
+
+.uitkimgui-part:disabled,
+.uitkimgui-part:disabled * {
+    opacity: 1;
 }
 
 .uitkimgui-radio {
@@ -270,6 +274,16 @@
 
 .uitkimgui-radio__item--selected .uitkimgui-radio__mark {
     background-color: var(--uitkimgui-bg-button-active);
+}
+
+/* Toggle と MultiToggle の項目も、同じく薄くして、チェックの青を薄暗い青にする */
+.uitkimgui-part:disabled .unity-toggle {
+    opacity: var(--uitkimgui-opacity-disabled);
+}
+
+/* Button と同じく、押せないと見分けられるよう項目を薄くする。選択中の青は残るので、薄暗い青になる */
+.uitkimgui-part:disabled .uitkimgui-radio__item {
+    opacity: var(--uitkimgui-opacity-disabled);
 }
 
 .uitkimgui-multidropdown {

@@ -17,4 +17,5 @@
     --uitkimgui-band-size: 18px;
     --uitkimgui-bg-band: rgb(20, 20, 24);
     --uitkimgui-gap: 2px;
+    --uitkimgui-opacity-disabled: 0.75;
 }
