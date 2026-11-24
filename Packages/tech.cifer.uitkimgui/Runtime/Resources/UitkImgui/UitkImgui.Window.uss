@@ -306,14 +306,14 @@
     white-space: nowrap;
 }
 
-/* テーマの `.unity-base-popup-field__arrow` に位置と大きさで負けないよう、接頭辞を付ける */
-.uitkimgui-window .uitkimgui-multidropdown__arrow {
+/* 大きさはテーマに任せ、位置だけを Dropdown と MultiDropdown でそろえる。テーマの位置に負けないよう、接頭辞を付ける */
+.uitkimgui-window .unity-base-popup-field__arrow {
     position: absolute;
     right: 4px;
     top: 50%;
-    width: 12px;
-    height: 12px;
-    margin: -6px 0 0 0;
+    margin: 0;
+    /* 高さがテーマ任せなので、margin では中央にできない */
+    translate: 0 -50%;
 }
 
 .uitkimgui-multidropdown__list {

@@ -43,6 +43,11 @@
     border-color: var(--uitkimgui-bg-button-active);
 }
 
+/* Window.uss の絶対配置の矢印に、値の文字が重ならないよう右を空ける。上の `padding` より後に書く */
+.uitkimgui-window .unity-base-popup-field__input {
+    padding-right: 20px;
+}
+
 /* 薄くはしないので、枠と背景を消して編集できないと見分ける。大きさが変わらないよう、透明にする */
 
 .uitkimgui-part:disabled .unity-base-field__input,
