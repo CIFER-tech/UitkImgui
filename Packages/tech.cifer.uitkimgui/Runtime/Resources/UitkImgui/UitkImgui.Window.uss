@@ -306,13 +306,16 @@
     white-space: nowrap;
 }
 
-/* テーマの `.unity-base-popup-field__arrow` に位置と大きさで負けないよう、接頭辞を付ける */
+/* Dropdown と MultiDropdown で矢印の大きさをそろえる。テーマに負けないよう、接頭辞を付ける */
+.uitkimgui-window .unity-base-popup-field__arrow {
+    width: 12px;
+    height: 12px;
+}
+
 .uitkimgui-window .uitkimgui-multidropdown__arrow {
     position: absolute;
     right: 4px;
     top: 50%;
-    width: 12px;
-    height: 12px;
     margin: -6px 0 0 0;
 }
 
