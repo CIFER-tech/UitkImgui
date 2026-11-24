@@ -246,6 +246,11 @@
     opacity: var(--uitkimgui-opacity-disabled);
 }
 
+/* Foldout の中の部品は、外側がすでに薄くしているので、重ねて薄くしない */
+.uitkimgui-part:disabled .uitkimgui-part {
+    opacity: 1;
+}
+
 .uitkimgui-radio {
     flex-direction: row;
     flex-wrap: wrap;
