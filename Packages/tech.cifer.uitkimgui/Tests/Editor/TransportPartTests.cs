@@ -25,6 +25,9 @@ namespace UitkImgui.Tests
         [TestCase(3661.5f, 30f, "01:01:01:15")]
         [TestCase(2f, 24f, "00:00:02:00")]
         [TestCase(-1f, 30f, "00:00:00:00")]
+        [TestCase(1.5f, 29.97f, "00:00:01:15")]
+        [TestCase(5f, 0f, "00:00:05:00")]
+        [TestCase(400000f, 30f, "111:06:40:00")]
         public void TimecodeSplitsSecondsAndFrames(float seconds, float frameRate, string expected)
         {
             Assert.AreEqual(expected, TimecodeView.Format(seconds, frameRate));
