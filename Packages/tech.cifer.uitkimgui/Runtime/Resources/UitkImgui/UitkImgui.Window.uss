@@ -231,10 +231,6 @@
     flex-wrap: wrap;
 }
 
-.uitkimgui-part__row-toggle {
-    margin-right: 8px;
-}
-
 .uitkimgui-part__header {
     flex-direction: row;
     align-items: center;
@@ -257,7 +253,7 @@
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
-    margin-right: 10px;
+    margin-right: 16px;
 }
 
 .uitkimgui-radio__mark {
