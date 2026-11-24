@@ -394,3 +394,65 @@
 .uitkimgui-window .unity-scroller .unity-scroller__slider .unity-base-slider__dragger {
     width: 6px;
 }
+
+/* Transport: 1 行目にシークバー、2 行目に操作を並べる。部品の既定 (横並び) を縦に直す */
+
+.uitkimgui-window .uitkimgui-transport {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.uitkimgui-window .uitkimgui-transport .uitkimgui-part__input {
+    flex-grow: 0;
+}
+
+.uitkimgui-transport__controls {
+    flex-direction: row;
+    align-items: center;
+}
+
+/* 部品の共通のボタン (Window.uss) と同じく、クラスを足して `.unity-button` の規則に勝つ */
+.uitkimgui-window .unity-button.uitkimgui-transport__button {
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: var(--uitkimgui-row-height);
+    height: var(--uitkimgui-row-height);
+    margin: 0 2px 0 0;
+    padding: 0;
+}
+
+.uitkimgui-window .unity-button.uitkimgui-transport__button:active {
+    background-color: var(--uitkimgui-bg-button-pressed);
+}
+
+.uitkimgui-window .unity-button.uitkimgui-transport__button.uitkimgui-part__row-button--selected,
+.uitkimgui-window .unity-button.uitkimgui-transport__button.uitkimgui-part__row-button--selected:hover {
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
+.uitkimgui-transport__icon {
+    flex-grow: 1;
+    color: var(--uitkimgui-text);
+}
+
+.uitkimgui-transport__time,
+.uitkimgui-transport__timecode {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.uitkimgui-transport__time {
+    margin: 0 4px;
+}
+
+.uitkimgui-window .uitkimgui-transport__separator {
+    color: var(--uitkimgui-text-dim);
+}
+
+.uitkimgui-transport__speed {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 48px;
+    margin: 0 2px 0 4px;
+}

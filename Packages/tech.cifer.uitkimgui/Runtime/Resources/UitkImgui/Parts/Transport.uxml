@@ -1,0 +1,16 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="part" class="uitkimgui-part uitkimgui-transport">
+        <ui:Slider name="seek" class="uitkimgui-part__input" />
+        <ui:VisualElement name="controls" class="uitkimgui-transport__controls">
+            <ui:Button name="toStart" class="uitkimgui-transport__button" />
+            <ui:Button name="stepBack" class="uitkimgui-transport__button" />
+            <ui:Button name="play" class="uitkimgui-transport__button" />
+            <ui:Button name="stepForward" class="uitkimgui-transport__button" />
+            <ui:VisualElement name="current" class="uitkimgui-transport__time" />
+            <ui:Label text="/" class="uitkimgui-transport__separator" />
+            <ui:VisualElement name="duration" class="uitkimgui-transport__time" />
+            <ui:DropdownField name="speed" class="uitkimgui-transport__speed" />
+            <ui:Button name="loop" class="uitkimgui-transport__button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
