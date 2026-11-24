@@ -48,7 +48,7 @@
     background-color: var(--uitkimgui-border);
 }
 
-/* 線とつまみは、縦バーでは幅、横バーでは高さが細い。どちらも、線とつまみがバーの中央に来るように置く (8px のバーに、つまみ 6px と線 2px) */
+/* 線とつまみは、縦バーでは幅、横バーでは高さが細い。どちらも、線とつまみがバーの中央に来るように置く */
 .uitkimgui-window .unity-scroller--vertical .unity-base-slider__tracker,
 .unity-base-dropdown .unity-scroller--vertical .unity-base-slider__tracker {
     width: 2px;
