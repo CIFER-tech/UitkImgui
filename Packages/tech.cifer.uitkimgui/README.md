@@ -80,7 +80,7 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 ```csharp
 var transport = window.AddTransport((float)director.duration, 30f);
 transport.OnSeek.Subscribe(time => { director.time = time; director.Evaluate(); }).AddTo(this);
-transport.IsPlaying.Subscribe(isPlaying =>
+transport.IsPlaying.Skip(1).Subscribe(isPlaying =>
 {
     if (isPlaying)
     {
