@@ -32,7 +32,7 @@ namespace UitkImgui
                 })
                 .AddTo(Disposables);
             Value.Subscribe(_ => ShowSelection()).AddTo(Disposables);
-            BindCurrent(Value.CombineLatest(Options, (indices, names) => OptionNames.Pick(names, indices)));
+            BindCurrent(() => OptionNames.Pick(Options.Value, Value.Value), Value.AsUnitObservable(), Options.AsUnitObservable());
             Current.Subscribe(names => header.text = names.Count > 0 ? string.Join(", ", names) : NoneText)
                 .AddTo(Disposables);
             Disposable.Create(listOverlay.Close).AddTo(Disposables);

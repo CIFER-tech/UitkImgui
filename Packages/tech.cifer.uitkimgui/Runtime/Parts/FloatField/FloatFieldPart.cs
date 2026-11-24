@@ -11,7 +11,7 @@ namespace UitkImgui
             var field = Root.Q<FloatField>("input");
             BindField(field);
             field.AddManipulator(NumberDragManipulator.ForFloat(field));
-            BindCurrent(Value.Select(value => value.ToString("0.###", CultureInfo.InvariantCulture)));
+            BindCurrent(() => Value.Value.ToString("0.###", CultureInfo.InvariantCulture), Value.AsUnitObservable());
         }
     }
 }

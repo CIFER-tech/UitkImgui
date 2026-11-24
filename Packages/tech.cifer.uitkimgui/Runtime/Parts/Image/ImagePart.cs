@@ -10,7 +10,7 @@ namespace UitkImgui
         {
             var image = Root.Q<Image>("input");
             Value.Subscribe(texture => image.image = texture).AddTo(Disposables);
-            BindCurrent(Value.Select(texture => texture != null ? texture.name : string.Empty));
+            BindCurrent(() => Value.Value != null ? Value.Value.name : string.Empty, Value.AsUnitObservable());
         }
     }
 }

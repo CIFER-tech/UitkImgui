@@ -10,7 +10,7 @@ namespace UitkImgui
             var field = Root.Q<IntegerField>("input");
             BindField(field);
             field.AddManipulator(NumberDragManipulator.ForInt(field));
-            BindCurrent(Value.Select(value => value.ToString()));
+            BindCurrent(() => Value.Value.ToString(), Value.AsUnitObservable());
         }
     }
 }

@@ -42,8 +42,7 @@ namespace UitkImgui
                 })
                 .AddTo(Disposables);
             BindField(slider);
-            // 範囲に収める入れ子の通知で、古い値があとから届くので、通知された値ではなく今の Value から作る
-            BindCurrent(Value.Select(_ => Value.Value.ToString("0.###", CultureInfo.InvariantCulture)));
+            BindCurrent(() => Value.Value.ToString("0.###", CultureInfo.InvariantCulture), Value.AsUnitObservable());
         }
     }
 }

@@ -26,7 +26,7 @@ namespace UitkImgui
             }
 
             Value.Subscribe(ShowColor).AddTo(Disposables);
-            BindCurrent(Value.Select(color => "#" + ColorUtility.ToHtmlStringRGBA(color)));
+            BindCurrent(() => "#" + ColorUtility.ToHtmlStringRGBA(Value.Value), Value.AsUnitObservable());
         }
 
         private Color ReadChannels()

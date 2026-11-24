@@ -50,8 +50,7 @@ namespace UitkImgui
             Value.Subscribe(_ => ShowFieldValues()).AddTo(Disposables);
             lowerField.RegisterValueChangedCallback(changeEvent => SetValueFromField(changeEvent.newValue, Value.Value.y));
             upperField.RegisterValueChangedCallback(changeEvent => SetValueFromField(Value.Value.x, changeEvent.newValue));
-            // 範囲に収める入れ子の通知で、古い値があとから届くので、通知された値ではなく今の Value から作る
-            BindCurrent(Value.Select(_ => FormattableString.Invariant($"{Value.Value.x:0.###} - {Value.Value.y:0.###}")));
+            BindCurrent(() => FormattableString.Invariant($"{Value.Value.x:0.###} - {Value.Value.y:0.###}"), Value.AsUnitObservable());
         }
 
         // 範囲の外の数値を入力されて Value が変わらないときは、Value が流れず、欄だけが入力のまま残る
