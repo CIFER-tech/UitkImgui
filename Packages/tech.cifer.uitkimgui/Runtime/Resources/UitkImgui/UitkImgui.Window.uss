@@ -276,6 +276,11 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
+/* MultiToggle の項目も、同じく薄くして、チェックの青を薄暗い青にする */
+.uitkimgui-part:disabled .uitkimgui-part__row-toggle {
+    opacity: 0.5;
+}
+
 /* Button と同じく、押せないと見分けられるよう項目を薄くする。選択中の青は残るので、薄暗い青になる */
 .uitkimgui-part:disabled .uitkimgui-radio__item {
     opacity: 0.5;
