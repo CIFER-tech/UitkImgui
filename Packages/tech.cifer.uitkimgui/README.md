@@ -80,7 +80,17 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 ```csharp
 var transport = window.AddTransport(director.duration, 30f);
 transport.OnSeek.Subscribe(time => { director.time = time; director.Evaluate(); }).AddTo(this);
-transport.IsPlaying.Subscribe(isPlaying => { if (isPlaying) director.Play(); else director.Pause(); }).AddTo(this);
+transport.IsPlaying.Subscribe(isPlaying =>
+{
+    if (isPlaying)
+    {
+        director.Play();
+    }
+    else
+    {
+        director.Pause();
+    }
+}).AddTo(this);
 Observable.EveryUpdate().Subscribe(_ => transport.Value.Value = (float)director.time).AddTo(this);
 ```
 
