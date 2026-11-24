@@ -85,18 +85,48 @@ public sealed class UitkImguiSample : MonoBehaviour
     {
         var window = UI.AddWindow("Basic", "Interactable");
 
-        window.AddHeader("Interactable = false");
-        window.AddTextField("Name", "Camera").Interactable.Value = false;
-        window.AddFloatField("Float", 1.5f).Interactable.Value = false;
-        window.AddSlider("Value", 0f, 100f, 40f).Interactable.Value = false;
-        window.AddToggle("Auto").Interactable.Value = false;
-        window.AddDropdown("Mode", Modes).Interactable.Value = false;
-        window.AddButton("Reset").Interactable.Value = false;
-
+        var interactable = window.AddToggle("Interactable", false);
         window.AddSeparator();
-        window.AddHeader("Interactable = true");
-        window.AddTextField("Name", "Camera");
-        window.AddSlider("Value", 0f, 100f, 40f);
+
+        var foldout = window.AddFoldout("Foldout", isExpanded: true);
+        foldout.AddTextField("Text", "Inside");
+
+        var parts = new UIPart[]
+        {
+            window.AddButton("Button"),
+            window.AddButtonRow(Modes),
+            window.AddSelectButtons("Single", Modes),
+            window.AddMultiSelectButtons("Multi", Modes),
+            window.AddMultiToggle("Toggles", Modes),
+            window.AddRadio("Radio", Modes),
+            window.AddDropdown("Dropdown", Modes),
+            window.AddMultiDropdown("Multi Dropdown", Modes),
+            window.AddToggle("Toggle"),
+            window.AddTextField("Text", "Camera"),
+            window.AddIntField("Int", 1),
+            window.AddFloatField("Float", 1.5f),
+            window.AddSlider("Slider", 0f, 100f, 40f),
+            window.AddIntSlider("Int Slider", 0, 10, 3),
+            window.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f)),
+            window.AddIntRangeSlider("Int Range", 0, 10, new Vector2Int(2, 8)),
+            window.AddVector2("Vector2", new Vector2(1f, 2f)),
+            window.AddVector3("Vector3", new Vector3(1f, 2f, 3f)),
+            window.AddVector4("Vector4", new Vector4(1f, 2f, 3f, 4f)),
+            window.AddColor("Color", Color.cyan),
+            window.AddAnimationCurve("Curve", AnimationCurve.EaseInOut(0f, 0f, 1f, 1f)),
+            window.AddProgressBar("Progress", 0f, 1f),
+            window.AddImage("Image", Texture2D.whiteTexture),
+            window.AddLog(10),
+            foldout,
+        };
+
+        interactable.Value.Subscribe(isInteractable =>
+        {
+            foreach (var part in parts)
+            {
+                part.Interactable.Value = isInteractable;
+            }
+        }).AddTo(this);
     }
 
     private void BuildDisplayWindow()

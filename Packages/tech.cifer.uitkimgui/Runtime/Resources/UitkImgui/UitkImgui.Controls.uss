@@ -43,6 +43,16 @@
     border-color: var(--uitkimgui-bg-button-active);
 }
 
+/* 薄くはしないので、枠と背景を消して編集できないと見分ける。大きさが変わらないよう、透明にする */
+
+.uitkimgui-part:disabled .unity-base-field__input,
+.uitkimgui-part:disabled .unity-base-text-field__input,
+.uitkimgui-part:disabled .unity-base-popup-field__input {
+    border-color: transparent;
+    background-color: transparent;
+    opacity: 1;
+}
+
 /* Vector の外枠は、中の各欄が背景を持つので塗らず、各欄を同じ幅で横に並べる */
 
 .uitkimgui-window .unity-composite-field__input {
@@ -80,6 +90,24 @@
 .uitkimgui-window .unity-button:hover,
 .uitkimgui-status-bar .unity-button:hover {
     background-color: var(--uitkimgui-bg-button-hover);
+}
+
+/* 無効でも :hover は付くので、ホバーで色が変わらないよう、通常の色に戻す。詳細度で hover に勝つ */
+
+.uitkimgui-window .unity-button:disabled,
+.uitkimgui-window .unity-button:disabled:hover,
+.uitkimgui-window .uitkimgui-part:disabled .unity-button,
+.uitkimgui-window .uitkimgui-part:disabled .unity-button:hover {
+    background-color: var(--uitkimgui-bg-button);
+    opacity: 0.5;
+}
+
+/* MultiDropdown の本体ボタンは Input と同じ見た目なので、Input と同じく枠と背景を消す */
+
+.uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input,
+.uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input:hover {
+    border-color: transparent;
+    background-color: transparent;
 }
 
 .uitkimgui-window .unity-toggle,
