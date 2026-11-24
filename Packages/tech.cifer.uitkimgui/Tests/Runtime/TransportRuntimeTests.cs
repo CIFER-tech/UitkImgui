@@ -81,6 +81,25 @@ namespace UitkImgui.Tests
             Assert.IsFalse(transport.IsPlaying.Value, "一時停止にならない");
         }
 
+        [UnityTest]
+        public IEnumerator OnSeekIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
+        {
+            var duration = new ReactiveProperty<float>(10f);
+            var window = UI.AddWindow("Transport", "Window");
+            var transport = window.AddTransport(duration, 30f, 8f);
+            var seeks = new List<float>();
+            transport.OnSeek.Subscribe(seeks.Add);
+            yield return null;
+
+            duration.Value = 5f;
+            Assert.AreEqual(5f, transport.Value.Value, "長さが縮んでも時刻が収まらない");
+
+            transport.Value.Value = 0f;
+            Click(transport.Root.Q<Button>("stepBack"));
+
+            CollectionAssert.IsEmpty(seeks, "利用側の変更や、動かないコマ送りで OnSeek が出た");
+        }
+
         private static TransportPart CreateTransport(out List<float> seeks, float initialTime = 0f)
         {
             var window = UI.AddWindow("Transport", "Window");
