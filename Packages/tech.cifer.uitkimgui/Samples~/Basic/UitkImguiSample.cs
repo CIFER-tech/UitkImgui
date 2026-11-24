@@ -143,7 +143,9 @@ public sealed class UitkImguiSample : MonoBehaviour
             .Where(_ => transport.IsPlaying.Value)
             .Subscribe(_ =>
             {
-                var time = transport.Value.Value + Time.deltaTime * transport.Speed.Value;
+                // 終端で止まったあとに再生を押したときは、先頭からやり直す
+                var start = transport.Value.Value >= transport.Duration.Value ? 0f : transport.Value.Value;
+                var time = start + Time.deltaTime * transport.Speed.Value;
                 var isEnded = time >= transport.Duration.Value;
                 transport.Value.Value = transport.IsLooping.Value ? Mathf.Repeat(time, transport.Duration.Value) : time;
                 transport.IsPlaying.Value = !isEnded || transport.IsLooping.Value;
