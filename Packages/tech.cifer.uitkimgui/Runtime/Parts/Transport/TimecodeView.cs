@@ -43,11 +43,12 @@ namespace UitkImgui
             ShowField(3, frames);
         }
 
-        // ff は、1 秒の中でのフレーム番号。フレームレートが小数のときは、近い整数のフレーム数で数える
+        // ff は、1 秒の中でのフレーム番号。フレームレートが小数でも、コマ送りと同じ 1 / frameRate 秒の格子でフレームを数え、
+        // 桁は近い整数のフレーム数で区切る (ドロップフレームは扱わない)
         private static void Split(float seconds, float frameRate, out int hours, out int minutes, out int secondsPart, out int frames)
         {
             var framesPerSecond = Mathf.Max(1, Mathf.RoundToInt(frameRate));
-            var totalFrames = Mathf.Max(0, Mathf.RoundToInt(seconds * framesPerSecond));
+            var totalFrames = Mathf.Max(0, Mathf.RoundToInt(seconds * Mathf.Max(frameRate, 1f)));
             var totalSeconds = totalFrames / framesPerSecond;
             frames = totalFrames % framesPerSecond;
             secondsPart = totalSeconds % 60;
