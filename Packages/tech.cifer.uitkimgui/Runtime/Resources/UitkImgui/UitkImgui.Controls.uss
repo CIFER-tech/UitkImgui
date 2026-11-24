@@ -50,7 +50,12 @@
 .uitkimgui-part:disabled .unity-base-popup-field__input {
     border-color: transparent;
     background-color: transparent;
-    opacity: 1;
+    opacity: 0.5;
+}
+
+/* Dropdown は、選択中の値が見分けにくいので、Button と同じく薄くする */
+.uitkimgui-part:disabled .unity-base-popup-field__input {
+    opacity: 0.5;
 }
 
 /* Vector の外枠は、中の各欄が背景を持つので塗らず、各欄を同じ幅で横に並べる */
@@ -109,7 +114,7 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-/* MultiDropdown の本体ボタンは Input と同じ見た目なので、Input と同じく枠と背景を消す */
+/* MultiDropdown の本体ボタンは Dropdown と同じ見た目なので、同じく枠と背景を消して薄くする */
 
 .uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input,
 .uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input:hover {
