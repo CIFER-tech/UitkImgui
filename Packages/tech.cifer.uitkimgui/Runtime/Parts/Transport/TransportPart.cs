@@ -89,17 +89,24 @@ namespace UitkImgui
             // 範囲を変えたときの丸めでも変更イベントが出るので、時刻が変わらないものは操作として扱わない
             seekSlider.RegisterValueChangedCallback(changeEvent =>
             {
-                if (!Mathf.Approximately(changeEvent.newValue, Value.Value))
+                if (changeEvent.newValue != Value.Value)
                 {
                     SeekTo(changeEvent.newValue);
                 }
             });
             seekSlider.RegisterCallback<PointerDownEvent>(_ => isScrubbing = true, TrickleDown.TrickleDown);
-            seekSlider.RegisterCallback<PointerUpEvent>(_ => isScrubbing = false, TrickleDown.TrickleDown);
+            seekSlider.RegisterCallback<PointerUpEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
             // 枠の外で離す・隠す・取り消されるときは PointerUp が届かず、つまみが再生に追従しなくなるので、これらでも戻す
-            seekSlider.RegisterCallback<PointerCaptureOutEvent>(_ => isScrubbing = false, TrickleDown.TrickleDown);
-            seekSlider.RegisterCallback<PointerCancelEvent>(_ => isScrubbing = false, TrickleDown.TrickleDown);
-            seekSlider.RegisterCallback<DetachFromPanelEvent>(_ => isScrubbing = false);
+            seekSlider.RegisterCallback<PointerCaptureOutEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
+            seekSlider.RegisterCallback<PointerCancelEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
+            seekSlider.RegisterCallback<DetachFromPanelEvent>(_ => EndScrubbing());
+        }
+
+        // 操作中に利用側が書いた時刻は、つまみへ写していないので、終わったときに合わせる
+        private void EndScrubbing()
+        {
+            isScrubbing = false;
+            seekSlider.SetValueWithoutNotify(Value.Value);
         }
 
         private void BindButtons()
@@ -156,7 +163,7 @@ namespace UitkImgui
         {
             var before = Value.Value;
             Value.Value = time;
-            if (!Mathf.Approximately(Value.Value, before))
+            if (Value.Value != before)
             {
                 seekSubject.OnNext(Value.Value);
             }
