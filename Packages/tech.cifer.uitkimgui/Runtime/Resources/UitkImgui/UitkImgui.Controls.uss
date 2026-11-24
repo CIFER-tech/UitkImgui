@@ -50,7 +50,6 @@
 .uitkimgui-part:disabled .unity-base-popup-field__input {
     border-color: transparent;
     background-color: transparent;
-    opacity: 0.5;
 }
 
 /* Dropdown は、選択中の値が見分けにくいので、Button と同じく薄くする */
@@ -120,6 +119,7 @@
 .uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input:hover {
     border-color: transparent;
     background-color: transparent;
+    opacity: 0.5;
 }
 
 .uitkimgui-window .unity-toggle,
