@@ -62,7 +62,7 @@ namespace UitkImgui.Tests
 
             transport.Value.Value = 2.5f;
 
-            Assert.AreEqual(2.5f, transport.Root.Q<Slider>("seek").value, "シークバーに反映されない");
+            Assert.AreEqual(2.5f, transport.Root.Q<Slider>("seek").value, "シークバに反映されない");
             Assert.AreEqual(0, seekCount, "利用側の書き込みで OnSeek が出た");
         }
 
