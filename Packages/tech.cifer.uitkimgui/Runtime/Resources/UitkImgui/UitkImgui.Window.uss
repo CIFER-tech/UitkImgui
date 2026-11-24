@@ -276,6 +276,11 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
+/* Button と同じく、押せないと見分けられるよう項目を薄くする。選択中の青は残るので、薄暗い青になる */
+.uitkimgui-part:disabled .uitkimgui-radio__item {
+    opacity: 0.5;
+}
+
 .uitkimgui-multidropdown {
     flex-direction: column;
     align-items: stretch;

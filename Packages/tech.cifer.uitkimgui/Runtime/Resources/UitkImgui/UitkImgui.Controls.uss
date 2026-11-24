@@ -102,6 +102,13 @@
     opacity: 0.5;
 }
 
+/* 選択中の青は残す。ボタン全体が薄くなるので、薄暗い青になる */
+
+.uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__row-button--selected,
+.uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__row-button--selected:hover {
+    background-color: var(--uitkimgui-bg-button-active);
+}
+
 /* MultiDropdown の本体ボタンは Input と同じ見た目なので、Input と同じく枠と背景を消す */
 
 .uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input,
