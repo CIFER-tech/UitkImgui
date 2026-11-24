@@ -22,25 +22,25 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 稼働時間は_時_分_秒_の_2_桁で表す()
+        public void UptimeUsesTwoDigitHoursMinutesSeconds()
         {
             Assert.AreEqual("Up 01:01:01", StatusBarFormat.Uptime(3661d));
         }
 
         [Test]
-        public void 稼働時間は_24_時間を超えても時間の桁を増やす()
+        public void UptimeAddsHourDigitsBeyondTwentyFourHours()
         {
             Assert.AreEqual("Up 100:00:00", StatusBarFormat.Uptime(100d * 3600d));
         }
 
         [Test]
-        public void 時刻は_HH_mm_ss_で表す()
+        public void ClockUsesHhMmSsFormat()
         {
             Assert.AreEqual("09:05:03", StatusBarFormat.Clock(new DateTime(2026, 11, 21, 9, 5, 3)));
         }
 
         [Test]
-        public void Tick_は時刻と稼働時間を更新する()
+        public void TickUpdatesClockAndUptime()
         {
             statusBar.Tick(new DateTime(2026, 11, 21, 14, 30, 59), 125d, 0.016f);
 
@@ -49,7 +49,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 時刻は_60_秒の倍数のあいだ_Tick_がなくても更新する()
+        public void ClockStillUpdatesAtMultiplesOfSixtySecondsWithoutTick()
         {
             statusBar.Tick(new DateTime(2026, 11, 21, 10, 0, 5), 0d, 0.016f);
 
@@ -59,7 +59,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void FPS_は_0_5_秒たってから整数で出す()
+        public void FpsShowsIntegerAfterHalfSecond()
         {
             var now = new DateTime(2026, 11, 21, 14, 30, 59);
 
@@ -73,7 +73,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void ユーザの要素は組み込みの要素の後ろへ並ぶ()
+        public void UserElementsFollowBuiltInElements()
         {
             var user = statusBar.AddLabel("User");
 
@@ -81,7 +81,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 組み込みの要素は_Visible_で消せる()
+        public void BuiltInElementsCanBeHiddenWithVisible()
         {
             statusBar.Fps.Visible.Value = false;
 

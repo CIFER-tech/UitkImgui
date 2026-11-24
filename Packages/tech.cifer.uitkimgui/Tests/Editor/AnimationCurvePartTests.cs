@@ -6,7 +6,7 @@ namespace UitkImgui.Tests
     public sealed class AnimationCurvePartTests
     {
         [Test]
-        public void Current_はキーの数を表す()
+        public void CurrentShowsKeyCount()
         {
             using var window = new UIWindow("Test", "Curve", 0);
 
@@ -16,7 +16,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 同じカーブを書き換えたあと_Refresh_で_Current_が更新される()
+        public void RefreshUpdatesCurrentAfterMutatingSameCurve()
         {
             using var window = new UIWindow("Test", "Curve", 0);
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
@@ -29,7 +29,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Value_に新しいカーブを入れると_Current_が更新される()
+        public void CurrentUpdatesWhenValueGetsNewCurve()
         {
             using var window = new UIWindow("Test", "Curve", 0);
             var part = window.AddAnimationCurve("Curve", AnimationCurve.Linear(0f, 0f, 1f, 1f));
@@ -40,7 +40,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void カーブが_null_でも_Current_は_0_keys()
+        public void CurrentIsZeroKeysForNullCurve()
         {
             using var window = new UIWindow("Test", "Curve", 0);
 

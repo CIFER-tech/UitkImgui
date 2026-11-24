@@ -21,7 +21,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Key_はスラッシュを含む名前でも別のウィンドウを区別する()
+        public void KeyDistinguishesWindowsEvenWithSlashInNames()
         {
             using var first = new UIWindow("a/b", "c", 0);
             using var second = new UIWindow("a", "b/c", 0);
@@ -30,7 +30,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void SetBounds_は最小サイズより小さい値を丸める()
+        public void SetBoundsClampsSizeBelowMinimum()
         {
             window.SetBounds(new Rect(10f, 20f, 1f, 1f));
 
@@ -38,7 +38,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void IsVisible_を_false_にするとウィンドウが非表示になる()
+        public void IsVisibleFalseHidesWindow()
         {
             window.IsVisible.Value = false;
 

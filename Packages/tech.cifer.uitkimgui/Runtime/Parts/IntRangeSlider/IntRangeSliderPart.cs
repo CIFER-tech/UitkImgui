@@ -57,7 +57,7 @@ namespace UitkImgui
 
         // MinMaxSlider は float なので、整数へ丸める。
         // バーを丸ごと動かしたとき、両端を別々に丸めると幅が 1 ずれるので、幅が同じなら、下限だけ丸めて幅を保つ
-        private void SetValueFromSlider(Vector2 sliderValue)
+        internal void SetValueFromSlider(Vector2 sliderValue)
         {
             var lower = Mathf.RoundToInt(sliderValue.x);
             var currentWidth = Value.Value.y - Value.Value.x;
@@ -67,7 +67,7 @@ namespace UitkImgui
         }
 
         // 範囲の外の数値を入力されて Value が変わらないときは、Value が流れず、UI だけが入力のまま残る
-        private void SetValueFromUi(int lower, int upper)
+        internal void SetValueFromUi(int lower, int upper)
         {
             Value.Value = ClampToOrder(lower, upper);
             ShowValue();

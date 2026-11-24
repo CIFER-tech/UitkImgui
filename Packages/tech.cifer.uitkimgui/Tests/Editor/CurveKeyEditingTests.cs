@@ -6,7 +6,7 @@ namespace UitkImgui.Tests
     public sealed class CurveKeyEditingTests
     {
         [Test]
-        public void MoveKey_は元のカーブを書き換えない()
+        public void MoveKeyDoesNotMutateOriginalCurve()
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
@@ -17,7 +17,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MoveKey_で隣のキーを追い越すと_番号が入れ替わる()
+        public void MoveKeyPastNeighborSwapsIndex()
         {
             var curve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(1f, 1f), new Keyframe(2f, 2f));
 
@@ -28,7 +28,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MoveKey_は隣のキーと同じ_time_へは動かず_value_だけ変わる()
+        public void MoveKeyOntoNeighborTimeChangesOnlyValue()
         {
             var curve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(1f, 1f), new Keyframe(2f, 2f));
 
@@ -41,7 +41,7 @@ namespace UitkImgui.Tests
 
         [TestCase(float.NaN)]
         [TestCase(float.PositiveInfinity)]
-        public void MoveKey_は有限でない_time_と_value_を無視して_元の値を保つ(float nonFinite)
+        public void MoveKeyIgnoresNonFiniteTimeAndValue(float nonFinite)
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 2f);
 
@@ -52,7 +52,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void AddKey_は指定した_time_と_value_にキーを足す()
+        public void AddKeyAddsAtGivenTimeAndValue()
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
@@ -65,7 +65,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void AddKey_はキーのある_time_には足さず_newIndex_が_負になる()
+        public void AddKeyAtExistingTimeReturnsNegativeIndex()
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
@@ -76,7 +76,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void AddKey_は他のキーに近すぎる_time_には足さない()
+        public void AddKeyRejectsTimeTooCloseToOtherKeys()
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
@@ -89,7 +89,7 @@ namespace UitkImgui.Tests
         [TestCase(float.NaN, 0.5f)]
         [TestCase(0.5f, float.NaN)]
         [TestCase(float.PositiveInfinity, 0.5f)]
-        public void AddKey_は有限でない_time_と_value_には足さない(float time, float value)
+        public void AddKeyRejectsNonFiniteTimeAndValue(float time, float value)
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
@@ -100,7 +100,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void RemoveKey_はキーを減らす()
+        public void RemoveKeyDecreasesKeyCount()
         {
             var curve = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(1f, 1f), new Keyframe(2f, 2f));
 
@@ -110,7 +110,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void CanRemoveKey_は_3_キー以上のときだけ_true()
+        public void CanRemoveKeyIsTrueOnlyWithThreeOrMoreKeys()
         {
             var twoKeys = AnimationCurve.Linear(0f, 0f, 1f, 1f);
             var threeKeys = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(1f, 1f), new Keyframe(2f, 2f));
@@ -120,7 +120,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void RemoveKey_は_2_キーより減らさない()
+        public void RemoveKeyKeepsAtLeastTwoKeys()
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
@@ -131,7 +131,7 @@ namespace UitkImgui.Tests
 
         [TestCase(float.NaN)]
         [TestCase(float.PositiveInfinity)]
-        public void SetTangent_は有限でない傾きを無視して_元の傾きを保つ(float nonFinite)
+        public void SetTangentIgnoresNonFiniteSlope(float nonFinite)
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
             var beforeOutTangent = curve[0].outTangent;
@@ -142,7 +142,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void SetTangent_は連動のとき_入る側と出る側を同じ傾きにする()
+        public void SetTangentLinkedSetsBothSides()
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
@@ -153,7 +153,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void SetTangent_は連動しないとき_反対側を変えない()
+        public void SetTangentUnlinkedKeepsOtherSide()
         {
             var curve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
             var beforeInTangent = curve[1].inTangent;

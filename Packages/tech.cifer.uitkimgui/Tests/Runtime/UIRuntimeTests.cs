@@ -53,7 +53,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator AddWindow_はレイアウトされたウィンドウを作る()
+        public IEnumerator AddWindowCreatesLaidOutWindow()
         {
             var window = UI.AddWindow("Smoke", "Window");
             window.AddLabel("日本語のラベル");
@@ -73,7 +73,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator Log_は行を足し続けても_末尾までスクロールする()
+        public IEnumerator LogScrollsToEndWhileLinesKeepComing()
         {
             var window = UI.AddWindow("Smoke", "Log");
             var log = window.AddLog(100);
@@ -94,7 +94,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator ジャンルのボタンは_回した文字の長さに合わせた高さになる()
+        public IEnumerator GenreButtonHeightMatchesRotatedTextLength()
         {
             var window = UI.AddWindow("LongGenreName", "Window");
             yield return null;
@@ -108,7 +108,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator 切り替えのキーで_UI_が隠れ_もう一度押すと戻る()
+        public IEnumerator ToggleKeyHidesUiAndPressingAgainRestoresIt()
         {
             UI.AddWindow("Key", "Window");
             var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
@@ -123,7 +123,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator 割り当てを上書きすると_別のキーで切り替わる()
+        public IEnumerator OverridingBindingTogglesWithOtherKey()
         {
             UI.AddWindow("Key", "Rebind");
             UI.ToggleAction.ApplyBindingOverride("<Keyboard>/f1");
@@ -139,7 +139,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator Input_System_のマウスで_閉じるボタンを押せる()
+        public IEnumerator CloseButtonCanBePressedWithInputSystemMouse()
         {
             var window = UI.AddWindow("Mouse", "Window");
             var mouse = AddDevice<Mouse>();
@@ -162,7 +162,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator 隠したあとは_入力欄にフォーカスが残っていても_キーで戻せる()
+        public IEnumerator AfterHidingKeyRestoresEvenIfInputFieldKeepsFocus()
         {
             var window = UI.AddWindow("Key", "Hidden");
             var textField = window.AddTextField("Name", "Camera");
@@ -180,7 +180,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator 隠すと_入力欄のフォーカスが外れる()
+        public IEnumerator HidingBlursFocusedInputField()
         {
             var window = UI.AddWindow("Key", "Blur");
             var textField = window.AddTextField("Name", "Camera");
@@ -195,7 +195,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator 文字の入力中は_切り替えのキーで隠れない()
+        public IEnumerator ToggleKeyDoesNotHideWhileTypingText()
         {
             var window = UI.AddWindow("Key", "Typing");
             var textField = window.AddTextField("Name", "Camera");
@@ -212,7 +212,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator 数値の欄は_左ドラッグで増え_右ドラッグでは_10_分の_1_で増える()
+        public IEnumerator NumberFieldIncreasesWithLeftButtonDragAndByOneTenthWithRightButtonDrag()
         {
             var window = UI.AddWindow("Drag", "Window");
             var leftPart = window.AddFloatField("Left", 0f);
@@ -228,7 +228,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator 動かさずに離しただけなら_値は変わらない()
+        public IEnumerator ReleasingWithoutMovingKeepsValue()
         {
             var window = UI.AddWindow("Drag", "Click");
             var part = window.AddIntField("Count", 5);
@@ -291,6 +291,21 @@ namespace UitkImgui.Tests
             yield return null;
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator IntRangeSliderControlsUpdateValue()
+        {
+            var window = UI.AddWindow("Range", "Window");
+            var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
+            yield return null;
+            yield return null;
+
+            range.Root.Q<IntegerField>("upper").value = 99;
+            Assert.AreEqual(new Vector2Int(2, 10), range.Value.Value, "integer field input");
+
+            range.Root.Q<MinMaxSlider>("input").value = new Vector2(3.4f, 8f);
+            Assert.AreEqual(new Vector2Int(3, 8), range.Value.Value, "slider input");
         }
     }
 }

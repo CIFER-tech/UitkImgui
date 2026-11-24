@@ -22,7 +22,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 変更した位置と表示状態を次のストアが復元する()
+        public void NextStoreRestoresChangedBoundsAndVisibility()
         {
             using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
             {
@@ -45,7 +45,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void SetBounds_だけの変更も次のストアが復元する()
+        public void NextStoreRestoresChangesMadeOnlyWithSetBounds()
         {
             using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
             using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
@@ -64,7 +64,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void 別のキーの状態は復元しない()
+        public void DoesNotRestoreStateOfOtherKey()
         {
             using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
             using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))

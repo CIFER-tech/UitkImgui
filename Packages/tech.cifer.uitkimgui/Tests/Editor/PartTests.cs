@@ -22,7 +22,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Label_の文字を変えると_Current_も変わる()
+        public void LabelTextChangeUpdatesCurrent()
         {
             var text = new ReactiveProperty<string>("before");
             var label = window.AddLabel(text);
@@ -34,7 +34,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Toggle_の_Current_は_ON_か_OFF()
+        public void ToggleCurrentIsOnOrOff()
         {
             var toggle = window.AddToggle("Flag");
 
@@ -44,7 +44,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Slider_の値を書くと_UI_と_Current_に反映される()
+        public void SliderValueWriteUpdatesUiAndCurrent()
         {
             var slider = window.AddSlider("Value", 0f, 100f, 50f);
 
@@ -55,7 +55,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Slider_の_Value_を範囲の外へ直接書いても範囲に収まる()
+        public void SliderValueWrittenOutsideRangeIsClamped()
         {
             var slider = window.AddSlider("Value", 0f, 10f, 5f);
 
@@ -66,7 +66,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Slider_の最大を後から変えられる()
+        public void SliderMaxCanChangeLater()
         {
             var max = new ReactiveProperty<float>(10f);
             var slider = window.AddSlider("Value", 0f, max, 5f);
@@ -77,7 +77,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Slider_の初期値が範囲の外なら_Value_も範囲に収まる()
+        public void SliderInitialValueOutsideRangeIsClamped()
         {
             var slider = window.AddSlider("Value", 0f, 10f, 50f);
 
@@ -85,7 +85,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Dropdown_の_Value_は番号で_Current_は選んだ名前()
+        public void DropdownValueIsIndexAndCurrentIsSelectedName()
         {
             var dropdown = window.AddDropdown("Mode", new[] { "OptionA", "OptionB" });
 
@@ -95,7 +95,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Dropdown_の選択肢を後から変えると_Current_も変わる()
+        public void DropdownOptionChangeUpdatesCurrent()
         {
             var options = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B" });
             var dropdown = window.AddDropdown("Mode", options, 1);
@@ -106,7 +106,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void SelectButtons_の_Current_は選んだ名前()
+        public void SelectButtonsCurrentIsSelectedName()
         {
             var buttons = window.AddSelectButtons("Mode", new[] { "A", "B", "C" });
 
@@ -116,7 +116,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiSelectButtons_の_Current_は選んだ名前の一覧()
+        public void MultiSelectButtonsCurrentListsSelectedNames()
         {
             var buttons = window.AddMultiSelectButtons("Mode", new[] { "A", "B", "C" });
 
@@ -126,7 +126,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiToggle_の各値を変えると_Current_にオンの名前が並ぶ()
+        public void MultiToggleCurrentListsNamesThatAreOn()
         {
             var toggles = window.AddMultiToggle("Flags", new[] { "A", "B", "C" });
 
@@ -136,7 +136,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiToggle_の選択肢が減ると_Values_も減る()
+        public void MultiToggleValuesShrinkWhenOptionsShrink()
         {
             var names = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B", "C" });
             var toggles = window.AddMultiToggle("Flags", names);
@@ -147,7 +147,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Radio_の_Current_は選んだ名前()
+        public void RadioCurrentIsSelectedName()
         {
             var radio = window.AddRadio("Mode", new[] { "A", "B" }, 1);
 
@@ -155,7 +155,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiDropdown_の_Current_は選んだ名前の一覧()
+        public void MultiDropdownCurrentListsSelectedNames()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B", "C" });
 
@@ -165,7 +165,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiDropdown_は一覧を開くと窓の直下へ移り_閉じるとパーツへ戻る()
+        public void MultiDropdownListMovesUnderWindowWhenOpenedAndBackWhenClosed()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
             var list = dropdown.Root.Q("list");
@@ -178,7 +178,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiDropdown_は一覧を開くと背景の板を敷き_閉じると外す()
+        public void MultiDropdownOpenAddsBackdropAndCloseRemovesIt()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
             var searchRoot = window.Root.parent ?? window.Root;
@@ -193,7 +193,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiDropdown_は窓が親の下にあるとき_板を窓の直前に敷く()
+        public void MultiDropdownPlacesBackdropBeforeWindowUnderParent()
         {
             var layer = new VisualElement();
             layer.Add(window.Root);
@@ -209,7 +209,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiDropdown_は一覧を開いたまま破棄すると_背景の板も外す()
+        public void MultiDropdownDisposeWhileOpenRemovesBackdrop()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
             var searchRoot = window.Root.parent ?? window.Root;
@@ -221,7 +221,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiDropdown_は_Visible_を_false_にすると一覧を閉じる()
+        public void MultiDropdownClosesListWhenVisibleIsFalse()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
             var list = dropdown.Root.Q("list");
@@ -233,7 +233,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiDropdown_は一覧を開いたまま破棄すると_一覧をパーツへ戻す()
+        public void MultiDropdownDisposeWhileOpenReturnsListToPart()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
             var list = dropdown.Root.Q("list");
@@ -245,7 +245,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiDropdown_は_Interactable_を_false_にすると一覧を閉じる()
+        public void MultiDropdownClosesListWhenInteractableIsFalse()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
             var list = dropdown.Root.Q("list");
@@ -257,7 +257,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiSelectButtons_の選択肢が減ると_なくなった番号を選択から外す()
+        public void MultiSelectButtonsDeselectsRemovedIndicesWhenOptionsShrink()
         {
             var names = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B", "C" });
             var buttons = window.AddMultiSelectButtons("Mode", names);
@@ -270,7 +270,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void MultiSelectButtons_の選択肢が空のあいだは選択を消さない()
+        public void MultiSelectButtonsKeepsSelectionWhileOptionsEmpty()
         {
             var names = new ReactiveProperty<IReadOnlyList<string>>(new string[0]);
             var buttons = window.AddMultiSelectButtons("Mode", names);
@@ -283,7 +283,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Dropdown_の選択肢が減ると_Value_を最後の番号へ収める()
+        public void DropdownValueClampsToLastIndexWhenOptionsShrink()
         {
             var options = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B", "C" });
             var dropdown = window.AddDropdown("Mode", options, 2);
@@ -295,7 +295,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void Visible_を_false_にするとパーツが非表示になる()
+        public void VisibleFalseHidesPart()
         {
             var label = window.AddLabel("text");
 

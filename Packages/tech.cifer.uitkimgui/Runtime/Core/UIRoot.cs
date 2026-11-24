@@ -36,6 +36,12 @@ namespace UitkImgui
 
         private void Update()
         {
+            // Initialize が途中で失敗した UIRoot は、Destroy がフレームの終わりまで効かず、その間の Update には、StatusBar がまだない
+            if (StatusBar == null)
+            {
+                return;
+            }
+
             StatusBar.Tick(DateTime.Now, Time.realtimeSinceStartupAsDouble, Time.unscaledDeltaTime);
         }
 
