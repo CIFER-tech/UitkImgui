@@ -21,11 +21,13 @@
     width: 8px;
 }
 
+.uitkimgui-window .unity-scroller--horizontal,
+.unity-base-dropdown .unity-scroller--horizontal {
+    height: 8px;
+}
+
 .uitkimgui-window .unity-scroller .unity-base-slider__tracker,
 .unity-base-dropdown .unity-scroller .unity-base-slider__tracker {
-    width: 2px;
-    height: 100%;
-    margin-left: 3px;
     border-width: 0;
     border-radius: 0;
     background-color: var(--uitkimgui-border);
@@ -39,13 +41,38 @@
     background-color: var(--uitkimgui-border);
 }
 
+/* 線とつまみは、縦バーでは幅、横バーでは高さが細い。どちらも、線がバーの中央に来るよう、つまみより 1px 内側に置く */
+.uitkimgui-window .unity-scroller--vertical .unity-base-slider__tracker,
+.unity-base-dropdown .unity-scroller--vertical .unity-base-slider__tracker {
+    width: 2px;
+    height: 100%;
+    margin-left: 3px;
+}
+
+.uitkimgui-window .unity-scroller--horizontal .unity-base-slider__tracker,
+.unity-base-dropdown .unity-scroller--horizontal .unity-base-slider__tracker {
+    width: 100%;
+    height: 2px;
+    margin-top: 3px;
+}
+
 .uitkimgui-window .unity-scroller .unity-base-slider__dragger,
 .unity-base-dropdown .unity-scroller .unity-base-slider__dragger {
-    width: 6px;
-    margin-left: 1px;
     border-width: 0;
     border-radius: 0;
     background-color: var(--uitkimgui-bg-button-active);
+}
+
+.uitkimgui-window .unity-scroller--vertical .unity-base-slider__dragger,
+.unity-base-dropdown .unity-scroller--vertical .unity-base-slider__dragger {
+    width: 6px;
+    margin-left: 1px;
+}
+
+.uitkimgui-window .unity-scroller--horizontal .unity-base-slider__dragger,
+.unity-base-dropdown .unity-scroller--horizontal .unity-base-slider__dragger {
+    height: 6px;
+    margin-top: 1px;
 }
 
 /* つまみも、既定のテーマが hover で色を変えるので、通常と同じ色を指定する */
