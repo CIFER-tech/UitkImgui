@@ -276,8 +276,8 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-/* MultiToggle の項目も、同じく薄くして、チェックの青を薄暗い青にする */
-.uitkimgui-part:disabled .uitkimgui-part__row-toggle {
+/* Toggle と MultiToggle の項目も、同じく薄くして、チェックの青を薄暗い青にする */
+.uitkimgui-part:disabled .unity-toggle {
     opacity: 0.5;
 }
 
