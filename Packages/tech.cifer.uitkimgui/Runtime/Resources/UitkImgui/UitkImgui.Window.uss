@@ -249,10 +249,6 @@
 }
 
 .uitkimgui-radio {
-    flex-direction: column;
-}
-
-.uitkimgui-radio--horizontal {
     flex-direction: row;
     flex-wrap: wrap;
 }

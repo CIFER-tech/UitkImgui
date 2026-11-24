@@ -58,7 +58,6 @@ public sealed class UitkImguiSample : MonoBehaviour
         window.AddMultiSelectButtons("Multi", Modes);
         window.AddMultiToggle("Toggles", Modes);
         window.AddRadio("Radio", Modes);
-        window.AddRadio("Radio (row)", Modes, isHorizontal: true);
         window.AddMultiDropdown("Dropdown", Modes);
     }
 
