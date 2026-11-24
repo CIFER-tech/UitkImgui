@@ -315,9 +315,10 @@
 .uitkimgui-window .unity-base-popup-field__arrow {
     position: absolute;
     right: 4px;
-    top: 0;
-    bottom: 0;
-    margin: auto 0;
+    top: 50%;
+    margin: 0;
+    /* 高さがテーマ任せなので、margin では中央にできない */
+    translate: 0 -50%;
 }
 
 .uitkimgui-multidropdown__list {
