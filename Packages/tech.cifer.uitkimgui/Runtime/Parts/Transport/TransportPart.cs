@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -161,7 +162,7 @@ namespace UitkImgui
         private static string SpeedNameOf(float speed)
         {
             var index = Array.IndexOf(SpeedChoices, speed);
-            return index >= 0 ? SpeedNames[index] : speed + "x";
+            return index >= 0 ? SpeedNames[index] : speed.ToString(CultureInfo.InvariantCulture) + "x";
         }
 
         private void StepFrames(int frameCount)
