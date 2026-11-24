@@ -55,10 +55,11 @@ namespace UitkImgui
             Duration.Subscribe(duration =>
                 {
                     var highest = Mathf.Max(0f, duration);
-                    seekSlider.highValue = highest;
-                    // 長さが縮んだとき、時刻が長さの外に残らないようにする
+                    // 長さが縮んだとき、時刻が長さの外に残らないようにする。
+                    // つまみの範囲を縮める前に値を収めておき、つまみが自分で値を丸めて変更イベントを出す (= OnSeek になる) のを防ぐ
                     Value.Value = Mathf.Clamp(Value.Value, 0f, highest);
                     seekSlider.SetValueWithoutNotify(Value.Value);
+                    seekSlider.highValue = highest;
                     durationTimecode.Show(highest, FrameRate.Value);
                 })
                 .AddTo(Disposables);
@@ -153,8 +154,12 @@ namespace UitkImgui
 
         private void SeekTo(float time)
         {
+            var before = Value.Value;
             Value.Value = time;
-            seekSubject.OnNext(Value.Value);
+            if (!Mathf.Approximately(Value.Value, before))
+            {
+                seekSubject.OnNext(Value.Value);
+            }
         }
     }
 }
