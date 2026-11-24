@@ -278,12 +278,12 @@
 
 /* Toggle と MultiToggle の項目も、同じく薄くして、チェックの青を薄暗い青にする */
 .uitkimgui-part:disabled .unity-toggle {
-    opacity: 0.5;
+    opacity: var(--uitkimgui-opacity-disabled);
 }
 
 /* Button と同じく、押せないと見分けられるよう項目を薄くする。選択中の青は残るので、薄暗い青になる */
 .uitkimgui-part:disabled .uitkimgui-radio__item {
-    opacity: 0.5;
+    opacity: var(--uitkimgui-opacity-disabled);
 }
 
 .uitkimgui-multidropdown {

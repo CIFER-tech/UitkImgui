@@ -54,7 +54,7 @@
 
 /* Dropdown は、選択中の値が見分けにくいので、Button と同じく薄くする */
 .uitkimgui-part:disabled .unity-base-popup-field__input {
-    opacity: 0.5;
+    opacity: var(--uitkimgui-opacity-disabled);
 }
 
 /* Vector の外枠は、中の各欄が背景を持つので塗らず、各欄を同じ幅で横に並べる */
@@ -103,7 +103,7 @@
 .uitkimgui-window .uitkimgui-part:disabled .unity-button,
 .uitkimgui-window .uitkimgui-part:disabled .unity-button:hover {
     background-color: var(--uitkimgui-bg-button);
-    opacity: 0.5;
+    opacity: var(--uitkimgui-opacity-disabled);
 }
 
 /* 選択中の青は残す。ボタン全体が薄くなるので、薄暗い青になる */
