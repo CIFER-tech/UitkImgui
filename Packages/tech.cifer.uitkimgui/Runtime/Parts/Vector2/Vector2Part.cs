@@ -11,7 +11,7 @@ namespace UitkImgui
             : base("Vector2", label, initialValue, new[] { labelX, labelY })
         {
             BindField(Root.Q<Vector2Field>("input"));
-            BindCurrent(Value.Select(value => FormattableString.Invariant($"({value.x:0.###}, {value.y:0.###})")));
+            BindCurrent(() => FormattableString.Invariant($"({Value.Value.x:0.###}, {Value.Value.y:0.###})"), Value.AsUnitObservable());
         }
     }
 }

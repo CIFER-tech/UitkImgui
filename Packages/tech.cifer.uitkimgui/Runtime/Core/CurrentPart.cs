@@ -1,10 +1,11 @@
+using System;
 using R3;
 
 namespace UitkImgui
 {
     public abstract class CurrentPart<TCurrent> : UIPart
     {
-        private readonly ReactiveProperty<TCurrent> current = new();
+        private readonly LazyCurrent<TCurrent> current = new();
 
         public ReadOnlyReactiveProperty<TCurrent> Current => current;
 
@@ -15,12 +16,23 @@ namespace UitkImgui
 
         protected void SetCurrent(TCurrent value)
         {
-            current.Value = value;
+            current.Set(value);
         }
 
+        // 整形で確保しない Observable 用。整形が要るものは、format を取る方を使う
         protected void BindCurrent(Observable<TCurrent> source)
         {
             source.Subscribe(SetCurrent).AddTo(Disposables);
+        }
+
+        // triggers は、format の結果が変わるかもしれない合図。購読と読み取りがないあいだは、format を呼ばない
+        protected void BindCurrent(Func<TCurrent> format, params Observable<Unit>[] triggers)
+        {
+            current.BindFormat(format);
+            foreach (var trigger in triggers)
+            {
+                trigger.Subscribe(_ => current.MarkStale()).AddTo(Disposables);
+            }
         }
     }
 }

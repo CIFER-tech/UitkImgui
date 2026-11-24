@@ -25,7 +25,11 @@ namespace UitkImgui
                     bar.value = state.value;
                 })
                 .AddTo(Disposables);
-            BindCurrent(Value.CombineLatest(Min, Max, ToPercentText));
+            BindCurrent(
+                () => ToPercentText(Value.Value, Min.Value, Max.Value),
+                Value.AsUnitObservable(),
+                Min.AsUnitObservable(),
+                Max.AsUnitObservable());
         }
 
         private static string ToPercentText(float value, float min, float max)
