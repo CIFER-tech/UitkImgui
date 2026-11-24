@@ -253,13 +253,15 @@
     flex-direction: row;
     flex-shrink: 0;
     align-items: center;
+    min-height: var(--uitkimgui-row-height);
     margin-right: 16px;
 }
 
 .uitkimgui-radio__mark {
     width: 12px;
     height: 12px;
-    margin-right: 4px;
+    /* Toggle と同じ幅 (チェックボックス 18px + 隙間 4px) にそろえる */
+    margin: 0 7px 0 3px;
     border-width: 1px;
     border-color: rgb(160, 160, 160);
     border-radius: 6px;
