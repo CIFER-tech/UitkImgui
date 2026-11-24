@@ -219,6 +219,13 @@
     background-color: var(--uitkimgui-bg-input);
 }
 
+/* Range 系の本体の枠と背景も、Input と同じく消す */
+.uitkimgui-window .unity-min-max-slider.uitkimgui-part__input:disabled,
+.uitkimgui-window .uitkimgui-part:disabled .unity-min-max-slider.uitkimgui-part__input {
+    border-color: transparent;
+    background-color: transparent;
+}
+
 .uitkimgui-window .unity-min-max-slider.uitkimgui-part__input .unity-min-max-slider__input {
     height: 100%;
     padding: 0;
