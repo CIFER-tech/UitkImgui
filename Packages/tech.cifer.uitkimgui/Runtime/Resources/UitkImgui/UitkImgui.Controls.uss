@@ -113,13 +113,12 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-/* MultiDropdown の本体ボタンは Dropdown と同じ見た目なので、同じく枠と背景を消して薄くする */
+/* MultiDropdown の本体ボタンは Dropdown と同じ見た目なので、同じく枠と背景を消す。薄いのは上の Button の規則による */
 
 .uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input,
 .uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input:hover {
     border-color: transparent;
     background-color: transparent;
-    opacity: 0.5;
 }
 
 .uitkimgui-window .unity-toggle,
