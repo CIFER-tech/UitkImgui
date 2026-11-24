@@ -7,17 +7,15 @@ namespace UitkImgui
     public sealed class RadioPart : ValuePart<int, string>
     {
         private const string SelectedClass = "uitkimgui-radio__item--selected";
-        private const string HorizontalClass = "uitkimgui-radio--horizontal";
 
         private readonly VisualElement items;
 
         public ReactiveProperty<IReadOnlyList<string>> Options { get; }
 
-        internal RadioPart(Bindable<string> label, Bindable<IReadOnlyList<string>> options, int initialIndex, bool isHorizontal)
+        internal RadioPart(Bindable<string> label, Bindable<IReadOnlyList<string>> options, int initialIndex)
             : base("Radio", label, initialIndex)
         {
             items = Root.Q("items");
-            items.EnableInClassList(HorizontalClass, isHorizontal);
             Options = BindProperty(options);
             Options.Subscribe(names =>
                 {

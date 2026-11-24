@@ -231,42 +231,44 @@
     flex-wrap: wrap;
 }
 
-.uitkimgui-part__row-toggle {
-    margin-right: 8px;
-}
-
 .uitkimgui-part__header {
     flex-direction: row;
     align-items: center;
 }
 
-/* Interactable = false は ReadOnly の意味で、UI の無効ではないので、既定のテーマの薄くする表示を打ち消す。
-   Button だけは、押せないと見分けるため UitkImgui.Controls.uss で薄くする */
+/* 既定のテーマは、無効の要素ごとに薄くして重なる。子の分は打ち消し、部品ごとに 1 回だけ薄くする */
 
-.uitkimgui-part:disabled,
 .uitkimgui-part:disabled * {
     opacity: 1;
 }
 
-.uitkimgui-radio {
-    flex-direction: column;
+.uitkimgui-part:disabled {
+    opacity: var(--uitkimgui-opacity-disabled);
 }
 
-.uitkimgui-radio--horizontal {
+/* Foldout の中の部品は、外側がすでに薄くしているので、重ねて薄くしない */
+.uitkimgui-part:disabled .uitkimgui-part {
+    opacity: 1;
+}
+
+.uitkimgui-radio {
     flex-direction: row;
     flex-wrap: wrap;
 }
 
 .uitkimgui-radio__item {
     flex-direction: row;
+    flex-shrink: 0;
     align-items: center;
-    margin-right: 10px;
+    min-height: var(--uitkimgui-row-height);
+    margin-right: 16px;
 }
 
 .uitkimgui-radio__mark {
     width: 12px;
     height: 12px;
-    margin-right: 4px;
+    /* Toggle と同じ幅 (チェックボックス 18px + 隙間 4px) にそろえる */
+    margin: 0 7px 0 3px;
     border-width: 1px;
     border-color: rgb(160, 160, 160);
     border-radius: 6px;
@@ -274,16 +276,6 @@
 
 .uitkimgui-radio__item--selected .uitkimgui-radio__mark {
     background-color: var(--uitkimgui-bg-button-active);
-}
-
-/* Toggle と MultiToggle の項目も、同じく薄くして、チェックの青を薄暗い青にする */
-.uitkimgui-part:disabled .unity-toggle {
-    opacity: var(--uitkimgui-opacity-disabled);
-}
-
-/* Button と同じく、押せないと見分けられるよう項目を薄くする。選択中の青は残るので、薄暗い青になる */
-.uitkimgui-part:disabled .uitkimgui-radio__item {
-    opacity: var(--uitkimgui-opacity-disabled);
 }
 
 .uitkimgui-multidropdown {
