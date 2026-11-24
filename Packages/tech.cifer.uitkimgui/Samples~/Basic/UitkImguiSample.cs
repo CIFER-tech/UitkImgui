@@ -137,6 +137,19 @@ public sealed class UitkImguiSample : MonoBehaviour
         var log = window.AddLog(50);
         window.AddImage("Image", Texture2D.whiteTexture);
 
+        // 時刻を進めるのは利用側。Timeline なら、ここで director.time を Value へ写し、OnSeek で director.time へ戻す
+        var transport = window.AddTransport(10f, 30f);
+        Observable.EveryUpdate()
+            .Where(_ => transport.IsPlaying.Value)
+            .Subscribe(_ =>
+            {
+                var time = transport.Value.Value + Time.deltaTime * transport.Speed.Value;
+                var isEnded = time >= transport.Duration.Value;
+                transport.Value.Value = transport.IsLooping.Value ? Mathf.Repeat(time, transport.Duration.Value) : time;
+                transport.IsPlaying.Value = !isEnded || transport.IsLooping.Value;
+            })
+            .AddTo(this);
+
         Observable.Interval(System.TimeSpan.FromSeconds(1))
             .Subscribe(_ =>
             {
