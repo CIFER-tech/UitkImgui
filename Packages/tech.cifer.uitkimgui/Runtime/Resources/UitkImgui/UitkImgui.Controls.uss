@@ -281,15 +281,15 @@
     background-color: var(--uitkimgui-border);
 }
 
-/* 上の `.unity-toggle { margin: 0 }` に負けないよう、ここに置く */
-.uitkimgui-window .uitkimgui-part__row-toggle {
+/* 上の `.unity-toggle { margin: 0 }` に、読み込み順によらず勝つよう、クラスを 1 つ足す */
+.uitkimgui-window .unity-toggle.uitkimgui-part__row-toggle {
     flex-direction: row-reverse;
     margin-right: 16px;
     justify-content: flex-end;
     flex-grow: 0;
 }
 
-/* 既定のテーマのラベルの最小幅 (150px 前後) が、折り返す前の 1 項目の幅を押し広げる */
+/* 既定のテーマがラベルに付ける 120px の幅と最小幅が、折り返す前の 1 項目の幅を押し広げる */
 .uitkimgui-window .uitkimgui-part__row-toggle .unity-toggle__label,
 .uitkimgui-window .uitkimgui-part__row-toggle .unity-base-field__label {
     min-width: 0;
