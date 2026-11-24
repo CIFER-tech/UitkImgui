@@ -63,7 +63,11 @@ namespace UitkImgui
                         seekSlider.highValue = highest;
                     }
                     Value.Value = Mathf.Clamp(Value.Value, 0f, highest);
-                    seekSlider.SetValueWithoutNotify(Value.Value);
+                    // 操作中のつまみは動かさない。終わったときに EndScrubbing が合わせる
+                    if (!isScrubbing)
+                    {
+                        seekSlider.SetValueWithoutNotify(Value.Value);
+                    }
                     if (highest < seekSlider.highValue)
                     {
                         seekSlider.highValue = highest;
