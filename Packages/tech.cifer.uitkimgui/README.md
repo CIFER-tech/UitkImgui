@@ -65,6 +65,7 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 | 区切り・見出し | Separator、Header、Space、Foldout |
 | 数値入力 | IntField、FloatField、Vector2、Vector3、Vector4、Color、RangeSlider、AnimationCurve |
 | 表示 | ProgressBar、Image、Log |
+| 再生 | Transport |
 
 - `Value` は書き込みも購読もできる。Dropdown なら選んだ番号。
 - `Current` はいま表示している文字列。読み取り専用。
@@ -74,6 +75,24 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
 - AnimationCurve は、プレビューを押すと編集パネルが開く (キーが 2 つ未満のカーブは、開かない)。キーはドラッグで動かし、空いた所のダブルクリックで足し、キーのダブルクリックで消す。選んだキーのタンジェントは、ハンドルで動かす (左右は連動し、Alt を押している間は片側だけ)。編集のたびに、複製した `AnimationCurve` が `Value` に入る。表示範囲は、パネルを開いたときだけカーブに合わせる。キーは、いま表示している範囲の外へはドラッグで動かせないので、外へ動かすときは、先に縮小するか、time と value の欄に入力する。そのあとは、ホイールで拡大縮小、中クリックのドラッグで移動する (`UI.CurveZoomAction`、`UI.CurvePanAction`。`UI.ToggleAction` と同じく、Input System の割り当てを変えられる)。
 - `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる。
+- Transport は、先頭へ戻る・コマ送り・再生と一時停止・シークバ・タイムコード (`hh:mm:ss:ff`)・速度・ループを 1 つにしたパーツ。`Value` が現在時刻 (秒)。時刻を進めるのは利用側で、部品は進めない。`Speed` と `IsLooping` も、部品は値を持つだけで、速度やループを適用するのは利用側。UI の操作で時刻が変わったときだけ `OnSeek` が出るので、毎フレーム `Value` へ書き込んでも、自分の書き込みと区別できる。コマ送りの 1 フレームは `1 / FrameRate` 秒。
+
+```csharp
+var transport = window.AddTransport((float)director.duration, 30f);
+transport.OnSeek.Subscribe(time => { director.time = time; director.Evaluate(); }).AddTo(this);
+transport.IsPlaying.Skip(1).Subscribe(isPlaying =>
+{
+    if (isPlaying)
+    {
+        director.Play();
+    }
+    else
+    {
+        director.Pause();
+    }
+}).AddTo(this);
+Observable.EveryUpdate().Subscribe(_ => transport.Value.Value = (float)director.time).AddTo(this);
+```
 
 ## 画面の枠 (L 字の帯)
 
