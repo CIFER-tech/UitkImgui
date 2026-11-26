@@ -22,6 +22,7 @@ public sealed class UitkImguiSample : MonoBehaviour
         BuildSelectWindow();
         BuildNumberWindow();
         BuildDisplayWindow();
+        BuildTransportWindow();
         BuildInteractableWindow();
     }
 
@@ -146,6 +147,19 @@ public sealed class UitkImguiSample : MonoBehaviour
         var log = window.AddLog(50);
         window.AddImage("Image", Texture2D.whiteTexture);
 
+        Observable.Interval(System.TimeSpan.FromSeconds(1))
+            .Subscribe(_ =>
+            {
+                progress.Value.Value = Mathf.Repeat(progress.Value.Value + 0.1f, 1f);
+                log.Add($"progress {progress.Current.CurrentValue}");
+            })
+            .AddTo(this);
+    }
+
+    private void BuildTransportWindow()
+    {
+        var window = UI.AddWindow("Value", "Transport");
+
         // 時刻を進めるのは利用側。Timeline なら、ここで director.time を Value へ写し、OnSeek で director.time へ戻す
         var transport = window.AddTransport(10f, 30f);
         Observable.EveryUpdate()
@@ -158,14 +172,6 @@ public sealed class UitkImguiSample : MonoBehaviour
                 var isEnded = time >= transport.Duration.Value;
                 transport.Value.Value = transport.IsLooping.Value ? Mathf.Repeat(time, transport.Duration.Value) : time;
                 transport.IsPlaying.Value = !isEnded || transport.IsLooping.Value;
-            })
-            .AddTo(this);
-
-        Observable.Interval(System.TimeSpan.FromSeconds(1))
-            .Subscribe(_ =>
-            {
-                progress.Value.Value = Mathf.Repeat(progress.Value.Value + 0.1f, 1f);
-                log.Add($"progress {progress.Current.CurrentValue}");
             })
             .AddTo(this);
     }
