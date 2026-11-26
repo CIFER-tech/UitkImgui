@@ -10,6 +10,9 @@ namespace UitkImgui.Tests
 {
     public sealed class TransportRuntimeTests
     {
+        private const int LeftButton = 0;
+        private const int RightButton = 1;
+
         [TearDown]
         public void TearDown()
         {
@@ -98,6 +101,57 @@ namespace UitkImgui.Tests
             Click(transport.Root.Q<Button>("stepBack"));
 
             CollectionAssert.IsEmpty(seeks, "利用側の変更や、動かないコマ送りで OnSeek が出た");
+        }
+
+        [UnityTest]
+        public IEnumerator ThumbStaysWhileDraggingAndFollowsAfterRelease()
+        {
+            var transport = CreateTransport(out _);
+            yield return null;
+            yield return null;
+            var seekSlider = transport.Root.Q<Slider>("seek");
+            var track = seekSlider.Q(className: Slider.dragContainerUssClassName);
+
+            SendPointer(track, EventType.MouseDown, track.worldBound.center, LeftButton);
+            var draggedTime = seekSlider.value;
+            transport.Value.Value = 9f;
+
+            Assert.AreEqual(draggedTime, seekSlider.value, "操作中のつまみが動いた");
+
+            SendPointer(track, EventType.MouseUp, track.worldBound.center, LeftButton);
+
+            Assert.AreEqual(9f, seekSlider.value, "離したあと、つまみが時刻に合わない");
+
+            transport.Value.Value = 2f;
+
+            Assert.AreEqual(2f, seekSlider.value, "離したあと、つまみが時刻に追従しない");
+        }
+
+        // 左ボタン以外はスライダがポインタを捕まえないので、外で離すと、離すイベントがスライダに届かない
+        [UnityTest]
+        public IEnumerator ThumbFollowsValueAfterRightClickReleasedOutside()
+        {
+            var transport = CreateTransport(out _);
+            yield return null;
+            yield return null;
+            var seekSlider = transport.Root.Q<Slider>("seek");
+            var track = seekSlider.Q(className: Slider.dragContainerUssClassName);
+            var outside = transport.Root.Q("current");
+
+            SendPointer(track, EventType.MouseDown, track.worldBound.center, RightButton);
+            SendPointer(outside, EventType.MouseUp, outside.worldBound.center, RightButton);
+            transport.Value.Value = 3f;
+
+            Assert.AreEqual(3f, seekSlider.value, "つまみが時刻に追従しない");
+        }
+
+        private static void SendPointer(VisualElement target, EventType type, Vector2 position, int button)
+        {
+            var systemEvent = new Event { type = type, mousePosition = position, button = button };
+            using EventBase pointerEvent = type == EventType.MouseDown
+                ? PointerDownEvent.GetPooled(systemEvent)
+                : PointerUpEvent.GetPooled(systemEvent);
+            target.SendEvent(pointerEvent);
         }
 
         private static TransportPart CreateTransport(out List<float> seeks, float initialTime = 0f)
