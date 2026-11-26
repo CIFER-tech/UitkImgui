@@ -7,6 +7,14 @@ public sealed class UitkImguiSample : MonoBehaviour
 {
     private static readonly string[] Modes = { "OptionA", "OptionB", "OptionC" };
 
+    // 項目が多く、名前も長いので、一覧にスクロールバーが出る
+    private static readonly string[] Cameras =
+    {
+        "Live Gamer Ultra-Video 1920x1080 60fps", "Leap Motion Controller", "USB 2.0 Camera", "VTubeStudioCam",
+        "CastCraft Screen", "WarudoCam", "WarudoCam #2", "WarudoCam #3", "WarudoCam #4", "OBS Virtual Camera",
+        "Streaming Center Virtual Camera Device",
+    };
+
     private void Start()
     {
         BuildStatusBar();
@@ -41,6 +49,7 @@ public sealed class UitkImguiSample : MonoBehaviour
             .AddTo(this);
         window.AddIntSlider("Count", 0, 10, 3);
         window.AddDropdown("Mode", Modes);
+        window.AddDropdown("Camera", Cameras);
         window.AddTextField("Name", "Camera");
 
         var wait = window.AddButton("Wait for click");
