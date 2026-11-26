@@ -127,7 +127,7 @@ namespace UitkImgui.Tests
             Assert.AreEqual(2f, seekSlider.value, "離したあと、つまみが時刻に追従しない");
         }
 
-        // 左ボタン以外はスライダがポインタを捕まえないので、外で離すと、離すイベントがスライダに届かない
+        // スライダは左ボタン以外ではポインタを捕捉しないので、外で離すと PointerUp がスライダに届かない
         [UnityTest]
         public IEnumerator ThumbFollowsValueAfterRightClickReleasedOutside()
         {

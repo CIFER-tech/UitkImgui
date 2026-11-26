@@ -107,10 +107,11 @@ namespace UitkImgui
                     SeekTo(changeEvent.newValue);
                 }
             });
-            seekSlider.RegisterCallback<PointerDownEvent>(_ => isScrubbing = true, TrickleDown.TrickleDown);
-            seekSlider.RegisterCallback<PointerUpEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
-            // 枠の外で離す・隠す・取り消されるときは PointerUp が届かず、つまみが再生に追従しなくなるので、これらでも戻す
-            seekSlider.RegisterCallback<PointerCancelEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
+            // 捕捉中のポインタの PointerUp と PointerCancel は、捕捉した子要素にしか届かない。
+            // また、スライダは左ボタン以外を捕捉しないので、押下を操作の始まりにすると、外で離したときに操作中のまま残る。
+            // そのため、操作の始まりと終わりは、捕捉の開始と解除で判断する
+            seekSlider.RegisterCallback<PointerCaptureEvent>(_ => isScrubbing = true, TrickleDown.TrickleDown);
+            seekSlider.RegisterCallback<PointerCaptureOutEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
             seekSlider.RegisterCallback<DetachFromPanelEvent>(_ => EndScrubbing());
         }
 
