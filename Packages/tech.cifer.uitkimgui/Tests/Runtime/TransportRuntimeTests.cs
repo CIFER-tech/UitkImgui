@@ -169,11 +169,14 @@ namespace UitkImgui.Tests
             var transport = CreateTransport(out var seeks);
             yield return null;
             yield return null;
-            var track = transport.Root.Q<Slider>("seek").Q(className: Slider.dragContainerUssClassName);
+            var seekSlider = transport.Root.Q<Slider>("seek");
+            var track = seekSlider.Q(className: Slider.dragContainerUssClassName);
             SendPointer(track, EventType.MouseDown, track.worldBound.center, LeftButton);
+            var draggedTime = seekSlider.value;
             seeks.Clear();
 
             transport.Value.Value = 2f;
+            Assert.AreEqual(draggedTime, seekSlider.value, "操作中になっていない");
             transport.Duration.Value = 3f;
 
             CollectionAssert.IsEmpty(seeks, "つまみを動かしていないのに OnSeek が出た");
