@@ -182,15 +182,6 @@ namespace UitkImgui.Tests
             Assert.AreEqual(9f, seekSlider.value, "離したあと、つまみが時刻に合わない");
         }
 
-        private static void SendPointer(VisualElement target, EventType type, Vector2 position, int button)
-        {
-            var systemEvent = new Event { type = type, mousePosition = position, button = button };
-            using EventBase pointerEvent = type == EventType.MouseDown
-                ? PointerDownEvent.GetPooled(systemEvent)
-                : PointerUpEvent.GetPooled(systemEvent);
-            target.SendEvent(pointerEvent);
-        }
-
         private static TransportPart CreateTransport(out List<float> seeks, float initialTime = 0f)
         {
             var window = UI.AddWindow("Transport", "Window");
@@ -199,6 +190,15 @@ namespace UitkImgui.Tests
             transport.OnSeek.Subscribe(seekList.Add);
             seeks = seekList;
             return transport;
+        }
+
+        private static void SendPointer(VisualElement target, EventType type, Vector2 position, int button)
+        {
+            var systemEvent = new Event { type = type, mousePosition = position, button = button };
+            using EventBase pointerEvent = type == EventType.MouseDown
+                ? PointerDownEvent.GetPooled(systemEvent)
+                : PointerUpEvent.GetPooled(systemEvent);
+            target.SendEvent(pointerEvent);
         }
 
         private static void Click(Button button)
