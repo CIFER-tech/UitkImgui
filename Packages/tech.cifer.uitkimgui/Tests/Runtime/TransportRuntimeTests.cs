@@ -127,6 +127,24 @@ namespace UitkImgui.Tests
             Assert.AreEqual(2f, seekSlider.value, "離したあと、つまみが時刻に追従しない");
         }
 
+        [UnityTest]
+        public IEnumerator ThumbStaysWhileHeldWithoutMoving()
+        {
+            var transport = CreateTransport(out var seeks, initialTime: 5f);
+            yield return null;
+            yield return null;
+            var seekSlider = transport.Root.Q<Slider>("seek");
+            var thumb = seekSlider.Q(className: Slider.draggerUssClassName);
+
+            SendPointer(thumb, EventType.MouseDown, thumb.worldBound.center, LeftButton);
+            CollectionAssert.IsEmpty(seeks, "つまみを押しただけで時刻が変わった");
+            transport.Value.Value = 9f;
+
+            Assert.AreEqual(5f, seekSlider.value, "押さえているつまみが動いた");
+
+            SendPointer(thumb, EventType.MouseUp, thumb.worldBound.center, LeftButton);
+        }
+
         // スライダは左ボタン以外ではポインタをキャプチャしないので、外で離すと PointerUp がスライダに届かない
         [UnityTest]
         public IEnumerator ThumbFollowsValueAfterRightClickReleasedOutside()
