@@ -19,6 +19,7 @@ namespace UitkImgui
         private readonly TimecodeView currentTimecode = new();
         private readonly TimecodeView durationTimecode = new();
         private bool isScrubbing;
+        private int pressedPointerId;
 
         public ReactiveProperty<float> Duration { get; }
         public ReactiveProperty<float> FrameRate { get; }
@@ -101,14 +102,19 @@ namespace UitkImgui
                 })
                 .AddTo(Disposables);
 
+            var dragContainer = seekSlider.Q(className: Slider.dragContainerUssClassName);
             // 範囲を変えたときの丸めでも変更イベントが出るので、時刻が変わらないものは操作として扱わない
             seekSlider.RegisterValueChangedCallback(changeEvent =>
             {
                 if (changeEvent.newValue != Value.Value)
                 {
+                    // 押した瞬間のシークは PointerCaptureEvent より先に来る。
+                    // 利用側が OnSeek で書く時刻へつまみが動かないよう、ここでもキャプチャを調べる
+                    isScrubbing = isScrubbing || dragContainer.HasPointerCapture(pressedPointerId);
                     SeekTo(changeEvent.newValue);
                 }
             });
+            seekSlider.RegisterCallback<PointerDownEvent>(evt => pressedPointerId = evt.pointerId, TrickleDown.TrickleDown);
             // 捕捉中のポインタの PointerUp と PointerCancel は、捕捉した子要素にしか届かない。
             // また、スライダは左ボタン以外を捕捉しないので、押下を操作の始まりにすると、外で離したときに操作中のまま残る。
             // そのため、操作の始まりと終わりは、捕捉の開始と解除で判断する

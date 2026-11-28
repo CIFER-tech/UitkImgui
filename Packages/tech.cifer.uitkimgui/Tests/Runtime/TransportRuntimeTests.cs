@@ -163,6 +163,25 @@ namespace UitkImgui.Tests
             SendPointer(track, EventType.MouseUp, track.worldBound.center, LeftButton);
         }
 
+        [UnityTest]
+        public IEnumerator ThumbStaysAtPressedTimeWhenHostWritesInOnSeek()
+        {
+            var transport = CreateTransport(out var seeks);
+            transport.OnSeek.Subscribe(_ => transport.Value.Value = 9f);
+            yield return null;
+            yield return null;
+            var seekSlider = transport.Root.Q<Slider>("seek");
+            var track = seekSlider.Q(className: Slider.dragContainerUssClassName);
+
+            SendPointer(track, EventType.MouseDown, track.worldBound.center, LeftButton);
+
+            Assert.AreEqual(seeks[0], seekSlider.value, "押している最中のつまみが動いた");
+
+            SendPointer(track, EventType.MouseUp, track.worldBound.center, LeftButton);
+
+            Assert.AreEqual(9f, seekSlider.value, "離したあと、つまみが時刻に合わない");
+        }
+
         private static void SendPointer(VisualElement target, EventType type, Vector2 position, int button)
         {
             var systemEvent = new Event { type = type, mousePosition = position, button = button };
