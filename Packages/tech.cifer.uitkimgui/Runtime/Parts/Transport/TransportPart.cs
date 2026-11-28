@@ -71,6 +71,8 @@ namespace UitkImgui
                     }
                     if (highest < seekSlider.highValue)
                     {
+                        // 操作中でも、範囲の外になるつまみは先に収める
+                        seekSlider.SetValueWithoutNotify(Mathf.Min(seekSlider.value, highest));
                         seekSlider.highValue = highest;
                     }
                     durationTimecode.Show(highest, FrameRate.Value);

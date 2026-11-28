@@ -145,6 +145,24 @@ namespace UitkImgui.Tests
             Assert.AreEqual(3f, seekSlider.value, "つまみが時刻に追従しない");
         }
 
+        [UnityTest]
+        public IEnumerator ShrinkingDurationWhileDraggingDoesNotRaiseOnSeek()
+        {
+            var transport = CreateTransport(out var seeks);
+            yield return null;
+            yield return null;
+            var track = transport.Root.Q<Slider>("seek").Q(className: Slider.dragContainerUssClassName);
+            SendPointer(track, EventType.MouseDown, track.worldBound.center, LeftButton);
+            seeks.Clear();
+
+            transport.Value.Value = 2f;
+            transport.Duration.Value = 3f;
+
+            CollectionAssert.IsEmpty(seeks, "つまみを動かしていないのに OnSeek が出た");
+
+            SendPointer(track, EventType.MouseUp, track.worldBound.center, LeftButton);
+        }
+
         private static void SendPointer(VisualElement target, EventType type, Vector2 position, int button)
         {
             var systemEvent = new Event { type = type, mousePosition = position, button = button };
