@@ -19,6 +19,7 @@ namespace UitkImgui
         private readonly TimecodeView currentTimecode = new();
         private readonly TimecodeView durationTimecode = new();
         private bool isScrubbing;
+        private int pressedPointerId;
 
         public ReactiveProperty<float> Duration { get; }
         public ReactiveProperty<float> FrameRate { get; }
@@ -58,7 +59,8 @@ namespace UitkImgui
                     var highest = Mathf.Max(0f, duration);
                     // 長さが縮んだとき、時刻が長さの外に残らないようにする。
                     // つまみは範囲の外の値を丸めるので、伸びるときは範囲を先に広げ、縮むときは値を先に収める。
-                    // 縮める前に値を収めないと、つまみが自分で値を丸めて変更イベントを出し (= OnSeek になり)、広げる前に値を入れると、元の位置へ戻らない
+                    // 縮める前に値を収めないと、つまみが自分で値を丸めて変更イベントを出し (= OnSeek になり)、広げる前に値を入れると、元の位置へ戻らない。
+                    // そのため、操作中のつまみも、縮める前には収める
                     if (highest > seekSlider.highValue)
                     {
                         seekSlider.highValue = highest;
@@ -71,6 +73,7 @@ namespace UitkImgui
                     }
                     if (highest < seekSlider.highValue)
                     {
+                        seekSlider.SetValueWithoutNotify(Mathf.Min(seekSlider.value, highest));
                         seekSlider.highValue = highest;
                     }
                     durationTimecode.Show(highest, FrameRate.Value);
@@ -99,18 +102,24 @@ namespace UitkImgui
                 })
                 .AddTo(Disposables);
 
+            var dragContainer = seekSlider.Q(className: Slider.dragContainerUssClassName);
             // 範囲を変えたときの丸めでも変更イベントが出るので、時刻が変わらないものは操作として扱わない
             seekSlider.RegisterValueChangedCallback(changeEvent =>
             {
                 if (changeEvent.newValue != Value.Value)
                 {
+                    // 押した瞬間のシークは PointerCaptureEvent より先に来る。
+                    // 利用側が OnSeek で書く時刻へつまみが動かないよう、ここでもキャプチャを調べる
+                    isScrubbing = isScrubbing || dragContainer.HasPointerCapture(pressedPointerId);
                     SeekTo(changeEvent.newValue);
                 }
             });
-            seekSlider.RegisterCallback<PointerDownEvent>(_ => isScrubbing = true, TrickleDown.TrickleDown);
-            seekSlider.RegisterCallback<PointerUpEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
-            // 枠の外で離す・隠す・取り消されるときは PointerUp が届かず、つまみが再生に追従しなくなるので、これらでも戻す
-            seekSlider.RegisterCallback<PointerCancelEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
+            seekSlider.RegisterCallback<PointerDownEvent>(evt => pressedPointerId = evt.pointerId, TrickleDown.TrickleDown);
+            // キャプチャ中のポインタの PointerUp と PointerCancel は、キャプチャした子要素にしか届かない。
+            // また、スライダは左ボタン以外をキャプチャしないので、押下を操作の始まりにすると、外で離したときに操作中のまま残る。
+            // そのため、操作の始まりと終わりは、キャプチャの開始と解除で判断する
+            seekSlider.RegisterCallback<PointerCaptureEvent>(_ => isScrubbing = true, TrickleDown.TrickleDown);
+            seekSlider.RegisterCallback<PointerCaptureOutEvent>(_ => EndScrubbing(), TrickleDown.TrickleDown);
             seekSlider.RegisterCallback<DetachFromPanelEvent>(_ => EndScrubbing());
         }
 
