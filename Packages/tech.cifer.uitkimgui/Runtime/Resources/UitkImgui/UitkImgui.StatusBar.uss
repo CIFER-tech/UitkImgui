@@ -153,6 +153,12 @@
     flex-grow: 0;
 }
 
+/* 窓 (18px の枠に 12px の欄) と同じ二重の枠に見えるよう、14px の枠に合わせて欄を小さくする */
+.uitkimgui-status-bar .uitkimgui-part .unity-toggle__checkmark {
+    width: 8px;
+    height: 8px;
+}
+
 /* スライダの線とつまみの位置は、Controls.uss が窓の行の高さ向けに px で指定しているので、帯の高さに合わせて 2px 上げる */
 .uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__tracker {
     top: 5px;

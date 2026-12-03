@@ -318,6 +318,12 @@ namespace UitkImgui.Tests
                 ("Transport のボタン", transport.Root.Q<Button>("play")),
                 ("Transport の速度", transport.Root.Q(className: "unity-base-popup-field__input")),
             };
+            var toggleFrame = toggle.Root.Q(className: "unity-toggle__input").worldBound;
+            var checkmark = toggle.Root.Q(className: "unity-toggle__checkmark").worldBound;
+            Assert.AreEqual(3f, checkmark.xMin - toggleFrame.xMin, 0.5f, "Toggle の枠と欄の間隔が、窓と違う");
+            var seekInput = transport.Root.Q("seek").Q(className: "unity-base-slider__input").worldBound;
+            var tracker = transport.Root.Q("seek").Q(className: "unity-base-slider__tracker").worldBound;
+            Assert.AreEqual(tracker.xMin - seekInput.xMin, seekInput.xMax - tracker.xMax, 0.5f, "シークバの線の左右の余白が違う");
             var speed = transport.Root.Q("speed");
             var loop = transport.Root.Q("loop");
             Assert.AreEqual(2f, loop.worldBound.xMin - speed.worldBound.xMax, 0.5f, "速度の欄とループのボタンの間隔");
