@@ -294,17 +294,21 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator RangeSliderThumbsAreCenteredOnTracker()
+        public IEnumerator RangeSliderPartsAreVerticallyCentered()
         {
             var window = UI.AddWindow("Range", "Thumb");
             var range = window.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
             yield return null;
             yield return null;
 
+            var inputCenterY = range.Root.Q(className: "unity-min-max-slider__input").worldBound.center.y;
             var trackerCenterY = range.Root.Q(className: "unity-min-max-slider__tracker").worldBound.center.y;
+            var draggerCenterY = range.Root.Q(className: "unity-min-max-slider__dragger").worldBound.center.y;
             var minThumbCenterY = range.Root.Q(className: "unity-min-max-slider__min-thumb").worldBound.center.y;
             var maxThumbCenterY = range.Root.Q(className: "unity-min-max-slider__max-thumb").worldBound.center.y;
 
+            Assert.AreEqual(inputCenterY, trackerCenterY, 0.5f, "線が、入力部の中央にない");
+            Assert.AreEqual(trackerCenterY, draggerCenterY, 0.5f, "帯が、線の中央にない");
             Assert.AreEqual(trackerCenterY, minThumbCenterY, 0.5f, "下限のつまみが、線の中央にない");
             Assert.AreEqual(trackerCenterY, maxThumbCenterY, 0.5f, "上限のつまみが、線の中央にない");
         }
