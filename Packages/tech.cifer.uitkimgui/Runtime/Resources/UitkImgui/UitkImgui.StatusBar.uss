@@ -129,6 +129,8 @@
     min-width: 0;
     border-width: 0;
     visibility: hidden;
+    /* ScrollerKnob がつまみの inline style に visibility: visible を書くので、親の opacity でも消す */
+    opacity: 0;
 }
 
 /* 改行を含む行の 2 行目以降が、下の行に重ならないようにする */
