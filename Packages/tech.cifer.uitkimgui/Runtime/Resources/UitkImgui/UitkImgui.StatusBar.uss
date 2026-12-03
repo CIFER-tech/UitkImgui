@@ -159,13 +159,14 @@
     height: 8px;
 }
 
-/* スライダの線とつまみは、Controls.uss が窓の行の高さ向けに px で指定しているので、帯の高さに合わせる。つまみは、窓と同じ上下 2px の空きが残る高さにする */
+/* スライダの線とつまみは、Controls.uss が窓の行の高さ向けに px で指定しているので、帯の高さに合わせる。つまみは、窓と同じ上下 2px の空きが残る高さにして、幅も窓 (8px × 12px) と同じ比率で縮める */
 .uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__tracker {
     top: 5px;
 }
 
 .uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__dragger {
     top: 2px;
+    width: 5px;
     height: 8px;
 }
 
@@ -180,6 +181,8 @@
 /* Controls.uss と同じく、2022.3 がつまみの inline style に top を書くので、位置は margin でずらす */
 .uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb,
 .uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb {
+    width: 5px;
+    min-width: 5px;
     height: 8px;
     max-height: 8px;
     margin-top: -1px;

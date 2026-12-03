@@ -337,7 +337,11 @@ namespace UitkImgui.Tests
                 // 枠の 1px と、その内側の 2px を空ける
                 Assert.AreEqual(expected.yMin + 3f, knob.worldBound.yMin, 0.5f, name + " のつまみの上の空きがない");
                 Assert.AreEqual(expected.yMax - 3f, knob.worldBound.yMax, 0.5f, name + " のつまみの下の空きがない");
+                Assert.AreEqual(5f, knob.worldBound.width, 0.5f, name + " のつまみの幅");
             }
+            var rangeBar = range.Root.Q(className: "unity-min-max-slider__dragger").worldBound;
+            Assert.AreEqual(rangeBar.xMin, knobs[2].Element.worldBound.xMax, 0.5f, "下限のつまみが帯から離れた");
+            Assert.AreEqual(rangeBar.xMax, knobs[3].Element.worldBound.xMin, 0.5f, "上限のつまみが帯から離れた");
             var speed = transport.Root.Q("speed");
             var loop = transport.Root.Q("loop");
             Assert.AreEqual(2f, loop.worldBound.xMin - speed.worldBound.xMax, 0.5f, "速度の欄とループのボタンの間隔");
