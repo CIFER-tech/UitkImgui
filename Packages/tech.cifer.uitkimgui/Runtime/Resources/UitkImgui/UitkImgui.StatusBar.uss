@@ -131,9 +131,11 @@
     visibility: hidden;
 }
 
+/* 改行を含む行の 2 行目以降が、下の行に重ならないようにする */
 .uitkimgui-status-bar .uitkimgui-log__line {
     height: var(--uitkimgui-row-height);
     white-space: nowrap;
+    overflow: hidden;
 }
 
 .uitkimgui-status-bar .uitkimgui-part__row,
