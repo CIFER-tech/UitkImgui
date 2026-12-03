@@ -23,6 +23,8 @@ namespace UitkImgui
         internal StatusBar()
         {
             Root = PackageResources.InstantiateElement("Window/StatusBar", "status-bar");
+            // 1 行の Log がホイールで末尾から外れると、追従が止まり、最新の行が出なくなる。帯には、ほかにホイールで動かすものがない
+            Root.RegisterCallback<WheelEvent>(evt => evt.StopPropagation(), TrickleDown.TrickleDown);
             // 組み込みの要素を先に足し、ユーザの要素をその右へ並べる
             Clock = Add(new LabelPart(string.Empty));
             Uptime = Add(new LabelPart(string.Empty));

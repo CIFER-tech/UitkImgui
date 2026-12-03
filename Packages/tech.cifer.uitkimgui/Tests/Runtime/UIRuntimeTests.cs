@@ -287,6 +287,33 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator WheelOnStatusBarLogKeepsLatestLine()
+        {
+            var log = UI.StatusBar.AddLog(10);
+            yield return null;
+            for (var i = 0; i < 5; i++)
+            {
+                log.Add("line " + i);
+                yield return null;
+            }
+            yield return null;
+            var scroll = log.Root.Q<ScrollView>("scroll");
+            var latestOffset = scroll.scrollOffset.y;
+            Assert.Greater(latestOffset, 0f, "行が 1 行に収まっていて、ホイールの検証にならない");
+
+            var line = scroll.contentContainer[4];
+            var systemEvent = new Event { type = EventType.ScrollWheel, mousePosition = line.worldBound.center, delta = new Vector2(0f, -3f) };
+            using (var wheel = WheelEvent.GetPooled(systemEvent))
+            {
+                line.SendEvent(wheel);
+            }
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(latestOffset, scroll.scrollOffset.y, 0.5f, "ホイールで、最新の行から外れた");
+        }
+
+        [UnityTest]
         public IEnumerator CurveEditorOpenedFromStatusBarIsWideAndStyled()
         {
             var curve = UI.StatusBar.AddAnimationCurve("Curve", AnimationCurve.Linear(0f, 0f, 1f, 1f));
