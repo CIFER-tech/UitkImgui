@@ -266,9 +266,9 @@
     height: 12px;
     min-height: 0;
     max-height: 12px;
-    /* 親の dragger (top 5px) からの相対。入力部の中で上下 2px ずつ空く */
-    top: -3px;
-    margin: 0;
+    /* 親の dragger (top 5px) からの相対で、入力部の中で上下 2px ずつ空ける。Unity 2022.3 はつまみの inline style に top: 0 を書くので、margin でずらす */
+    top: 0;
+    margin: -3px 0 0 0;
     border-width: 0;
     border-radius: 0;
     background-color: var(--uitkimgui-bg-button-active);
