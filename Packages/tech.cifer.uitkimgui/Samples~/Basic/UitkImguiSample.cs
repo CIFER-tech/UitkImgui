@@ -36,7 +36,7 @@ public sealed class UitkImguiSample : MonoBehaviour
             .AddTo(this);
         statusBar.AddToggle("Toggle");
         statusBar.AddMultiDropdown("Multi Dropdown", Modes);
-        statusBar.AddTransport(10f, 30f);
+        DrivePlayback(statusBar.AddTransport(10f, 30f));
 
         var frameLabel = statusBar.AddLabel("Sample 0");
         var frameProgress = statusBar.AddProgressBar(string.Empty, 0f, 100f);
@@ -202,8 +202,12 @@ public sealed class UitkImguiSample : MonoBehaviour
     {
         var window = UI.AddWindow("Value", "Transport");
 
-        // 時刻を進めるのは利用側。Timeline なら、ここで director.time を Value へ写し、OnSeek で director.time へ戻す
-        var transport = window.AddTransport(10f, 30f);
+        DrivePlayback(window.AddTransport(10f, 30f));
+    }
+
+    // 時刻を進めるのは利用側。Timeline なら、ここで director.time を Value へ写し、OnSeek で director.time へ戻す
+    private void DrivePlayback(TransportPart transport)
+    {
         Observable.EveryUpdate()
             .Where(_ => transport.IsPlaying.Value)
             .Subscribe(_ =>
