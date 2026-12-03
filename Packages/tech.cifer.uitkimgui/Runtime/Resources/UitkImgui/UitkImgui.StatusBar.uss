@@ -1,0 +1,181 @@
+/*
+ * 上の帯だけの規則。パーツの塗り直しは、窓と共通の .uitkimgui-surface (Window.uss、Controls.uss) が受け持ち、
+ * ここでは、どのパーツも 1 行の高さに収めて横に並べる
+ */
+
+.uitkimgui-status-bar {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: var(--uitkimgui-band-size);
+    flex-direction: row;
+    align-items: center;
+    padding: 0 8px;
+    background-color: var(--uitkimgui-bg-band);
+    font-size: var(--uitkimgui-font-size);
+}
+
+.uitkimgui-status-bar .uitkimgui-part {
+    flex-direction: row;
+    align-items: center;
+    min-height: 0;
+    max-height: var(--uitkimgui-row-height);
+    margin: 0 12px 0 0;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__text {
+    flex-grow: 0;
+    white-space: nowrap;
+    color: var(--uitkimgui-text-dim);
+}
+
+/*
+ * 値が変わって文字の幅が変わっても (FPS の桁数など) 右の要素が動かないよう、幅を決め打ちする。文字の大きさ 11px が前提。
+ * min-width にして、桁が増えたとき (100 時間以上の起動、1000 FPS 以上) は、はみ出さずに広がるようにする
+ */
+.uitkimgui-status-bar .uitkimgui-status-bar__clock {
+    min-width: 50px;
+}
+
+.uitkimgui-status-bar .uitkimgui-status-bar__uptime {
+    min-width: 68px;
+}
+
+.uitkimgui-status-bar .uitkimgui-status-bar__fps {
+    min-width: 50px;
+}
+
+/* 帯の要素は内容の幅で並べるので、窓の見出しの幅 (割合と最小幅) を打ち消す */
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__label {
+    width: auto;
+    min-width: 0;
+    margin-right: 4px;
+}
+
+/* 窓では余った幅を使う入力部は、帯では余りがないので、幅を指定する */
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__input {
+    flex-grow: 0;
+    height: var(--uitkimgui-row-height);
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-text-field.uitkimgui-part__input,
+.uitkimgui-status-bar .uitkimgui-part .unity-base-popup-field.uitkimgui-part__input,
+.uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-part__input,
+.uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider.uitkimgui-part__input,
+.uitkimgui-status-bar .uitkimgui-part .unity-progress-bar.uitkimgui-part__input {
+    width: 100px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-integer-field.uitkimgui-part__input,
+.uitkimgui-status-bar .uitkimgui-part .unity-float-field.uitkimgui-part__input {
+    width: 50px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-base-slider.uitkimgui-part__input {
+    width: 140px;
+}
+
+/* ProgressBar の高さは、行より低い */
+.uitkimgui-status-bar .uitkimgui-part .unity-progress-bar.uitkimgui-part__input {
+    height: 12px;
+}
+
+.uitkimgui-status-bar .unity-composite-field .unity-composite-field__field {
+    flex-grow: 0;
+    flex-basis: auto;
+    width: 48px;
+}
+
+.uitkimgui-status-bar .uitkimgui-color__channel {
+    flex-grow: 0;
+    flex-basis: auto;
+    width: 32px;
+}
+
+.uitkimgui-status-bar .uitkimgui-image {
+    flex-grow: 0;
+    width: var(--uitkimgui-row-height);
+    height: var(--uitkimgui-row-height);
+}
+
+.uitkimgui-status-bar .uitkimgui-curve {
+    flex-grow: 0;
+    width: 60px;
+    height: var(--uitkimgui-row-height);
+}
+
+/* 帯の外へ移した編集パネルは、基準 (60px) の幅になるので、操作できる幅を確保する */
+.uitkimgui-curve-editor.uitkimgui-overlay--outside-window {
+    min-width: 240px;
+}
+
+/* 最新の 1 行だけを見せる。末尾への自動スクロールは、スクロールバーの値を使うので、消さずに幅をなくす */
+.uitkimgui-status-bar .uitkimgui-part.uitkimgui-log {
+    width: 200px;
+    height: var(--uitkimgui-row-height);
+}
+
+.uitkimgui-status-bar .uitkimgui-log .uitkimgui-part__input {
+    width: 100%;
+}
+
+.uitkimgui-status-bar .uitkimgui-log .unity-scroller {
+    width: 0;
+    min-width: 0;
+    border-width: 0;
+    opacity: 0;
+}
+
+.uitkimgui-status-bar .uitkimgui-log__line {
+    height: var(--uitkimgui-row-height);
+    white-space: nowrap;
+}
+
+.uitkimgui-status-bar .uitkimgui-part__row,
+.uitkimgui-status-bar .uitkimgui-radio {
+    flex-wrap: nowrap;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-part__button {
+    flex-grow: 0;
+    height: 14px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-part__row-button {
+    height: 14px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part.uitkimgui-separator {
+    width: 1px;
+    height: 12px;
+}
+
+/* SpacePart は高さを inline style に書くので、帯では max-height (上の .uitkimgui-part) で抑え、横の余白にする */
+.uitkimgui-status-bar .uitkimgui-part.uitkimgui-space {
+    min-width: 8px;
+}
+
+.uitkimgui-status-bar .uitkimgui-foldout__header {
+    height: var(--uitkimgui-row-height);
+}
+
+.uitkimgui-status-bar .uitkimgui-foldout__content {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 0 0 8px;
+}
+
+.uitkimgui-status-bar .uitkimgui-transport .uitkimgui-transport__controls {
+    height: var(--uitkimgui-row-height);
+    margin-left: 4px;
+}
+
+.uitkimgui-status-bar .uitkimgui-transport .unity-base-slider.uitkimgui-part__input {
+    width: 150px;
+}
+
+.uitkimgui-status-bar .uitkimgui-transport .uitkimgui-transport__speed {
+    flex-grow: 0;
+    width: 60px;
+}

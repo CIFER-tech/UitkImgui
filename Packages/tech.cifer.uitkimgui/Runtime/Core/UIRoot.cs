@@ -86,6 +86,8 @@ namespace UitkImgui
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Tokens"));
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Window"));
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Controls"));
+            documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.StatusBar"));
+            documentRoot.AddToClassList(AnchoredOverlay.DocumentClass);
 
             AddPopupStyleSheets();
 

@@ -8,6 +8,9 @@ namespace UitkImgui
     internal sealed class AnchoredOverlay
     {
         internal const string BackdropClass = "uitkimgui-backdrop";
+        internal const string DocumentClass = "uitkimgui-document";
+        private const string WindowClass = "uitkimgui-window";
+        private const string OutsideWindowClass = "uitkimgui-overlay--outside-window";
         private const long AnchorWatchIntervalMs = 50;
 
         private readonly VisualElement overlay;
@@ -59,7 +62,12 @@ namespace UitkImgui
             }
 
             // 窓の外へ広がる重なりが、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
-            host.BringToFront();
+            var isInWindow = host.ClassListContains(WindowClass);
+            if (isInWindow)
+            {
+                host.BringToFront();
+            }
+            overlay.EnableInClassList(OutsideWindowClass, !isInWindow);
             var anchorBounds = host.WorldToLocal(anchor.worldBound);
             // 絶対配置の座標は、枠の内側から測るので、枠の太さのぶんを引く
             overlay.style.left = anchorBounds.x - host.resolvedStyle.borderLeftWidth;
@@ -162,8 +170,8 @@ namespace UitkImgui
             backdrop.style.right = 0;
             backdrop.style.bottom = 0;
 
-            // 窓がないときは、host が最上位で親を持たないので、host の中で重ねる要素の直前に敷く
-            if (host.parent == null)
+            // 窓がないときは、host がドキュメントのルートや最上位なので、host の中で重ねる要素の直前に敷く
+            if (!host.ClassListContains(WindowClass) || host.parent == null)
             {
                 host.Insert(host.IndexOf(overlay), backdrop);
                 return;
@@ -171,13 +179,14 @@ namespace UitkImgui
             host.parent.Insert(host.parent.IndexOf(host), backdrop);
         }
 
-        // 窓の外 (上の帯など) にあるパーツでも開けるよう、窓がなければ、いちばん上の親へ重ねる
+        // 窓の外 (上の帯など) にあるパーツでも開けるよう、窓がなければ、ドキュメントのルートへ重ねる。
+        // それより上のパネルのルートには、パーツの USS が届かない
         private VisualElement FindHost()
         {
             VisualElement topmost = null;
             for (var ancestor = home.parent; ancestor != null; ancestor = ancestor.parent)
             {
-                if (ancestor.ClassListContains("uitkimgui-window"))
+                if (ancestor.ClassListContains(WindowClass) || ancestor.ClassListContains(DocumentClass))
                 {
                     return ancestor;
                 }

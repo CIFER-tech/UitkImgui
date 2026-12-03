@@ -109,7 +109,7 @@ UI.StatusBar.AddButton("Pause").OnClick.Subscribe(_ => Pause()).AddTo(this);
 UI.StatusBar.Fps.Visible.Value = false; // 組み込みの要素は、Visible で消せる (Clock、Uptime、Fps)
 ```
 
-帯には Label、Button、Toggle のような、1 行に収まる軽いパーツを足す。
+帯では、どのパーツも 1 行の高さで横に並ぶ。Image と AnimationCurve は小さなプレビュー、Log は最新の 1 行になる。AnimationCurve のプレビューを押すと、編集パネルが開く。帯の幅に収まらない分は、右が切れる。
 
 ## 数値のドラッグ
 

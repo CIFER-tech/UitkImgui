@@ -240,6 +240,74 @@ namespace UitkImgui.Tests
             Assert.AreEqual(5, part.Value.Value, "クリックだけで値が変わった");
         }
 
+        [UnityTest]
+        public IEnumerator StatusBarPartsFitInOneRow()
+        {
+            var statusBar = UI.StatusBar;
+            var names = new[] { "A", "B" };
+            var curve = statusBar.AddAnimationCurve("Curve", AnimationCurve.Linear(0f, 0f, 1f, 1f));
+            var image = statusBar.AddImage("Image", Texture2D.whiteTexture);
+            var range = statusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+            var color = statusBar.AddColor("Color", Color.cyan);
+            var transport = statusBar.AddTransport(10f, 30f);
+            var vector = statusBar.AddVector3("Vector3", Vector3.one);
+            var foldout = statusBar.AddFoldout("Foldout");
+            foldout.AddLabel("Inside");
+            var parts = new UIPart[]
+            {
+                curve, image, range, color, transport, vector, foldout,
+                statusBar.AddTextField("Text", "Camera"),
+                statusBar.AddIntField("Int", 1),
+                statusBar.AddSlider("Slider", 0f, 100f, 40f),
+                statusBar.AddDropdown("Dropdown", names),
+                statusBar.AddMultiDropdown("Multi Dropdown", names),
+                statusBar.AddButtonRow(names),
+                statusBar.AddRadio("Radio", names),
+                statusBar.AddMultiToggle("Toggles", names),
+                statusBar.AddSpace(),
+                statusBar.AddSeparator(),
+            };
+            var log = statusBar.AddLog(10);
+            log.Add("line");
+            yield return null;
+            yield return null;
+
+            foreach (var part in parts)
+            {
+                Assert.LessOrEqual(part.Root.layout.height, statusBar.Root.layout.height, part.GetType().Name + " が帯より高い");
+            }
+            Assert.LessOrEqual(log.Root.layout.height, statusBar.Root.layout.height, "Log が帯より高い");
+            Assert.Greater(log.Root.Q("scroll").layout.width, 100f, "Log の表示領域の幅がつぶれている");
+            AssertHasWidth(curve.Root.Q("canvas"), "Curve のプレビュー");
+            AssertHasWidth(image.Root.Q("input"), "Image");
+            AssertHasWidth(range.Root.Q(className: "unity-min-max-slider__tracker"), "RangeSlider のバー");
+            AssertHasWidth(color.Root.Q("r"), "Color の欄");
+            AssertHasWidth(transport.Root.Q("seek").Q(className: "unity-base-slider__tracker"), "Transport のシークバ");
+            AssertHasWidth(vector.Root.Q(className: "unity-composite-field__field"), "Vector3 の欄");
+        }
+
+        [UnityTest]
+        public IEnumerator CurveEditorOpenedFromStatusBarIsWideAndStyled()
+        {
+            var curve = UI.StatusBar.AddAnimationCurve("Curve", AnimationCurve.Linear(0f, 0f, 1f, 1f));
+            var editor = curve.Root.Q("editor");
+            yield return null;
+            yield return null;
+
+            Send(curve.Root.Q("canvas"), EventType.MouseDown, curve.Root.Q("canvas").worldBound.center, 0);
+            yield return null;
+            yield return null;
+
+            Assert.GreaterOrEqual(editor.layout.width, 240f, "編集パネルが狭い");
+            var fieldInput = editor.Q<FloatField>("time").Q(className: "unity-base-field__input");
+            Assert.AreEqual(18f, fieldInput.layout.height, 0.5f, "編集パネルに、パーツの USS が届いていない");
+        }
+
+        private static void AssertHasWidth(VisualElement element, string name)
+        {
+            Assert.Greater(element.layout.width, 8f, name + " の幅がつぶれている");
+        }
+
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice
         {
             var device = InputSystem.AddDevice<TDevice>();
