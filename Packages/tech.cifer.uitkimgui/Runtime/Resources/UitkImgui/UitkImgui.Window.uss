@@ -175,6 +175,17 @@
     min-width: 50px;
 }
 
+/* 帯の要素は内容の幅で並べるので、窓の見出しの幅 (割合と最小幅) を打ち消す。幅を内容から決められないバーは、幅を指定する */
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__label {
+    width: auto;
+    min-width: 0;
+    margin-right: 4px;
+}
+
+.uitkimgui-status-bar .unity-progress-bar {
+    width: 100px;
+}
+
 .uitkimgui-part {
     flex-direction: row;
     align-items: center;

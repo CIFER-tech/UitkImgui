@@ -181,19 +181,22 @@
     display: none;
 }
 
-.uitkimgui-window .unity-progress-bar {
+.uitkimgui-window .unity-progress-bar,
+.uitkimgui-status-bar .unity-progress-bar {
     align-self: center;
     height: 12px;
 }
 
-.uitkimgui-window .unity-progress-bar__container {
+.uitkimgui-window .unity-progress-bar__container,
+.uitkimgui-status-bar .unity-progress-bar__container {
     min-height: 0;
     height: 100%;
     margin: 0;
     padding: 0;
 }
 
-.uitkimgui-window .unity-progress-bar__background {
+.uitkimgui-window .unity-progress-bar__background,
+.uitkimgui-status-bar .unity-progress-bar__background {
     height: 12px;
     border-width: 1px;
     border-radius: 0;
@@ -201,12 +204,14 @@
     background-color: var(--uitkimgui-bg-input);
 }
 
-.uitkimgui-window .unity-progress-bar__progress {
+.uitkimgui-window .unity-progress-bar__progress,
+.uitkimgui-status-bar .unity-progress-bar__progress {
     border-radius: 0;
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-.uitkimgui-window .unity-progress-bar__title {
+.uitkimgui-window .unity-progress-bar__title,
+.uitkimgui-status-bar .unity-progress-bar__title {
     font-size: var(--uitkimgui-font-size-small);
 }
 
