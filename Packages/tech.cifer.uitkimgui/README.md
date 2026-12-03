@@ -136,8 +136,9 @@ Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unit
 
 ## パーツを足す
 
-`Runtime/Parts/<名前>/` に専用クラスと Add 系メソッド、`Runtime/Resources/UitkImgui/Parts/<名前>.uxml` に UXML を置く。スタイルは、窓の構造なら `UitkImgui.Window.uss`、既定のテーマの塗り直しなら `UitkImgui.Controls.uss` に足す。色と大きさの変数は `UitkImgui.Tokens.uss` にある。
-窓の外に出るもの (ドロップダウンの一覧) のスタイルは、`UitkImgui.Popup.uss` と `UitkImgui.Scroller.uss` に足す。`UitkImgui.Controls.uss` は窓の中だけに掛かるので、一覧には届かない。
+`Runtime/Parts/<名前>/` に専用クラスと Add 系メソッド、`Runtime/Resources/UitkImgui/Parts/<名前>.uxml` に UXML を置く。スタイルは、窓の構造とパーツの形なら `UitkImgui.Window.uss`、既定のテーマの塗り直しなら `UitkImgui.Controls.uss`、上部バーで 1 行に収める規則なら `UitkImgui.StatusBar.uss` に足す。色と大きさの変数は `UitkImgui.Tokens.uss` にある。
+パーツの塗り直しは、`uitkimgui-surface` クラスを持つ要素 (窓、上部バー) の中に掛かる。パーツから窓の直下などへ移して重ねる要素を作るときは、その要素にも `uitkimgui-surface` を付ける。
+ドキュメントの外に出るもの (ドロップダウンの一覧) のスタイルは、`UitkImgui.Popup.uss` と `UitkImgui.Scroller.uss` に足す。
 
 ## フォント
 
