@@ -318,6 +318,9 @@ namespace UitkImgui.Tests
                 ("Transport のボタン", transport.Root.Q<Button>("play")),
                 ("Transport の速度", transport.Root.Q(className: "unity-base-popup-field__input")),
             };
+            var speed = transport.Root.Q("speed");
+            var loop = transport.Root.Q("loop");
+            Assert.AreEqual(2f, loop.worldBound.xMin - speed.worldBound.xMax, 0.5f, "速度の欄とループのボタンの間隔");
             foreach (var (name, element) in controls)
             {
                 Assert.AreEqual(expected.y, element.worldBound.y, 0.5f, name + " の上の余白が違う");

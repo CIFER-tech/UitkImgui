@@ -449,7 +449,8 @@
     color: var(--uitkimgui-text-dim);
 }
 
-.uitkimgui-transport__speed {
+/* 上の `.unity-base-field { margin: 0 }` に勝つため、接頭辞を付ける */
+.uitkimgui-surface .uitkimgui-transport__speed {
     flex-grow: 1;
     flex-shrink: 1;
     min-width: 48px;
