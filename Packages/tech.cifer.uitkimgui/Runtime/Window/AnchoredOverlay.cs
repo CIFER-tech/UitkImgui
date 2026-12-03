@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
-    // 他のパーツを押し下げず、ScrollView にも切られないよう、窓の直下へ移して、基準の要素の下に重ねる
+    // 他のパーツを押し下げず、ScrollView にも切られないよう、窓 (窓の外ならドキュメントのルート) の直下へ移して、基準の要素の下に重ねる
     internal sealed class AnchoredOverlay
     {
         internal const string BackdropClass = "uitkimgui-backdrop";
@@ -31,7 +31,7 @@ namespace UitkImgui
         internal event Action Closed;
 
         // ホイールで中身を拡大縮小する重なりは、重なりの上のホイールで閉じない。
-        // 重なりは窓の直下にあり、ScrollView の中ではないので、重なりの上のホイールが、取り残される側を動かすことはない
+        // 重なりは ScrollView の中ではないので、重なりの上のホイールが、取り残される側を動かすことはない
         internal bool CanStayOpenOnWheelInside { get; set; }
 
         // home は、閉じたときに overlay を戻す親
