@@ -20,6 +20,7 @@ namespace UitkImgui
         private VisualElement openedHost;
         private float belowAnchorTop;
         private float anchorTop;
+        private float anchorLeft;
         private VisualElement backdrop;
         private IVisualElementScheduledItem anchorWatch;
         private Rect openedAnchorBounds;
@@ -70,7 +71,8 @@ namespace UitkImgui
             overlay.EnableInClassList(OutsideWindowClass, !isInWindow);
             var anchorBounds = host.WorldToLocal(anchor.worldBound);
             // 絶対配置の座標は、枠の内側から測るので、枠の太さのぶんを引く
-            overlay.style.left = anchorBounds.x - host.resolvedStyle.borderLeftWidth;
+            anchorLeft = anchorBounds.x - host.resolvedStyle.borderLeftWidth;
+            overlay.style.left = anchorLeft;
             belowAnchorTop = anchorBounds.yMax - host.resolvedStyle.borderTopWidth;
             anchorTop = anchorBounds.y - host.resolvedStyle.borderTopWidth;
             overlay.style.top = belowAnchorTop;
@@ -132,6 +134,24 @@ namespace UitkImgui
             {
                 overlay.style.top = top;
             }
+
+            // 窓の中では、窓が画面の端にあっても、基準からずらさない
+            if (openedHost.ClassListContains(WindowClass))
+            {
+                return;
+            }
+            var borderLeft = openedHost.resolvedStyle.borderLeftWidth;
+            var left = PlaceLeft(anchorLeft, overlay.layout.width, panelBounds.xMin - borderLeft, panelBounds.xMax - borderLeft);
+            if (!Mathf.Approximately(overlay.style.left.value.value, left))
+            {
+                overlay.style.left = left;
+            }
+        }
+
+        // 右へはみ出すときは左へ寄せ、画面より広いときは、左端を合わせる
+        internal static float PlaceLeft(float anchorLeft, float width, float minLeft, float maxRight)
+        {
+            return Mathf.Max(minLeft, Mathf.Min(anchorLeft, maxRight - width));
         }
 
         // 下に収まるときは、基準の下。収まらず、上に収まるときは、基準を覆わないよう、基準の上。
