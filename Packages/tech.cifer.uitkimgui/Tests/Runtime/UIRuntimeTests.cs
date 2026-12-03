@@ -274,7 +274,7 @@ namespace UitkImgui.Tests
 
             foreach (var part in parts)
             {
-                Assert.LessOrEqual(part.Root.layout.height, statusBar.Root.layout.height, part.GetType().Name + " が帯より高い");
+                AssertInsideVertically(statusBar.Root, part.Root, part.GetType().Name);
             }
             Assert.LessOrEqual(log.Root.layout.height, statusBar.Root.layout.height, "Log が帯より高い");
             Assert.Greater(log.Root.Q("scroll").layout.width, 100f, "Log の表示領域の幅がつぶれている");
@@ -301,6 +301,26 @@ namespace UitkImgui.Tests
             Assert.GreaterOrEqual(editor.layout.width, 240f, "編集パネルが狭い");
             var fieldInput = editor.Q<FloatField>("time").Q(className: "unity-base-field__input");
             Assert.AreEqual(18f, fieldInput.layout.height, 0.5f, "編集パネルに、パーツの USS が届いていない");
+        }
+
+        // パーツのルートは max-height で抑えられるので、中の要素まで調べる。ScrollView の中身は切られるので、調べない
+        private static void AssertInsideVertically(VisualElement bar, VisualElement element, string partName)
+        {
+            if (element.resolvedStyle.display == DisplayStyle.None)
+            {
+                return;
+            }
+            var name = partName + " の " + element.name + " (" + string.Join(" ", element.GetClasses()) + ") が帯からはみ出した";
+            Assert.GreaterOrEqual(element.worldBound.yMin, bar.worldBound.yMin - 0.5f, name);
+            Assert.LessOrEqual(element.worldBound.yMax, bar.worldBound.yMax + 0.5f, name);
+            if (element is ScrollView)
+            {
+                return;
+            }
+            foreach (var child in element.hierarchy.Children())
+            {
+                AssertInsideVertically(bar, child, partName);
+            }
         }
 
         private static void AssertHasWidth(VisualElement element, string name)
