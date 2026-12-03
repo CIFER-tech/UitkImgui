@@ -45,7 +45,11 @@ public sealed class UitkImguiSample : MonoBehaviour
         Observable.EveryUpdate()
             .Subscribe(_ =>
             {
-                frameLabel.Label.Value = $"Sample {Time.frameCount}";
+                // 隠れているあいだは、毎フレームの文字列を作らない
+                if (frameLabel.Visible.Value)
+                {
+                    frameLabel.Label.Value = $"Sample {Time.frameCount}";
+                }
                 frameProgress.Value.Value = Time.frameCount % 100;
             })
             .AddTo(this);
