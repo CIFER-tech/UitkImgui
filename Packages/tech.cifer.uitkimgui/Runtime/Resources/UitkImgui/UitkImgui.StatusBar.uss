@@ -151,11 +151,6 @@
     height: 12px;
 }
 
-/* SpacePart は高さを inline style に書くので、帯では max-height (上の .uitkimgui-part) で抑え、横の余白にする */
-.uitkimgui-status-bar .uitkimgui-part.uitkimgui-space {
-    min-width: 8px;
-}
-
 .uitkimgui-status-bar .uitkimgui-foldout__header {
     height: var(--uitkimgui-row-height);
 }

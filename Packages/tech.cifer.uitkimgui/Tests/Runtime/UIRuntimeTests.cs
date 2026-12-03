@@ -287,6 +287,16 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator SpaceInStatusBarBecomesHorizontalSpace()
+        {
+            var space = UI.StatusBar.AddSpace(40f);
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(40f, space.Root.layout.width, 0.5f);
+        }
+
+        [UnityTest]
         public IEnumerator WheelOnStatusBarLogKeepsLatestLine()
         {
             var log = UI.StatusBar.AddLog(10);
