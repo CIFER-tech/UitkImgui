@@ -29,7 +29,10 @@ public sealed class UitkImguiSample : MonoBehaviour
     private void BuildStatusBar()
     {
         // 時刻、稼働時間、FPS は組み込み。要らないものは Visible で消せる
-        UI.StatusBar.AddLabel("Sample");
+        var frameLabel = UI.StatusBar.AddLabel("Sample 0");
+        Observable.EveryUpdate()
+            .Subscribe(_ => frameLabel.Label.Value = $"Sample {Time.frameCount}")
+            .AddTo(this);
     }
 
     private void BuildControlsWindow()
