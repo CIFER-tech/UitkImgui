@@ -405,6 +405,11 @@
     flex-grow: 0;
 }
 
+/* シークバには、右端に付ける数値欄がないので、線を右の枠からも離す */
+.uitkimgui-surface .uitkimgui-transport .uitkimgui-part__input .unity-base-slider__input {
+    padding-right: 4px;
+}
+
 .uitkimgui-transport__controls {
     flex-direction: row;
     align-items: center;
