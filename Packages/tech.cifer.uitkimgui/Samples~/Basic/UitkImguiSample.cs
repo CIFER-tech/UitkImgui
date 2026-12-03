@@ -1,3 +1,4 @@
+using System.Linq;
 using Cysharp.Threading.Tasks;
 using R3;
 using UitkImgui;
@@ -30,13 +31,14 @@ public sealed class UitkImguiSample : MonoBehaviour
     {
         // 時刻、稼働時間、FPS は組み込み。要らないものは Visible で消せる
         var statusBar = UI.StatusBar;
-        // 帯の右は切れるので、高さを見比べるものを左に並べる
-        statusBar.AddButton("Button").OnClick
+        var button = statusBar.AddButton("Button");
+        button.OnClick
             .Subscribe(_ => Debug.Log("Status bar button clicked"))
             .AddTo(this);
-        statusBar.AddToggle("Toggle");
-        statusBar.AddMultiDropdown("Multi Dropdown", Modes);
-        DrivePlayback(statusBar.AddTransport(10f, 30f));
+        var toggle = statusBar.AddToggle("Toggle");
+        var multiDropdown = statusBar.AddMultiDropdown("Multi Dropdown", Modes);
+        var transport = statusBar.AddTransport(10f, 30f);
+        DrivePlayback(transport);
 
         var frameLabel = statusBar.AddLabel("Sample 0");
         var frameProgress = statusBar.AddProgressBar(string.Empty, 0f, 100f);
@@ -48,30 +50,82 @@ public sealed class UitkImguiSample : MonoBehaviour
             })
             .AddTo(this);
 
-        statusBar.AddButtonRow(Modes);
-        statusBar.AddSelectButtons("Single", Modes);
-        statusBar.AddMultiSelectButtons("Multi", Modes);
-        statusBar.AddMultiToggle("Toggles", Modes);
-        statusBar.AddRadio("Radio", Modes);
-        statusBar.AddDropdown("Dropdown", Modes);
-        statusBar.AddTextField("Text", "Camera");
-        statusBar.AddIntField("Int", 1);
-        statusBar.AddFloatField("Float", 1.5f);
-        statusBar.AddSlider("Slider", 0f, 100f, 40f);
-        statusBar.AddIntSlider("Int Slider", 0, 10, 3);
-        statusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
-        statusBar.AddIntRangeSlider("Int Range", 0, 10, new Vector2Int(2, 8));
-        statusBar.AddVector2("Vector2", new Vector2(1f, 2f));
-        statusBar.AddVector3("Vector3", new Vector3(1f, 2f, 3f));
-        statusBar.AddVector4("Vector4", new Vector4(1f, 2f, 3f, 4f));
-        statusBar.AddColor("Color", Color.cyan);
-        statusBar.AddAnimationCurve("Curve", AnimationCurve.EaseInOut(0f, 0f, 1f, 1f));
-        statusBar.AddImage("Image", Texture2D.whiteTexture);
-        statusBar.AddSeparator();
-        statusBar.AddHeader("Header");
-        statusBar.AddSpace();
-        statusBar.AddFoldout("Foldout", isExpanded: false).AddLabel("Inside");
-        statusBar.AddLog(10).Add("log");
+        var buttonRow = statusBar.AddButtonRow(Modes);
+        var selectButtons = statusBar.AddSelectButtons("Single", Modes);
+        var multiSelectButtons = statusBar.AddMultiSelectButtons("Multi", Modes);
+        var multiToggle = statusBar.AddMultiToggle("Toggles", Modes);
+        var radio = statusBar.AddRadio("Radio", Modes);
+        var dropdown = statusBar.AddDropdown("Dropdown", Modes);
+        var textField = statusBar.AddTextField("Text", "Camera");
+        var intField = statusBar.AddIntField("Int", 1);
+        var floatField = statusBar.AddFloatField("Float", 1.5f);
+        var slider = statusBar.AddSlider("Slider", 0f, 100f, 40f);
+        var intSlider = statusBar.AddIntSlider("Int Slider", 0, 10, 3);
+        var rangeSlider = statusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+        var intRangeSlider = statusBar.AddIntRangeSlider("Int Range", 0, 10, new Vector2Int(2, 8));
+        var vector2 = statusBar.AddVector2("Vector2", new Vector2(1f, 2f));
+        var vector3 = statusBar.AddVector3("Vector3", new Vector3(1f, 2f, 3f));
+        var vector4 = statusBar.AddVector4("Vector4", new Vector4(1f, 2f, 3f, 4f));
+        var color = statusBar.AddColor("Color", Color.cyan);
+        var curve = statusBar.AddAnimationCurve("Curve", AnimationCurve.EaseInOut(0f, 0f, 1f, 1f));
+        var image = statusBar.AddImage("Image", Texture2D.whiteTexture);
+        var separator = statusBar.AddSeparator();
+        var header = statusBar.AddHeader("Header");
+        var space = statusBar.AddSpace();
+        var foldout = statusBar.AddFoldout("Foldout", isExpanded: false);
+        foldout.AddLabel("Inside");
+        var log = statusBar.AddLog(10);
+        log.Add("log");
+
+        BuildStatusBarSelector(new (string Name, UIPart Part)[]
+        {
+            ("Button", button),
+            ("Toggle", toggle),
+            ("Multi Dropdown", multiDropdown),
+            ("Transport", transport),
+            ("Frame Count", frameLabel),
+            ("Frame Progress", frameProgress),
+            ("Button Row", buttonRow),
+            ("Select Buttons", selectButtons),
+            ("Multi Select Buttons", multiSelectButtons),
+            ("Multi Toggle", multiToggle),
+            ("Radio", radio),
+            ("Dropdown", dropdown),
+            ("Text Field", textField),
+            ("Int Field", intField),
+            ("Float Field", floatField),
+            ("Slider", slider),
+            ("Int Slider", intSlider),
+            ("Range Slider", rangeSlider),
+            ("Int Range Slider", intRangeSlider),
+            ("Vector2", vector2),
+            ("Vector3", vector3),
+            ("Vector4", vector4),
+            ("Color", color),
+            ("Animation Curve", curve),
+            ("Image", image),
+            ("Separator", separator),
+            ("Header", header),
+            ("Space", space),
+            ("Foldout", foldout),
+            ("Log", log),
+        });
+    }
+
+    // 全部を出すと帯に入りきらないので、窓で選んだパーツだけを帯に出す。隠すだけなので、並び順と値は保たれる
+    private void BuildStatusBarSelector((string Name, UIPart Part)[] entries)
+    {
+        var window = UI.AddWindow("Basic", "Header Parts");
+        var selector = window.AddMultiDropdown("Parts", entries.Select(entry => entry.Name).ToArray());
+        selector.Value
+            .Subscribe(selected =>
+            {
+                for (var i = 0; i < entries.Length; i++)
+                {
+                    entries[i].Part.Visible.Value = selected.Contains(i);
+                }
+            })
+            .AddTo(this);
     }
 
     private void BuildControlsWindow()
