@@ -332,6 +332,7 @@ namespace UitkImgui.Tests
             var scroll = log.Root.Q<ScrollView>("scroll");
             var latestOffset = scroll.scrollOffset.y;
             Assert.Greater(latestOffset, 0f, "行が 1 行に収まっていて、ホイールの検証にならない");
+            Assert.AreEqual(Visibility.Hidden, scroll.verticalScroller.resolvedStyle.visibility, "隠れたスクロールバーを押せる");
 
             var line = scroll.contentContainer[4];
             var systemEvent = new Event { type = EventType.ScrollWheel, mousePosition = line.worldBound.center, delta = new Vector2(0f, -3f) };

@@ -114,7 +114,7 @@
     min-width: 100px;
 }
 
-/* 最新の 1 行だけを見せる。末尾への自動スクロールは、スクロールバーの値を使うので、消さずに幅をなくす */
+/* 最新の 1 行だけを見せる。末尾への自動スクロールは、スクロールバーの値を使うので、消さずに、見えず押せないようにする */
 .uitkimgui-status-bar .uitkimgui-part.uitkimgui-log {
     width: 200px;
     height: var(--uitkimgui-row-height);
@@ -128,7 +128,7 @@
     width: 0;
     min-width: 0;
     border-width: 0;
-    opacity: 0;
+    visibility: hidden;
 }
 
 .uitkimgui-status-bar .uitkimgui-log__line {
