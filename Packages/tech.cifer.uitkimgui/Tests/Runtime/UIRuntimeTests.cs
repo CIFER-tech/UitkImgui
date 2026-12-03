@@ -294,6 +294,22 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator RangeSliderThumbsAreCenteredOnTracker()
+        {
+            var window = UI.AddWindow("Range", "Thumb");
+            var range = window.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+            yield return null;
+            yield return null;
+
+            var trackerCenterY = range.Root.Q(className: "unity-min-max-slider__tracker").worldBound.center.y;
+            var minThumbCenterY = range.Root.Q(className: "unity-min-max-slider__min-thumb").worldBound.center.y;
+            var maxThumbCenterY = range.Root.Q(className: "unity-min-max-slider__max-thumb").worldBound.center.y;
+
+            Assert.AreEqual(trackerCenterY, minThumbCenterY, 0.5f, "下限のつまみが、線の中央にない");
+            Assert.AreEqual(trackerCenterY, maxThumbCenterY, 0.5f, "上限のつまみが、線の中央にない");
+        }
+
+        [UnityTest]
         public IEnumerator IntRangeSliderControlsUpdateValue()
         {
             var window = UI.AddWindow("Range", "Window");

@@ -236,16 +236,23 @@
     background-color: transparent;
 }
 
-.uitkimgui-window .unity-min-max-slider__tracker {
+/* 線とつまみの縦の位置は、既定のテーマの値が Unity のバージョンで変わるので、すべて指定する。数値は通常の Slider とそろえる */
+.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker {
+    position: absolute;
+    top: 7px;
     height: 2px;
-    /* 既定の margin-top (-3px) を置き換えて、線を行の中央に置く。Unity 6000.6.9f1 で測った値 */
-    margin-top: -1px;
+    margin: 0;
     border-width: 0;
     border-radius: 0;
     background-color: var(--uitkimgui-border);
 }
 
 .uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger {
+    position: absolute;
+    top: 7px;
+    height: 2px;
+    margin: 0;
+    padding: 0;
     /* 既定のテーマは、hover で枠の色を変えるので、枠をなくす */
     border-width: 0;
     border-radius: 0;
@@ -259,8 +266,8 @@
     height: 12px;
     min-height: 0;
     max-height: 12px;
-    /* つまみの top の基準は、行の上端から 6px の位置 (既定の配置)。そこから 3px 上げて、12px のつまみを行の中央に置く。Unity 6000.6.9f1 で測って決めた値。既定のテーマの配置に依存するので、Unity を上げたときは見直す */
-    top: -3px;
+    /* 親の dragger (top 7px) からの相対。行の上端から 2px になる */
+    top: -5px;
     margin: 0;
     border-width: 0;
     border-radius: 0;
