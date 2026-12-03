@@ -159,6 +159,22 @@
     color: var(--uitkimgui-text-dim);
 }
 
+/*
+ * 値が変わって文字の幅が変わっても (FPS の桁数など) 右の要素が動かないよう、幅を決め打ちする。文字の大きさ 11px が前提。
+ * min-width にして、桁が増えたとき (100 時間以上の起動、1000 FPS 以上) は、はみ出さずに広がるようにする
+ */
+.uitkimgui-status-bar .uitkimgui-status-bar__clock {
+    min-width: 50px;
+}
+
+.uitkimgui-status-bar .uitkimgui-status-bar__uptime {
+    min-width: 68px;
+}
+
+.uitkimgui-status-bar .uitkimgui-status-bar__fps {
+    min-width: 50px;
+}
+
 .uitkimgui-part {
     flex-direction: row;
     align-items: center;

@@ -27,6 +27,9 @@ namespace UitkImgui
             Clock = Add(new LabelPart(string.Empty));
             Uptime = Add(new LabelPart(string.Empty));
             Fps = Add(new LabelPart(string.Empty));
+            Clock.Root.AddToClassList("uitkimgui-status-bar__clock");
+            Uptime.Root.AddToClassList("uitkimgui-status-bar__uptime");
+            Fps.Root.AddToClassList("uitkimgui-status-bar__fps");
 
             // 最初の Tick までの間、帯が空に見えないようにする。FPS は 0.5 秒たつまで値がない
             Clock.Label.Value = StatusBarFormat.Clock(DateTime.Now);
