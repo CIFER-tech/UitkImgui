@@ -300,6 +300,7 @@ namespace UitkImgui.Tests
             var text = UI.StatusBar.AddTextField("Text", "Camera");
             var slider = UI.StatusBar.AddSlider("Slider", 0f, 10f, 5f);
             var transport = UI.StatusBar.AddTransport(10f, 30f);
+            var range = UI.StatusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
             yield return null;
             yield return null;
 
@@ -324,6 +325,19 @@ namespace UitkImgui.Tests
             var seekInput = transport.Root.Q("seek").Q(className: "unity-base-slider__input").worldBound;
             var tracker = transport.Root.Q("seek").Q(className: "unity-base-slider__tracker").worldBound;
             Assert.AreEqual(tracker.xMin - seekInput.xMin, seekInput.xMax - tracker.xMax, 0.5f, "シークバの線の左右の余白が違う");
+            var knobs = new (string Name, VisualElement Element)[]
+            {
+                ("Slider", slider.Root.Q(className: "unity-base-slider__dragger")),
+                ("Transport", transport.Root.Q("seek").Q(className: "unity-base-slider__dragger")),
+                ("RangeSlider の下限", range.Root.Q(className: "unity-min-max-slider__min-thumb")),
+                ("RangeSlider の上限", range.Root.Q(className: "unity-min-max-slider__max-thumb")),
+            };
+            foreach (var (name, knob) in knobs)
+            {
+                // 枠の 1px と、その内側の 2px を空ける
+                Assert.AreEqual(expected.yMin + 3f, knob.worldBound.yMin, 0.5f, name + " のつまみの上の空きがない");
+                Assert.AreEqual(expected.yMax - 3f, knob.worldBound.yMax, 0.5f, name + " のつまみの下の空きがない");
+            }
             var speed = transport.Root.Q("speed");
             var loop = transport.Root.Q("loop");
             Assert.AreEqual(2f, loop.worldBound.xMin - speed.worldBound.xMax, 0.5f, "速度の欄とループのボタンの間隔");
