@@ -287,6 +287,26 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator StatusBarButtonsShareVerticalPosition()
+        {
+            var names = new[] { "A", "B" };
+            var button = UI.StatusBar.AddButton("Button");
+            var row = UI.StatusBar.AddButtonRow(names);
+            var select = UI.StatusBar.AddSelectButtons("Single", names);
+            var multiSelect = UI.StatusBar.AddMultiSelectButtons("Multi", names);
+            yield return null;
+            yield return null;
+
+            var expected = button.Root.Q<Button>().worldBound;
+            foreach (var part in new UIPart[] { row, select, multiSelect })
+            {
+                var actual = part.Root.Q<Button>().worldBound;
+                Assert.AreEqual(expected.y, actual.y, 0.5f, part.GetType().Name + " の上の余白が違う");
+                Assert.AreEqual(expected.height, actual.height, 0.5f, part.GetType().Name + " の高さが違う");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator MultiDropdownListOpenedFromStatusBarFitsLongOption()
         {
             var part = UI.StatusBar.AddMultiDropdown("Multi", new[] { "Directional Light Shadows And Reflections" });

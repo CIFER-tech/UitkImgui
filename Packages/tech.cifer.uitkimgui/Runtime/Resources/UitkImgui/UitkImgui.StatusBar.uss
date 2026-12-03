@@ -143,6 +143,8 @@
 .uitkimgui-status-bar .uitkimgui-part__row,
 .uitkimgui-status-bar .uitkimgui-radio {
     flex-wrap: nowrap;
+    /* 見出しのある列は行の高さになるので、ボタンが上に寄らないようにする */
+    align-items: center;
 }
 
 .uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-part__button {
