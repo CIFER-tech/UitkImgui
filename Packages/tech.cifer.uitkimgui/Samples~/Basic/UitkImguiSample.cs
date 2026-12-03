@@ -30,9 +30,46 @@ public sealed class UitkImguiSample : MonoBehaviour
     {
         // 時刻、稼働時間、FPS は組み込み。要らないものは Visible で消せる
         var frameLabel = UI.StatusBar.AddLabel("Sample 0");
+        var frameProgress = UI.StatusBar.AddProgressBar(string.Empty, 0f, 100f);
         Observable.EveryUpdate()
-            .Subscribe(_ => frameLabel.Label.Value = $"Sample {Time.frameCount}")
+            .Subscribe(_ =>
+            {
+                frameLabel.Label.Value = $"Sample {Time.frameCount}";
+                frameProgress.Value.Value = Time.frameCount % 100;
+            })
             .AddTo(this);
+        UI.StatusBar.AddButton("Button").OnClick
+            .Subscribe(_ => Debug.Log("Status bar button clicked"))
+            .AddTo(this);
+
+        var statusBar = UI.StatusBar;
+        statusBar.AddToggle("Toggle");
+        statusBar.AddButtonRow(Modes);
+        statusBar.AddSelectButtons("Single", Modes);
+        statusBar.AddMultiSelectButtons("Multi", Modes);
+        statusBar.AddMultiToggle("Toggles", Modes);
+        statusBar.AddRadio("Radio", Modes);
+        statusBar.AddDropdown("Dropdown", Modes);
+        statusBar.AddMultiDropdown("Multi Dropdown", Modes);
+        statusBar.AddTextField("Text", "Camera");
+        statusBar.AddIntField("Int", 1);
+        statusBar.AddFloatField("Float", 1.5f);
+        statusBar.AddSlider("Slider", 0f, 100f, 40f);
+        statusBar.AddIntSlider("Int Slider", 0, 10, 3);
+        statusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+        statusBar.AddIntRangeSlider("Int Range", 0, 10, new Vector2Int(2, 8));
+        statusBar.AddVector2("Vector2", new Vector2(1f, 2f));
+        statusBar.AddVector3("Vector3", new Vector3(1f, 2f, 3f));
+        statusBar.AddVector4("Vector4", new Vector4(1f, 2f, 3f, 4f));
+        statusBar.AddColor("Color", Color.cyan);
+        statusBar.AddAnimationCurve("Curve", AnimationCurve.EaseInOut(0f, 0f, 1f, 1f));
+        statusBar.AddImage("Image", Texture2D.whiteTexture);
+        statusBar.AddSeparator();
+        statusBar.AddHeader("Header");
+        statusBar.AddSpace();
+        statusBar.AddFoldout("Foldout", isExpanded: false).AddLabel("Inside");
+        statusBar.AddLog(10).Add("log");
+        statusBar.AddTransport(10f, 30f);
     }
 
     private void BuildControlsWindow()
