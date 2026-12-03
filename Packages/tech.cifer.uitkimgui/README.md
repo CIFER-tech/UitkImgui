@@ -20,9 +20,11 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 
 ## 必要なもの
 
-- Unity 6 (6000.0) 以降
+- Unity 2022.3 以降
 - Input System (`com.unity.inputsystem`)。Player Settings の `Active Input Handling` は `Input System Package (New)`。旧 Input Manager は使わない
 - R3 (`com.cysharp.r3`、`org.nuget.r3`) と UniTask (`com.cysharp.unitask`)
+
+Unity 2023.2 より前の UI Toolkit が Input System の入力を受けるには、`EventSystem` と `InputSystemUIInputModule` が必要になる。シーンに `EventSystem` がないときは UitkImgui が作り、利用側の `EventSystem` があるときはそれを使う。
 
 依存は OpenUPM にある。使うプロジェクトの `Packages/manifest.json` に、次の `scopedRegistries` を足す。
 
@@ -146,6 +148,15 @@ UI.StatusBar.Fps.Visible.Value = false; // 組み込みの要素は、Visible �
 ## サンプル
 
 Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unity` を開く。
+
+## Unity 2022.3 での確認
+
+開発用プロジェクトは Unity 6 を使う。Unity 2022.3 のテストは、このリポジトリのスクリプトで実行する。スクリプトは一時プロジェクトを `%TEMP%\UitkImgui-Unity2022` に作り、EditMode と PlayMode のテストを流す。
+
+```powershell
+.\tools\Test-Unity2022.ps1                              # 既定は 2022.3.62f3
+.\tools\Test-Unity2022.ps1 -EditorVersion 2022.3.40f1
+```
 
 ## パーツを足す
 

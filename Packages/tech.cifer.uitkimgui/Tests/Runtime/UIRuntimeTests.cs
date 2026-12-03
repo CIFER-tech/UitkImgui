@@ -2,6 +2,9 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
+#if !UNITY_2023_2_OR_NEWER
+using UnityEngine.EventSystems;
+#endif
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
@@ -239,6 +242,33 @@ namespace UitkImgui.Tests
 
             Assert.AreEqual(5, part.Value.Value, "クリックだけで値が変わった");
         }
+
+#if !UNITY_2023_2_OR_NEWER
+        [UnityTest]
+        public IEnumerator CreatesEventSystemWhenSceneHasNone()
+        {
+            yield return null;
+
+            UI.AddWindow("EventSystem", "Created");
+            yield return null;
+
+            Assert.AreEqual(1, Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length);
+        }
+
+        [UnityTest]
+        public IEnumerator DoesNotAddEventSystemWhenSceneHasOne()
+        {
+            yield return null;
+            var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+
+            UI.AddWindow("EventSystem", "Existing");
+            yield return null;
+
+            var eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+            Object.Destroy(userEventSystem.gameObject);
+            Assert.AreEqual(1, eventSystems.Length, "EventSystem が足された");
+        }
+#endif
 
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice
         {

@@ -5,6 +5,7 @@
     "UitkImgui.Runtime",
     "R3.Unity",
     "Unity.InputSystem",
+    "UnityEngine.UI",
     "UnityEngine.TestRunner"
   ],
   "includePlatforms": [],

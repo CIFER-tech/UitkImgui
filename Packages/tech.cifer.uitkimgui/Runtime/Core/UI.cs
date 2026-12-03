@@ -69,6 +69,9 @@ namespace UitkImgui
                 var document = rootObject.AddComponent<UIDocument>();
                 document.panelSettings = PanelSettings != null ? PanelSettings : PackageResources.Load<PanelSettings>("PanelSettings");
                 newRoot = rootObject.AddComponent<UIRoot>();
+#if !UNITY_2023_2_OR_NEWER
+                rootObject.AddComponent<FallbackEventSystem>();
+#endif
                 rootObject.SetActive(true);
                 newRoot.Initialize(document.rootVisualElement);
             }
