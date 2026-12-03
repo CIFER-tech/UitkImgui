@@ -77,7 +77,8 @@ namespace UitkImgui
             anchorTop = anchorBounds.y - host.resolvedStyle.borderTopWidth;
             overlay.style.top = belowAnchorTop;
             openedHost = host;
-            overlay.style.width = anchorBounds.width;
+            // 窓の外 (上の帯) の基準は狭いので、幅は中身に合わせ、下限は USS で決める
+            overlay.style.width = isInWindow ? new StyleLength(anchorBounds.width) : new StyleLength(StyleKeyword.Auto);
             overlay.RemoveFromHierarchy();
             host.Add(overlay);
             overlay.style.display = DisplayStyle.Flex;

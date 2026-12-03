@@ -105,9 +105,13 @@
     height: var(--uitkimgui-row-height);
 }
 
-/* 帯の外へ移した編集パネルは、基準 (60px) の幅になるので、操作できる幅を確保する */
+/* 帯から開く重なりは中身の幅になるので、下限を指定する。編集パネルは操作できる幅、一覧は本体のボタンの幅 */
 .uitkimgui-curve-editor.uitkimgui-overlay--outside-window {
     min-width: 240px;
+}
+
+.uitkimgui-multidropdown__list.uitkimgui-overlay--outside-window {
+    min-width: 100px;
 }
 
 /* 最新の 1 行だけを見せる。末尾への自動スクロールは、スクロールバーの値を使うので、消さずに幅をなくす */

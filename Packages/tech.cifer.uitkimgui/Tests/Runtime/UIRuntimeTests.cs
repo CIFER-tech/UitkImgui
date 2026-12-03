@@ -287,6 +287,28 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator MultiDropdownListOpenedFromStatusBarFitsLongOption()
+        {
+            var part = UI.StatusBar.AddMultiDropdown("Multi", new[] { "Directional Light Shadows And Reflections" });
+            var list = part.Root.Q(className: "uitkimgui-multidropdown__list");
+            yield return null;
+            yield return null;
+
+            var header = part.Root.Q<Button>("header");
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = header;
+                header.SendEvent(submit);
+            }
+            yield return null;
+            yield return null;
+
+            var optionLabel = list.Q<Toggle>().Q<Label>();
+            Assert.Greater(list.layout.width, 100f, "一覧が、長い選択肢に合わせて広がらない");
+            Assert.LessOrEqual(optionLabel.worldBound.xMax, list.worldBound.xMax + 0.5f, "選択肢の文字が、一覧からはみ出した");
+        }
+
+        [UnityTest]
         public IEnumerator SpaceInStatusBarBecomesHorizontalSpace()
         {
             var space = UI.StatusBar.AddSpace(40f);
