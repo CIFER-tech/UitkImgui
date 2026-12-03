@@ -29,8 +29,17 @@ public sealed class UitkImguiSample : MonoBehaviour
     private void BuildStatusBar()
     {
         // 時刻、稼働時間、FPS は組み込み。要らないものは Visible で消せる
-        var frameLabel = UI.StatusBar.AddLabel("Sample 0");
-        var frameProgress = UI.StatusBar.AddProgressBar(string.Empty, 0f, 100f);
+        var statusBar = UI.StatusBar;
+        // 帯の右は切れるので、高さを見比べるものを左に並べる
+        statusBar.AddButton("Button").OnClick
+            .Subscribe(_ => Debug.Log("Status bar button clicked"))
+            .AddTo(this);
+        statusBar.AddToggle("Toggle");
+        statusBar.AddMultiDropdown("Multi Dropdown", Modes);
+        statusBar.AddTransport(10f, 30f);
+
+        var frameLabel = statusBar.AddLabel("Sample 0");
+        var frameProgress = statusBar.AddProgressBar(string.Empty, 0f, 100f);
         Observable.EveryUpdate()
             .Subscribe(_ =>
             {
@@ -38,19 +47,13 @@ public sealed class UitkImguiSample : MonoBehaviour
                 frameProgress.Value.Value = Time.frameCount % 100;
             })
             .AddTo(this);
-        UI.StatusBar.AddButton("Button").OnClick
-            .Subscribe(_ => Debug.Log("Status bar button clicked"))
-            .AddTo(this);
 
-        var statusBar = UI.StatusBar;
-        statusBar.AddToggle("Toggle");
         statusBar.AddButtonRow(Modes);
         statusBar.AddSelectButtons("Single", Modes);
         statusBar.AddMultiSelectButtons("Multi", Modes);
         statusBar.AddMultiToggle("Toggles", Modes);
         statusBar.AddRadio("Radio", Modes);
         statusBar.AddDropdown("Dropdown", Modes);
-        statusBar.AddMultiDropdown("Multi Dropdown", Modes);
         statusBar.AddTextField("Text", "Camera");
         statusBar.AddIntField("Int", 1);
         statusBar.AddFloatField("Float", 1.5f);
@@ -69,7 +72,6 @@ public sealed class UitkImguiSample : MonoBehaviour
         statusBar.AddSpace();
         statusBar.AddFoldout("Foldout", isExpanded: false).AddLabel("Inside");
         statusBar.AddLog(10).Add("log");
-        statusBar.AddTransport(10f, 30f);
     }
 
     private void BuildControlsWindow()
