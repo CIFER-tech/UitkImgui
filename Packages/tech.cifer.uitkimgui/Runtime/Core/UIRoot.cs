@@ -19,18 +19,23 @@ namespace UitkImgui
         private VisualElement documentRoot;
         private readonly List<(VisualElement PanelRoot, StyleSheet StyleSheet)> addedPopupStyleSheets = new();
 
-        // 破棄される前の UIRoot と、作り直した UIRoot が重なっても、共有のアクションを無効にしてしまわないよう、数える
-        private static int enabledRootCount;
-
         private IDisposable visibilitySubscription;
+        // 購読したアクションと同じものから、購読を外すために持つ
+        private InputAction toggleAction;
 
         internal StatusBar StatusBar { get; private set; }
 
         private void OnEnable()
         {
-            if (enabledRootCount++ == 0)
+            if (UI.ToggleAction == null || UI.CurveZoomAction == null || UI.CurvePanAction == null)
             {
-                UI.EnableActions();
+                Debug.LogWarning("UitkImgui: project-wide actions の UitkImgui map に、足りないアクションがあるので、対応する操作が効きません。"
+                    + "Project Settings > UitkImgui の自動割り当てをオンにするか、Project Settings > Input System Package で足してください。");
+            }
+            toggleAction = UI.ToggleAction;
+            if (toggleAction != null)
+            {
+                toggleAction.performed += OnTogglePerformed;
             }
         }
 
@@ -47,9 +52,9 @@ namespace UitkImgui
 
         private void OnDisable()
         {
-            if (--enabledRootCount == 0)
+            if (toggleAction != null)
             {
-                UI.DisableActions();
+                toggleAction.performed -= OnTogglePerformed;
             }
         }
 
@@ -168,11 +173,6 @@ namespace UitkImgui
             }
         }
 
-        internal static void ResetEnabledRootCount()
-        {
-            enabledRootCount = 0;
-        }
-
         // EditMode では OnDestroy が呼ばれないので、テストからも呼べるようにしてある
         internal void StopApplyingVisibility()
         {
@@ -180,7 +180,18 @@ namespace UitkImgui
             visibilitySubscription = null;
         }
 
-        internal bool IsEditingText()
+        private void OnTogglePerformed(InputAction.CallbackContext context)
+        {
+            // Tab は UI Toolkit のフォーカス移動にも使われ、文字のキーに割り当てたときは入力と重なるので、文字の入力中は切り替えない。
+            // 隠れているあいだは、入力欄にフォーカスが残っていても、入力中ではない
+            if (UI.IsVisible.Value && IsEditingText())
+            {
+                return;
+            }
+            UI.IsVisible.Value = !UI.IsVisible.Value;
+        }
+
+        private bool IsEditingText()
         {
             var focused = documentRoot?.panel?.focusController?.focusedElement as VisualElement;
             for (var element = focused; element != null; element = element.parent)
