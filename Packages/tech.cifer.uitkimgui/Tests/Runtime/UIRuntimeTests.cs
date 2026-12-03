@@ -287,22 +287,41 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator StatusBarButtonsShareVerticalPosition()
+        public IEnumerator StatusBarControlsShareVerticalPosition()
         {
             var names = new[] { "A", "B" };
             var button = UI.StatusBar.AddButton("Button");
             var row = UI.StatusBar.AddButtonRow(names);
             var select = UI.StatusBar.AddSelectButtons("Single", names);
             var multiSelect = UI.StatusBar.AddMultiSelectButtons("Multi", names);
+            var toggle = UI.StatusBar.AddToggle("Toggle");
+            var dropdown = UI.StatusBar.AddDropdown("Dropdown", names);
+            var multiDropdown = UI.StatusBar.AddMultiDropdown("Multi Dropdown", names);
+            var text = UI.StatusBar.AddTextField("Text", "Camera");
+            var slider = UI.StatusBar.AddSlider("Slider", 0f, 10f, 5f);
+            var transport = UI.StatusBar.AddTransport(10f, 30f);
             yield return null;
             yield return null;
 
             var expected = button.Root.Q<Button>().worldBound;
-            foreach (var part in new UIPart[] { row, select, multiSelect })
+            Assert.AreEqual(14f, expected.height, 0.5f, "ボタンの高さ");
+            var controls = new (string Name, VisualElement Element)[]
             {
-                var actual = part.Root.Q<Button>().worldBound;
-                Assert.AreEqual(expected.y, actual.y, 0.5f, part.GetType().Name + " の上の余白が違う");
-                Assert.AreEqual(expected.height, actual.height, 0.5f, part.GetType().Name + " の高さが違う");
+                ("ButtonRow", row.Root.Q<Button>()),
+                ("SelectButtons", select.Root.Q<Button>()),
+                ("MultiSelectButtons", multiSelect.Root.Q<Button>()),
+                ("Toggle", toggle.Root.Q(className: "unity-toggle__input")),
+                ("Dropdown", dropdown.Root.Q(className: "unity-base-popup-field__input")),
+                ("MultiDropdown", multiDropdown.Root.Q<Button>("header")),
+                ("TextField", text.Root.Q(className: "unity-base-text-field__input")),
+                ("Slider", slider.Root.Q(className: "unity-base-slider__input")),
+                ("Transport のボタン", transport.Root.Q<Button>("play")),
+                ("Transport の速度", transport.Root.Q(className: "unity-base-popup-field__input")),
+            };
+            foreach (var (name, element) in controls)
+            {
+                Assert.AreEqual(expected.y, element.worldBound.y, 0.5f, name + " の上の余白が違う");
+                Assert.AreEqual(expected.height, element.worldBound.height, 0.5f, name + " の高さが違う");
             }
         }
 

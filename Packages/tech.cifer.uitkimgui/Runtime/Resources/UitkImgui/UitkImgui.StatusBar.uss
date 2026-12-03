@@ -4,6 +4,8 @@
  */
 
 .uitkimgui-status-bar {
+    /* 帯の高さいっぱいに見えないよう、帯の中のボタンや入力欄は、上下に 2px ずつ空く高さにする。帯から開く重なりは窓と同じ高さ */
+    --uitkimgui-row-height: 14px;
     position: absolute;
     left: 0;
     top: 0;
@@ -20,7 +22,7 @@
     flex-direction: row;
     align-items: center;
     min-height: 0;
-    max-height: var(--uitkimgui-row-height);
+    max-height: var(--uitkimgui-band-size);
     margin: 0 12px 0 0;
 }
 
@@ -149,11 +151,23 @@
 
 .uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-part__button {
     flex-grow: 0;
-    height: 14px;
 }
 
-.uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-part__row-button {
-    height: 14px;
+/* スライダの線とつまみの位置は、Controls.uss が窓の行の高さ向けに px で指定しているので、帯の高さに合わせて 2px 上げる */
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__tracker {
+    top: 5px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__dragger {
+    top: 0;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker {
+    top: 5px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger {
+    top: 3px;
 }
 
 .uitkimgui-status-bar .uitkimgui-part.uitkimgui-separator {
