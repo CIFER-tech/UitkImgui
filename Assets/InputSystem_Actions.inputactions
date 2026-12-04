@@ -1,0 +1,78 @@
+{
+    "version": 1,
+    "name": "InputSystem_Actions",
+    "maps": [
+        {
+            "name": "UitkImgui",
+            "id": "6cf38f6c-830d-420f-ae76-f36860956289",
+            "actions": [
+                {
+                    "name": "ToggleVisibility",
+                    "type": "Button",
+                    "id": "c19b9afd-e876-461a-89af-6533578f2b64",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "CurveZoom",
+                    "type": "Value",
+                    "id": "8a5d9f3b-f0bb-40ad-bdb8-5bc76142a2bf",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true,
+                    "priority": 0
+                },
+                {
+                    "name": "CurvePan",
+                    "type": "Button",
+                    "id": "8f9da0a8-c853-4691-b311-7c00f437e23f",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "cf50ea1c-6cec-44b0-8eed-2f504e1af69c",
+                    "path": "<Keyboard>/tab",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ToggleVisibility",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "0ab5c171-3fba-4639-9ac0-3112a9a40616",
+                    "path": "<Mouse>/scroll",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CurveZoom",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "087343ff-cb9e-4cae-ae1c-d16c95067133",
+                    "path": "<Mouse>/middleButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "CurvePan",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}
