@@ -104,6 +104,28 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void OverlayOfParentStaysAboveChildUntilClosed()
+        {
+            var layer = new VisualElement();
+            layer.Add(parent.Root);
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
+            var home = new VisualElement();
+            var anchor = new VisualElement();
+            var overlayElement = new VisualElement();
+            home.Add(anchor);
+            home.Add(overlayElement);
+            parent.Content.Add(home);
+            var overlay = new AnchoredOverlay(overlayElement, anchor, home);
+
+            overlay.Open();
+            parent.BringToFront();
+            Assert.Less(layer.IndexOf(child.Root), layer.IndexOf(parent.Root), "開いた重なりが子窓に隠れる");
+
+            overlay.Close();
+            Assert.Less(layer.IndexOf(parent.Root), layer.IndexOf(child.Root), "閉じても子窓が親の下に残る");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));

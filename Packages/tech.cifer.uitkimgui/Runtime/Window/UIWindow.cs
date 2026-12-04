@@ -71,6 +71,7 @@ namespace UitkImgui
             size = Vector2.Max(initialSize, new Vector2(MinWidth, MinHeight));
 
             Root = PackageResources.InstantiateElement("Window/Window", "window");
+            Root.userData = this;
             var contentScroll = Root.Q<ScrollView>("content");
             Content = contentScroll.contentContainer;
             Content.AddToClassList("uitkimgui-window__body");
@@ -191,6 +192,11 @@ namespace UitkImgui
             foreach (var child in children)
             {
                 child.BringTreeToFront();
+            }
+            // 開いている重なりは窓の中にあるので、子窓に隠されないようにする
+            if (Root.ClassListContains(AnchoredOverlay.HostClass))
+            {
+                Root.BringToFront();
             }
         }
 
