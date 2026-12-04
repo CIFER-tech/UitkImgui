@@ -245,9 +245,10 @@ namespace UitkImgui.Tests
             yield return null;
             Assert.AreEqual(shortNameWidth, speed.layout.width, "選択肢を切り替えると、速度の欄の幅が変わる");
 
-            transport.Speed.Value = 0.0625f;
+            transport.Speed.Value = 1f / 3f;
             yield return null;
             yield return null;
+            Assert.Greater(speed.layout.width, shortNameWidth, "桁の多い速度で、欄が広がらない");
             var text = speed.Q<TextElement>(className: DropdownField.textUssClassName);
             var textWidth = text.MeasureTextSize(text.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
             Assert.LessOrEqual(textWidth, text.contentRect.width, "桁の多い速度が切れる");
