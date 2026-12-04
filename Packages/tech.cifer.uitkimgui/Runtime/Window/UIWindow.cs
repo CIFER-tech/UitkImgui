@@ -7,6 +7,8 @@ namespace UitkImgui
 {
     public sealed class UIWindow : IPartContainer, IDisposable
     {
+        private readonly EventListeners<Action> boundsChangedListeners = new();
+
         private const float DefaultWidth = 280f;
         private const float DefaultHeight = 240f;
         private const float MinWidth = 120f;
@@ -39,7 +41,11 @@ namespace UitkImgui
         // false のとき、右下のつまみを隠し、ドラッグで大きさを変えられなくする。SetBounds や SetDefaults での指定は妨げない
         public UiValue<bool> IsResizable { get; } = new(true);
 
-        public event Action BoundsChanged;
+        public event Action BoundsChanged
+        {
+            add => boundsChangedListeners.Add(value);
+            remove => boundsChangedListeners.Remove(value);
+        }
 
         // 子窓のとき、位置は親の右上からのずれ
         public Rect Bounds => new(position, size);
@@ -181,7 +187,7 @@ namespace UitkImgui
             parts.Clear();
             IsVisible.Dispose();
             IsResizable.Dispose();
-            BoundsChanged = null;
+            boundsChangedListeners.Clear();
             Root.RemoveFromHierarchy();
             Disposed?.Invoke(this);
         }
@@ -306,7 +312,7 @@ namespace UitkImgui
 
         private void NotifyBoundsChanged()
         {
-            BoundsChanged?.Invoke();
+            boundsChangedListeners.Raise();
         }
 
         private void Close()

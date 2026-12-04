@@ -1,6 +1,9 @@
 using System;
+using System.Text.RegularExpressions;
 using System.Threading;
 using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace UitkImgui.Tests
 {
@@ -31,6 +34,19 @@ namespace UitkImgui.Tests
 
             Assert.IsTrue(awaiter.IsCompleted, "押しても終わらない");
             awaiter.GetResult();
+        }
+
+        [Test]
+        public void ThrowingHandlerDoesNotStopLaterHandlers()
+        {
+            var button = window.AddButton("Run");
+            button.Clicked += () => throw new InvalidOperationException("boom");
+            var awaiter = button.OnClickAsync().GetAwaiter();
+            LogAssert.Expect(LogType.Exception, new Regex("boom"));
+
+            button.Click();
+
+            Assert.IsTrue(awaiter.IsCompleted, "先のハンドラの例外で、待機が終わらない");
         }
 
         [Test]

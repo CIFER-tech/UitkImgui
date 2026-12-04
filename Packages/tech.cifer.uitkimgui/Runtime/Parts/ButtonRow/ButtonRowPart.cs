@@ -8,11 +8,17 @@ namespace UitkImgui
 {
     public sealed class ButtonRowPart : CurrentPart<string>
     {
+        private readonly EventListeners<Action<int>> clickedListeners = new();
+
         private readonly VisualElement row;
 
         public UiValue<IReadOnlyList<string>> Options { get; }
 
-        public event Action<int> Clicked;
+        public event Action<int> Clicked
+        {
+            add => clickedListeners.Add(value);
+            remove => clickedListeners.Remove(value);
+        }
 
         internal ButtonRowPart(Bindable<IReadOnlyList<string>> options) : base("ButtonRow", string.Empty)
         {
@@ -20,7 +26,7 @@ namespace UitkImgui
             Options = BindProperty(options);
             SetCurrent(string.Empty);
             Disposables.Add(Options.Subscribe(Rebuild));
-            Disposables.Add(new DisposableAction(() => Clicked = null));
+            Disposables.Add(new DisposableAction(clickedListeners.Clear));
         }
 
         internal Awaitable<int> WaitForClickAsync(CancellationToken cancellationToken)
@@ -47,7 +53,7 @@ namespace UitkImgui
         internal void OnButtonClicked(int index, string name)
         {
             SetCurrent(name);
-            Clicked?.Invoke(index);
+            clickedListeners.Raise(index);
         }
     }
 }

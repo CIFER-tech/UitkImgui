@@ -10,6 +10,8 @@ namespace UitkImgui
     // 利用側は Seeked を受けて再生位置を動かし、自分の書き込みと区別できる
     public sealed class TransportPart : ValuePart<float, string>
     {
+        private readonly EventListeners<Action<float>> seekedListeners = new();
+
         private static readonly float[] SpeedChoices = { 0.25f, 0.5f, 1f, 2f, 4f };
         private static readonly string[] SpeedNames = { "0.25x", "0.5x", "1x", "2x", "4x" };
 
@@ -25,7 +27,11 @@ namespace UitkImgui
         public UiValue<bool> IsLooping { get; } = new(false);
         public UiValue<float> Speed { get; } = new(1f);
 
-        public event Action<float> Seeked;
+        public event Action<float> Seeked
+        {
+            add => seekedListeners.Add(value);
+            remove => seekedListeners.Remove(value);
+        }
 
         internal TransportPart(Bindable<float> duration, Bindable<float> frameRate, float initialTime)
             : base("Transport", string.Empty, initialTime)
@@ -46,7 +52,7 @@ namespace UitkImgui
             RefreshCurrentOn(Value);
             RefreshCurrentOn(Duration);
             RefreshCurrentOn(FrameRate);
-            Disposables.Add(new DisposableAction(() => Seeked = null));
+            Disposables.Add(new DisposableAction(seekedListeners.Clear));
         }
 
         private void BindSeekSlider()
@@ -181,7 +187,7 @@ namespace UitkImgui
             Value.Value = time;
             if (Value.Value != before)
             {
-                Seeked?.Invoke(Value.Value);
+                seekedListeners.Raise(Value.Value);
             }
         }
     }
