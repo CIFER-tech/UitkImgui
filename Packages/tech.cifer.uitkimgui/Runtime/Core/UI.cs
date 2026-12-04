@@ -53,9 +53,23 @@ namespace UitkImgui
         {
             root = null;
             IsVisible.Value = true;
-            // 上書きした割り当ては、project-wide actions のアセットに残り、Play を終えても読み直されない
-            FindActionMap()?.RemoveAllBindingOverrides();
         }
+
+#if UNITY_EDITOR
+        // 上書きした割り当ては、project-wide actions のアセットに残り、Play を終えても読み直されない。
+        // 次の再生の始めに消すと、利用側が起動時に読み込んだ上書きと実行順が競うので、Play を終えたときに消す
+        [UnityEditor.InitializeOnLoadMethod]
+        private static void RemoveBindingOverridesAfterPlayMode()
+        {
+            UnityEditor.EditorApplication.playModeStateChanged += change =>
+            {
+                if (change == UnityEditor.PlayModeStateChange.EnteredEditMode)
+                {
+                    FindActionMap()?.RemoveAllBindingOverrides();
+                }
+            };
+        }
+#endif
 
         private static InputAction FindAction(string actionName)
         {
