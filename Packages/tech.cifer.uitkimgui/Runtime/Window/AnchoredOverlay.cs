@@ -64,7 +64,11 @@ namespace UitkImgui
 
             // 窓の外へ広がる重なりが、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
             var isInWindow = host.ClassListContains(WindowClass);
-            if (isInWindow)
+            if (host.userData is UIWindow window)
+            {
+                window.OnOverlayOpened(this);
+            }
+            else if (isInWindow)
             {
                 host.BringToFront();
             }
@@ -104,6 +108,7 @@ namespace UitkImgui
             }
 
             IsOpen = false;
+            var closedHost = openedHost;
             openedHost = null;
             anchorWatch?.Pause();
             anchorWatch = null;
@@ -115,6 +120,7 @@ namespace UitkImgui
             overlay.style.display = DisplayStyle.None;
             overlay.RemoveFromHierarchy();
             home.Add(overlay);
+            (closedHost.userData as UIWindow)?.OnOverlayClosed();
             Closed?.Invoke();
         }
 
