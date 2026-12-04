@@ -1,19 +1,32 @@
-using R3;
+using System;
+using System.Threading;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
     public sealed class ButtonPart : CurrentPart<string>
     {
-        private readonly Subject<Unit> clickSubject = new();
-
-        public Observable<Unit> OnClick => clickSubject;
+        public event Action Clicked;
 
         internal ButtonPart(Bindable<string> label) : base("Button", label)
         {
-            Disposables.Add(clickSubject);
             BindCurrent(Label);
-            Root.Q<Button>("label").clicked += () => clickSubject.OnNext(Unit.Default);
+            Root.Q<Button>("label").clicked += Click;
+            Disposables.Add(new DisposableAction(() => Clicked = null));
+        }
+
+        internal void Click()
+        {
+            Clicked?.Invoke();
+        }
+
+        internal Awaitable<bool> WaitForClickAsync(CancellationToken cancellationToken)
+        {
+            var waiter = new ClickWaiter<bool>();
+            Action onClicked = () => waiter.Complete(true);
+            Clicked += onClicked;
+            return waiter.Start(Disposables, () => Clicked -= onClicked, cancellationToken);
         }
     }
 }

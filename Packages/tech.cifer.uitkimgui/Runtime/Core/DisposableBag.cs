@@ -19,6 +19,15 @@ namespace UitkImgui
             items.Add(item);
         }
 
+        internal void Remove(IDisposable item)
+        {
+            // 破棄の途中は、一覧を回しているので、変えない
+            if (!isDisposed)
+            {
+                items.Remove(item);
+            }
+        }
+
         internal void Clear()
         {
             foreach (var item in items)
