@@ -30,6 +30,14 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddingChildWithSameNameReturnsExistingChild()
+        {
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
+
+            Assert.AreSame(child, parent.AddChildWindow("Detail", new Vector2(200f, 100f)), "同じ名前の子窓が 2 つできた");
+        }
+
+        [Test]
         public void ChildIsHiddenWhileParentIsHidden()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
