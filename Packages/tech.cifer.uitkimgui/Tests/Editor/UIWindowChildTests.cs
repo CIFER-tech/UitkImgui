@@ -309,6 +309,17 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddingPlacedPartToDisposedWindowKeepsPart()
+        {
+            using var owner = new UIWindow("Camera", "Focus", 1);
+            var part = owner.Add(new LabelPart("text"));
+            parent.Dispose();
+
+            Assert.Throws<ObjectDisposedException>(() => parent.Add(part), "破棄済みの窓にパーツを足せる");
+            Assert.IsFalse(part.Label.IsDisposed, "ほかの窓のパーツが破棄された");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
