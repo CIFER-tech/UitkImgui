@@ -1,5 +1,4 @@
 using NUnit.Framework;
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui.Tests
@@ -57,16 +56,16 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void ValueWriteUpdatesUiAndDoesNotRaiseOnSeek()
+        public void ValueWriteUpdatesUiAndDoesNotRaiseSeeked()
         {
             var transport = window.AddTransport(10f, 30f);
             var seekCount = 0;
-            transport.OnSeek.Subscribe(_ => seekCount++);
+            transport.Seeked += _ => seekCount++;
 
             transport.Value.Value = 2.5f;
 
             Assert.AreEqual(2.5f, transport.Root.Q<Slider>("seek").value, "シークバに反映されない");
-            Assert.AreEqual(0, seekCount, "利用側の書き込みで OnSeek が出た");
+            Assert.AreEqual(0, seekCount, "利用側の書き込みで Seeked が出た");
         }
 
         [Test]

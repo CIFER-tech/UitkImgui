@@ -1,20 +1,18 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
-    // 時刻を進めるのは利用側。Value を毎フレーム書き込む。UI の操作で時刻が変わったときだけ OnSeek が出るので、
-    // 利用側は OnSeek を受けて再生位置を動かし、自分の書き込みと区別できる
+    // 時刻を進めるのは利用側。Value を毎フレーム書き込む。UI の操作で時刻が変わったときだけ Seeked が出るので、
+    // 利用側は Seeked を受けて再生位置を動かし、自分の書き込みと区別できる
     public sealed class TransportPart : ValuePart<float, string>
     {
         private static readonly float[] SpeedChoices = { 0.25f, 0.5f, 1f, 2f, 4f };
         private static readonly string[] SpeedNames = { "0.25x", "0.5x", "1x", "2x", "4x" };
 
-        private readonly Subject<float> seekSubject = new();
         private readonly Slider seekSlider;
         private readonly TimecodeView currentTimecode = new();
         private readonly TimecodeView durationTimecode = new();
@@ -23,15 +21,15 @@ namespace UitkImgui
 
         public UiValue<float> Duration { get; }
         public UiValue<float> FrameRate { get; }
-        public ReactiveProperty<bool> IsPlaying { get; } = new(false);
-        public ReactiveProperty<bool> IsLooping { get; } = new(false);
-        public ReactiveProperty<float> Speed { get; } = new(1f);
-        public Observable<float> OnSeek => seekSubject;
+        public UiValue<bool> IsPlaying { get; } = new(false);
+        public UiValue<bool> IsLooping { get; } = new(false);
+        public UiValue<float> Speed { get; } = new(1f);
+
+        public event Action<float> Seeked;
 
         internal TransportPart(Bindable<float> duration, Bindable<float> frameRate, float initialTime)
             : base("Transport", string.Empty, initialTime)
         {
-            Disposables.Add(seekSubject);
             Disposables.Add(IsPlaying);
             Disposables.Add(IsLooping);
             Disposables.Add(Speed);
@@ -44,63 +42,60 @@ namespace UitkImgui
             BindSeekSlider();
             BindButtons();
             BindSpeed(Root.Q<DropdownField>("speed"));
-            BindCurrent(
-                () => TimecodeView.Format(Value.Value, FrameRate.Value) + " / " + TimecodeView.Format(Duration.Value, FrameRate.Value),
-                Value.AsUnitObservable(),
-                Duration.AsUnitObservable(),
-                FrameRate.AsUnitObservable());
+            BindCurrent(() => TimecodeView.Format(Value.Value, FrameRate.Value) + " / " + TimecodeView.Format(Duration.Value, FrameRate.Value));
+            RefreshCurrentOn(Value);
+            RefreshCurrentOn(Duration);
+            RefreshCurrentOn(FrameRate);
+            Disposables.Add(new DisposableAction(() => Seeked = null));
         }
 
         private void BindSeekSlider()
         {
             seekSlider.lowValue = 0f;
-            Duration.Subscribe(duration =>
+            Disposables.Add(Duration.Subscribe(duration =>
+            {
+                var highest = Mathf.Max(0f, duration);
+                // 長さが縮んだとき、時刻が長さの外に残らないようにする。
+                // つまみは範囲の外の値を丸めるので、伸びるときは範囲を先に広げ、縮むときは値を先に収める。
+                // 縮める前に値を収めないと、つまみが自分で値を丸めて変更イベントを出し (= Seeked が出てしまい)、広げる前に値を入れると、元の位置へ戻らない。
+                // そのため、操作中のつまみも、縮める前には収める
+                if (highest > seekSlider.highValue)
                 {
-                    var highest = Mathf.Max(0f, duration);
-                    // 長さが縮んだとき、時刻が長さの外に残らないようにする。
-                    // つまみは範囲の外の値を丸めるので、伸びるときは範囲を先に広げ、縮むときは値を先に収める。
-                    // 縮める前に値を収めないと、つまみが自分で値を丸めて変更イベントを出し (= OnSeek になり)、広げる前に値を入れると、元の位置へ戻らない。
-                    // そのため、操作中のつまみも、縮める前には収める
-                    if (highest > seekSlider.highValue)
-                    {
-                        seekSlider.highValue = highest;
-                    }
-                    Value.Value = Mathf.Clamp(Value.Value, 0f, highest);
-                    // 操作中のつまみは動かさない。終わったときに EndScrubbing が合わせる
-                    if (!isScrubbing)
-                    {
-                        seekSlider.SetValueWithoutNotify(Value.Value);
-                    }
-                    if (highest < seekSlider.highValue)
-                    {
-                        seekSlider.SetValueWithoutNotify(Mathf.Min(seekSlider.value, highest));
-                        seekSlider.highValue = highest;
-                    }
-                    durationTimecode.Show(highest, FrameRate.Value);
-                })
-                .AddTo(Disposables);
-            FrameRate.Subscribe(frameRate =>
+                    seekSlider.highValue = highest;
+                }
+                Value.Value = Mathf.Clamp(Value.Value, 0f, highest);
+                // 操作中のつまみは動かさない。終わったときに EndScrubbing が合わせる
+                if (!isScrubbing)
                 {
-                    currentTimecode.Show(Value.Value, frameRate);
-                    durationTimecode.Show(Duration.Value, frameRate);
-                })
-                .AddTo(Disposables);
-            Value.Subscribe(time =>
+                    seekSlider.SetValueWithoutNotify(Value.Value);
+                }
+                if (highest < seekSlider.highValue)
                 {
-                    var clamped = Mathf.Clamp(time, 0f, Mathf.Max(0f, Duration.Value));
-                    if (clamped != time)
-                    {
-                        Value.Value = clamped;
-                        return;
-                    }
-                    // つまみを動かしている間は、利用側が書いた時刻でつまみを戻さない
-                    if (!isScrubbing)
-                    {
-                        seekSlider.SetValueWithoutNotify(time);
-                    }
-                    currentTimecode.Show(time, FrameRate.Value);
-                })
-                .AddTo(Disposables);
+                    seekSlider.SetValueWithoutNotify(Mathf.Min(seekSlider.value, highest));
+                    seekSlider.highValue = highest;
+                }
+                durationTimecode.Show(highest, FrameRate.Value);
+            }));
+            Disposables.Add(FrameRate.Subscribe(frameRate =>
+            {
+                currentTimecode.Show(Value.Value, frameRate);
+                durationTimecode.Show(Duration.Value, frameRate);
+            }));
+            Disposables.Add(Value.Subscribe(time =>
+            {
+                var clamped = Mathf.Clamp(time, 0f, Mathf.Max(0f, Duration.Value));
+                if (clamped != time)
+                {
+                    Value.Value = clamped;
+                    return;
+                }
+                // つまみを動かしている間は、利用側が書いた時刻でつまみを戻さない
+                if (!isScrubbing)
+                {
+                    seekSlider.SetValueWithoutNotify(time);
+                }
+                currentTimecode.Show(time, FrameRate.Value);
+            }));
 
             var dragContainer = seekSlider.Q(className: Slider.dragContainerUssClassName);
             // 範囲を変えたときの丸めでも変更イベントが出るので、時刻が変わらないものは操作として扱わない
@@ -109,7 +104,7 @@ namespace UitkImgui
                 if (changeEvent.newValue != Value.Value)
                 {
                     // 押した瞬間のシークは PointerCaptureEvent より先に来る。
-                    // 利用側が OnSeek で書く時刻へつまみが動かないよう、ここでもキャプチャを調べる
+                    // 利用側が Seeked で書く時刻へつまみが動かないよう、ここでもキャプチャを調べる
                     isScrubbing = isScrubbing || dragContainer.HasPointerCapture(pressedPointerId);
                     SeekTo(changeEvent.newValue);
                 }
@@ -133,8 +128,7 @@ namespace UitkImgui
         private void BindButtons()
         {
             var playIcon = AddIcon("play", TransportIconKind.Play, () => IsPlaying.Value = !IsPlaying.Value);
-            IsPlaying.Subscribe(isPlaying => playIcon.Kind = isPlaying ? TransportIconKind.Pause : TransportIconKind.Play)
-                .AddTo(Disposables);
+            Disposables.Add(IsPlaying.Subscribe(isPlaying => playIcon.Kind = isPlaying ? TransportIconKind.Pause : TransportIconKind.Play));
 
             AddIcon("toStart", TransportIconKind.ToStart, () => SeekTo(0f));
             AddIcon("stepBack", TransportIconKind.StepBack, () => StepFrames(-1));
@@ -142,8 +136,7 @@ namespace UitkImgui
 
             var loopButton = Root.Q<Button>("loop");
             AddIcon("loop", TransportIconKind.Loop, () => IsLooping.Value = !IsLooping.Value);
-            IsLooping.Subscribe(isLooping => loopButton.EnableInClassList("uitkimgui-part__row-button--selected", isLooping))
-                .AddTo(Disposables);
+            Disposables.Add(IsLooping.Subscribe(isLooping => loopButton.EnableInClassList("uitkimgui-part__row-button--selected", isLooping)));
         }
 
         private TransportIcon AddIcon(string buttonName, TransportIconKind kind, Action onClick)
@@ -158,7 +151,7 @@ namespace UitkImgui
         private void BindSpeed(DropdownField dropdown)
         {
             dropdown.choices = new List<string>(SpeedNames);
-            Speed.Subscribe(speed => dropdown.SetValueWithoutNotify(SpeedNameOf(speed))).AddTo(Disposables);
+            Disposables.Add(Speed.Subscribe(speed => dropdown.SetValueWithoutNotify(SpeedNameOf(speed))));
             dropdown.RegisterValueChangedCallback(_ =>
             {
                 if (dropdown.index >= 0)
@@ -188,7 +181,7 @@ namespace UitkImgui
             Value.Value = time;
             if (Value.Value != before)
             {
-                seekSubject.OnNext(Value.Value);
+                Seeked?.Invoke(Value.Value);
             }
         }
     }
