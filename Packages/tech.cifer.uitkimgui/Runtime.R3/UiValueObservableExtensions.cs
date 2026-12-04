@@ -14,9 +14,13 @@ namespace UitkImgui.R3
         /// <summary>どちらに書いても、もう一方へ反映される。戻り値を Dispose すると、同期をやめる。</summary>
         public static ReactiveProperty<T> ToReactiveProperty<T>(this UiValue<T> source)
         {
-            var property = new ReactiveProperty<T>(source.Value);
+            var property = new SyncedReactiveProperty<T>(source);
             var subscription = source.Subscribe(value => property.Value = value);
-            property.Subscribe(value => source.Value = value, _ => subscription.Dispose());
+            property.Subscribe(_ => { }, _ =>
+            {
+                subscription.Dispose();
+                property.StopWritingSource();
+            });
             return property;
         }
     }

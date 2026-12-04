@@ -74,6 +74,19 @@ namespace UitkImguiR3Tests
         }
 
         [Test]
+        public void LaterSubscriberOfReactivePropertyReceivesOnlyClampedValue()
+        {
+            var slider = window.AddSlider("Value", 0f, 100f, 50f);
+            using var property = slider.Value.ToReactiveProperty();
+            var received = new List<float>();
+            using var subscription = property.Subscribe(received.Add);
+
+            property.Value = 200f;
+
+            CollectionAssert.AreEqual(new[] { 50f, 100f }, received);
+        }
+
+        [Test]
         public void DisposingReactivePropertyStopsSynchronization()
         {
             var value = new UiValue<int>(1);
