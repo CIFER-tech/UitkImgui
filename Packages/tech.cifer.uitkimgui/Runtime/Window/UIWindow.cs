@@ -145,8 +145,17 @@ namespace UitkImgui
             child.Disposed += OnChildDisposed;
             Root.parent?.Add(child.Root);
             children.Add(child);
-            // 層の末尾のままだと、親の重なりや、親より前の窓にかぶさる
-            ArrangeChildren();
+            var topWindow = TopWindow();
+            if (!topWindow.HasOpenOverlay())
+            {
+                // 層の末尾のままだと、親より前の窓にかぶさる
+                ArrangeChildren();
+            }
+            else if (child.Root.parent != null)
+            {
+                // 開いている重なりと、その下に敷いた板を動かさないよう、グループのいちばん後ろに置く
+                child.Root.PlaceBehind(topWindow.Root);
+            }
             child.ApplyBounds();
             child.UpdateDisplay();
             return child;
@@ -232,7 +241,28 @@ namespace UitkImgui
         internal void OnOverlayClosed()
         {
             openOverlayCount--;
-            ArrangeChildren();
+            TopWindow().ArrangeChildren();
+        }
+
+        private UIWindow TopWindow()
+        {
+            return parent == null ? this : parent.TopWindow();
+        }
+
+        private bool HasOpenOverlay()
+        {
+            if (openOverlayCount > 0)
+            {
+                return true;
+            }
+            foreach (var child in children)
+            {
+                if (child.HasOpenOverlay())
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void OnChildDisposed(UIWindow child)

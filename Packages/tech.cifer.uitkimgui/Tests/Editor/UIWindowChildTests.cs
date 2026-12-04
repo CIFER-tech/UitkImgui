@@ -213,6 +213,21 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void ChildAddedWhileSiblingOverlayIsOpenDoesNotCoverIt()
+        {
+            var layer = new VisualElement();
+            layer.Add(parent.Root);
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
+            AddOverlayTo(child).Open();
+            var backdrop = layer.Q(className: AnchoredOverlay.BackdropClass);
+
+            var added = parent.AddChildWindow("Added", new Vector2(200f, 100f));
+
+            Assert.Less(layer.IndexOf(added.Root), layer.IndexOf(child.Root), "足した子窓が重なりを隠す");
+            Assert.AreEqual(layer.IndexOf(child.Root) - 1, layer.IndexOf(backdrop), "重なりの板が、窓の直下から外れた");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
