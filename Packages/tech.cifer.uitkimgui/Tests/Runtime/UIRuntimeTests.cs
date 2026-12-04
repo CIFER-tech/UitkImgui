@@ -300,7 +300,6 @@ namespace UitkImgui.Tests
             var text = UI.StatusBar.AddTextField("Text", "Camera");
             var slider = UI.StatusBar.AddSlider("Slider", 0f, 10f, 5f);
             var transport = UI.StatusBar.AddTransport(10f, 30f);
-            var range = UI.StatusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
             yield return null;
             yield return null;
 
@@ -319,12 +318,23 @@ namespace UitkImgui.Tests
                 ("Transport のボタン", transport.Root.Q<Button>("play")),
                 ("Transport の速度", transport.Root.Q(className: "unity-base-popup-field__input")),
             };
-            var toggleFrame = toggle.Root.Q(className: "unity-toggle__input").worldBound;
-            var checkmark = toggle.Root.Q(className: "unity-toggle__checkmark").worldBound;
-            Assert.AreEqual(3f, checkmark.xMin - toggleFrame.xMin, 0.5f, "Toggle の枠と欄の間隔が、窓と違う");
-            var seekInput = transport.Root.Q("seek").Q(className: "unity-base-slider__input").worldBound;
-            var tracker = transport.Root.Q("seek").Q(className: "unity-base-slider__tracker").worldBound;
-            Assert.AreEqual(tracker.xMin - seekInput.xMin, seekInput.xMax - tracker.xMax, 0.5f, "シークバの線の左右の余白が違う");
+            foreach (var (name, element) in controls)
+            {
+                Assert.AreEqual(expected.y, element.worldBound.y, 0.5f, name + " の上の余白が違う");
+                Assert.AreEqual(expected.height, element.worldBound.height, 0.5f, name + " の高さが違う");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StatusBarSliderKnobsLeaveVerticalSpace()
+        {
+            var slider = UI.StatusBar.AddSlider("Slider", 0f, 10f, 5f);
+            var transport = UI.StatusBar.AddTransport(10f, 30f);
+            var range = UI.StatusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+            yield return null;
+            yield return null;
+
+            var frame = slider.Root.Q(className: "unity-base-slider__input").worldBound;
             var knobs = new (string Name, VisualElement Element)[]
             {
                 ("Slider", slider.Root.Q(className: "unity-base-slider__dragger")),
@@ -335,21 +345,56 @@ namespace UitkImgui.Tests
             foreach (var (name, knob) in knobs)
             {
                 // 枠の 1px と、その内側の 2px を空ける
-                Assert.AreEqual(expected.yMin + 3f, knob.worldBound.yMin, 0.5f, name + " のつまみの上の空きがない");
-                Assert.AreEqual(expected.yMax - 3f, knob.worldBound.yMax, 0.5f, name + " のつまみの下の空きがない");
+                Assert.AreEqual(frame.yMin + 3f, knob.worldBound.yMin, 0.5f, name + " のつまみの上の空きがない");
+                Assert.AreEqual(frame.yMax - 3f, knob.worldBound.yMax, 0.5f, name + " のつまみの下の空きがない");
                 Assert.AreEqual(5f, knob.worldBound.width, 0.5f, name + " のつまみの幅");
             }
-            var rangeBar = range.Root.Q(className: "unity-min-max-slider__dragger").worldBound;
-            Assert.AreEqual(rangeBar.xMin, knobs[2].Element.worldBound.xMax, 0.5f, "下限のつまみが帯から離れた");
-            Assert.AreEqual(rangeBar.xMax, knobs[3].Element.worldBound.xMin, 0.5f, "上限のつまみが帯から離れた");
-            var speed = transport.Root.Q("speed");
-            var loop = transport.Root.Q("loop");
-            Assert.AreEqual(2f, loop.worldBound.xMin - speed.worldBound.xMax, 0.5f, "速度の欄とループのボタンの間隔");
-            foreach (var (name, element) in controls)
-            {
-                Assert.AreEqual(expected.y, element.worldBound.y, 0.5f, name + " の上の余白が違う");
-                Assert.AreEqual(expected.height, element.worldBound.height, 0.5f, name + " の高さが違う");
-            }
+        }
+
+        [UnityTest]
+        public IEnumerator StatusBarRangeSliderThumbsTouchBar()
+        {
+            var range = UI.StatusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+            yield return null;
+            yield return null;
+
+            var bar = range.Root.Q(className: "unity-min-max-slider__dragger").worldBound;
+            Assert.AreEqual(bar.xMin, range.Root.Q(className: "unity-min-max-slider__min-thumb").worldBound.xMax, 0.5f, "下限のつまみが帯から離れた");
+            Assert.AreEqual(bar.xMax, range.Root.Q(className: "unity-min-max-slider__max-thumb").worldBound.xMin, 0.5f, "上限のつまみが帯から離れた");
+        }
+
+        [UnityTest]
+        public IEnumerator StatusBarToggleHasSameFrameGapAsWindow()
+        {
+            var toggle = UI.StatusBar.AddToggle("Toggle");
+            yield return null;
+            yield return null;
+
+            var frame = toggle.Root.Q(className: "unity-toggle__input").worldBound;
+            var checkmark = toggle.Root.Q(className: "unity-toggle__checkmark").worldBound;
+            Assert.AreEqual(3f, checkmark.xMin - frame.xMin, 0.5f);
+        }
+
+        [UnityTest]
+        public IEnumerator TransportSeekBarHasSameSpaceOnBothSides()
+        {
+            var transport = UI.StatusBar.AddTransport(10f, 30f);
+            yield return null;
+            yield return null;
+
+            var frame = transport.Root.Q("seek").Q(className: "unity-base-slider__input").worldBound;
+            var tracker = transport.Root.Q("seek").Q(className: "unity-base-slider__tracker").worldBound;
+            Assert.AreEqual(tracker.xMin - frame.xMin, frame.xMax - tracker.xMax, 0.5f);
+        }
+
+        [UnityTest]
+        public IEnumerator TransportSpeedKeepsGapFromLoopButton()
+        {
+            var transport = UI.StatusBar.AddTransport(10f, 30f);
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(2f, transport.Root.Q("loop").worldBound.xMin - transport.Root.Q("speed").worldBound.xMax, 0.5f);
         }
 
         [UnityTest]
