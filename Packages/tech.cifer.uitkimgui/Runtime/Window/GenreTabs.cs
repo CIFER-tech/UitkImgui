@@ -70,7 +70,7 @@ namespace UitkImgui
             if (!hasAddedGenre)
             {
                 hasAddedGenre = true;
-                Select(genreName);
+                ToggleSelection(genreName);
             }
             return windowButtonList;
         }
@@ -79,7 +79,7 @@ namespace UitkImgui
         {
             if (genreName == selectedGenreName)
             {
-                Select(genreName);
+                ToggleSelection(genreName);
             }
             genreButtons[genreName].RemoveFromHierarchy();
             genreButtons.Remove(genreName);
@@ -90,7 +90,7 @@ namespace UitkImgui
         // UI Toolkit には縦書きがないので、横書きのラベルを 90 度回し、ボタンの高さを文字の長さに合わせる
         private Button CreateGenreButton(string genreName)
         {
-            var button = new Button(() => Select(genreName));
+            var button = new Button(() => ToggleSelection(genreName));
             button.AddToClassList("uitkimgui-tabs__genre");
             var label = new Label(genreName);
             label.AddToClassList("uitkimgui-tabs__genre-label");
@@ -118,7 +118,7 @@ namespace UitkImgui
             label.style.top = (buttonHeight - labelSize.y) / 2f;
         }
 
-        private void Select(string genreName)
+        private void ToggleSelection(string genreName)
         {
             selectedGenreName = genreName == selectedGenreName ? null : genreName;
             foreach (var pair in genreButtons)
