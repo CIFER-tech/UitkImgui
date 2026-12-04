@@ -81,6 +81,14 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void BuiltInElementsHaveClassesForFixedWidth()
+        {
+            Assert.IsTrue(statusBar.Clock.Root.ClassListContains("uitkimgui-status-bar__clock"), "Clock");
+            Assert.IsTrue(statusBar.Uptime.Root.ClassListContains("uitkimgui-status-bar__uptime"), "Uptime");
+            Assert.IsTrue(statusBar.Fps.Root.ClassListContains("uitkimgui-status-bar__fps"), "FPS");
+        }
+
+        [Test]
         public void BuiltInElementsCanBeHiddenWithVisible()
         {
             statusBar.Fps.Visible.Value = false;
