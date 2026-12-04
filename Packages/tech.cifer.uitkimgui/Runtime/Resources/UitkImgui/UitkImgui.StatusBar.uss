@@ -117,13 +117,15 @@
 }
 
 /* 最新の 1 行だけを見せる。末尾への自動スクロールは、スクロールバーの値を使うので、消さずに、見えず押せないようにする */
+/* フォントの行の高さがボタンの高さを超え、g や y の下が切れるので、枠のない Log は帯の高さを使う */
 .uitkimgui-status-bar .uitkimgui-part.uitkimgui-log {
     width: 200px;
-    height: var(--uitkimgui-row-height);
+    height: var(--uitkimgui-band-size);
 }
 
 .uitkimgui-status-bar .uitkimgui-log .uitkimgui-part__input {
     width: 100%;
+    height: var(--uitkimgui-band-size);
 }
 
 .uitkimgui-status-bar .uitkimgui-log .unity-scroller {
@@ -137,9 +139,10 @@
 
 /* 改行を含む行の 2 行目以降が、下の行に重ならないようにする */
 .uitkimgui-status-bar .uitkimgui-log__line {
-    height: var(--uitkimgui-row-height);
+    height: var(--uitkimgui-band-size);
     white-space: nowrap;
     overflow: hidden;
+    -unity-text-align: middle-left;
 }
 
 .uitkimgui-status-bar .uitkimgui-part__row,

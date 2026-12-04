@@ -398,6 +398,19 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator StatusBarLogLineIsNotShorterThanItsText()
+        {
+            var log = UI.StatusBar.AddLog(10);
+            log.Add("gyp");
+            yield return null;
+            yield return null;
+
+            var line = log.Root.Q<Label>(className: "uitkimgui-log__line");
+            var textHeight = line.MeasureTextSize("gyp", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+            Assert.GreaterOrEqual(line.layout.height, textHeight, "g や y の下が切れる");
+        }
+
+        [UnityTest]
         public IEnumerator MultiDropdownListOpenedFromStatusBarFitsLongOption()
         {
             var part = UI.StatusBar.AddMultiDropdown("Multi", new[] { "Directional Light Shadows And Reflections" });
