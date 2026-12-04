@@ -14,8 +14,8 @@ namespace UitkImgui
 
         private readonly Dictionary<string, UIWindow> windowsByKey = new();
         private VisualElement windowLayer;
-        // 窓を破棄すると windowsByKey.Count は減るので、位置をずらす番号は別に数える
-        private int createdWindowCount;
+        // 破棄しても残す。作り直した窓は元の位置に出し、別の名前の窓とは重ならないようにする
+        private readonly Dictionary<string, int> cascadeIndexesByKey = new();
         private GenreTabs genreTabs;
         private WindowStateStore stateStore;
         private VisualElement documentRoot;
@@ -235,7 +235,13 @@ namespace UitkImgui
                 return existing;
             }
 
-            var window = new UIWindow(genreName, windowName, createdWindowCount++);
+            if (!cascadeIndexesByKey.TryGetValue(key, out var cascadeIndex))
+            {
+                cascadeIndex = cascadeIndexesByKey.Count;
+                cascadeIndexesByKey.Add(key, cascadeIndex);
+            }
+
+            var window = new UIWindow(genreName, windowName, cascadeIndex);
             windowLayer.Add(window.Root);
             if (defaultSize.HasValue)
             {
