@@ -185,18 +185,16 @@ namespace UitkImgui
         // 親子の窓は同じ層の兄弟要素なので、まとめて前へ出さないと、一部が他の窓の下に残る
         internal void BringToFront()
         {
-            var topWindow = this;
-            while (topWindow.parent != null)
+            var window = this;
+            // children の順が重なりの順なので、最上位の窓から自分までの経路を、それぞれ末尾へ移す
+            while (window.parent != null)
             {
-                topWindow = topWindow.parent;
+                window.parent.children.Remove(window);
+                window.parent.children.Add(window);
+                window = window.parent;
             }
-            topWindow.Root.BringToFront();
-            topWindow.ArrangeChildren();
-            if (this != topWindow)
-            {
-                Root.BringToFront();
-                ArrangeChildren();
-            }
+            window.Root.BringToFront();
+            window.ArrangeChildren();
         }
 
         // 自分は動かさずに、子窓を自分のすぐ前へ並べる。開いている重なりは窓の中にあるので、その間は、子窓を後ろへ置く。

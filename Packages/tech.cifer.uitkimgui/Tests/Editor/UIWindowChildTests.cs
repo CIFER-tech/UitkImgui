@@ -184,6 +184,21 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void BringingGrandchildToFrontRaisesItsParentAboveSibling()
+        {
+            var layer = new VisualElement();
+            layer.Add(parent.Root);
+            var first = parent.AddChildWindow("First", new Vector2(200f, 100f));
+            var second = parent.AddChildWindow("Second", new Vector2(200f, 100f));
+            var grandchild = first.AddChildWindow("Detail", new Vector2(200f, 100f));
+
+            grandchild.BringToFront();
+
+            Assert.Less(layer.IndexOf(second.Root), layer.IndexOf(first.Root), "孫窓の親が兄弟の下に残る");
+            Assert.Less(layer.IndexOf(first.Root), layer.IndexOf(grandchild.Root), "孫窓が親より前にない");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
