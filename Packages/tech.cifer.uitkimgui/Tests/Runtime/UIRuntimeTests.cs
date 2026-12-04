@@ -372,7 +372,7 @@ namespace UitkImgui.Tests
 
             var frame = toggle.Root.Q(className: "unity-toggle__input").worldBound;
             var checkmark = toggle.Root.Q(className: "unity-toggle__checkmark").worldBound;
-            Assert.AreEqual(3f, checkmark.xMin - frame.xMin, 0.5f);
+            Assert.AreEqual(3f, checkmark.xMin - frame.xMin, 0.5f, "Toggle の枠と欄の間隔が、窓と違う");
         }
 
         [UnityTest]
@@ -384,7 +384,7 @@ namespace UitkImgui.Tests
 
             var frame = transport.Root.Q("seek").Q(className: "unity-base-slider__input").worldBound;
             var tracker = transport.Root.Q("seek").Q(className: "unity-base-slider__tracker").worldBound;
-            Assert.AreEqual(tracker.xMin - frame.xMin, frame.xMax - tracker.xMax, 0.5f);
+            Assert.AreEqual(tracker.xMin - frame.xMin, frame.xMax - tracker.xMax, 0.5f, "シークバの線の左右の余白が違う");
         }
 
         [UnityTest]
@@ -394,7 +394,7 @@ namespace UitkImgui.Tests
             yield return null;
             yield return null;
 
-            Assert.AreEqual(2f, transport.Root.Q("loop").worldBound.xMin - transport.Root.Q("speed").worldBound.xMax, 0.5f);
+            Assert.AreEqual(2f, transport.Root.Q("loop").worldBound.xMin - transport.Root.Q("speed").worldBound.xMax, 0.5f, "速度の欄とループのボタンの間隔");
         }
 
         [UnityTest]
@@ -439,7 +439,7 @@ namespace UitkImgui.Tests
             yield return null;
             yield return null;
 
-            Assert.AreEqual(40f, space.Root.layout.width, 0.5f);
+            Assert.AreEqual(40f, space.Root.layout.width, 0.5f, "Space の値が、帯の横の余白になっていない");
         }
 
         [UnityTest]

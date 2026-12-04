@@ -49,7 +49,7 @@ namespace UitkImgui.Tests
         [TestCase(100f, 500f, 0f, 400f, 0f)]
         public void PlaceLeftKeepsOverlayInsidePanel(float anchorLeft, float width, float minLeft, float maxRight, float expectedLeft)
         {
-            Assert.AreEqual(expectedLeft, AnchoredOverlay.PlaceLeft(anchorLeft, width, minLeft, maxRight), 1e-3f);
+            Assert.AreEqual(expectedLeft, AnchoredOverlay.PlaceLeft(anchorLeft, width, minLeft, maxRight), 1e-3f, "重なりの左端の位置");
         }
 
         [TestCase(100f, 80f, 150f, 0f, 400f, 100f)]
