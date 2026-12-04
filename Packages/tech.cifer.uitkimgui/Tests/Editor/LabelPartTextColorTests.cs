@@ -25,8 +25,8 @@ namespace UitkImgui.Tests
         {
             var label = part.Root.Q<TextElement>("label");
 
-            Assert.IsNull(part.TextColor.Value);
-            Assert.AreEqual(StyleKeyword.Null, label.style.color.keyword);
+            Assert.IsNull(part.TextColor.Value, "既定の文字色が null ではない");
+            Assert.AreEqual(StyleKeyword.Null, label.style.color.keyword, "既定でインラインの色が付いている");
         }
 
         [Test]
@@ -34,7 +34,7 @@ namespace UitkImgui.Tests
         {
             part.TextColor.Value = Color.red;
 
-            Assert.AreEqual(Color.red, part.Root.Q<TextElement>("label").style.color.value);
+            Assert.AreEqual(Color.red, part.Root.Q<TextElement>("label").style.color.value, "指定した色がラベルに付かない");
         }
 
         [Test]
@@ -43,7 +43,7 @@ namespace UitkImgui.Tests
             part.TextColor.Value = Color.red;
             part.TextColor.Value = null;
 
-            Assert.AreEqual(StyleKeyword.Null, part.Root.Q<TextElement>("label").style.color.keyword);
+            Assert.AreEqual(StyleKeyword.Null, part.Root.Q<TextElement>("label").style.color.keyword, "null に戻してもインラインの色が残る");
         }
     }
 }

@@ -25,8 +25,8 @@ namespace UitkImgui.Tests
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
 
-            Assert.AreNotEqual(parent.Key, child.Key);
-            Assert.AreEqual(parent.GenreName, child.GenreName);
+            Assert.AreNotEqual(parent.Key, child.Key, "子窓の Key が親と同じ");
+            Assert.AreEqual(parent.GenreName, child.GenreName, "子窓のジャンルが親と違う");
         }
 
         [Test]
@@ -43,10 +43,10 @@ namespace UitkImgui.Tests
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
 
             parent.IsVisible.Value = false;
-            Assert.AreEqual(DisplayStyle.None, child.Root.style.display.value);
+            Assert.AreEqual(DisplayStyle.None, child.Root.style.display.value, "親を隠しても子窓が見える");
 
             parent.IsVisible.Value = true;
-            Assert.AreEqual(DisplayStyle.Flex, child.Root.style.display.value);
+            Assert.AreEqual(DisplayStyle.Flex, child.Root.style.display.value, "親を表示しても子窓が戻らない");
         }
 
         [Test]
@@ -58,7 +58,7 @@ namespace UitkImgui.Tests
             parent.IsVisible.Value = false;
             parent.IsVisible.Value = true;
 
-            Assert.AreEqual(DisplayStyle.None, child.Root.style.display.value);
+            Assert.AreEqual(DisplayStyle.None, child.Root.style.display.value, "隠した子窓が、親の再表示で現れた");
         }
 
         [Test]
@@ -69,8 +69,8 @@ namespace UitkImgui.Tests
             parent.SetBounds(new Rect(100f, 50f, 300f, 200f));
 
             // 親の右上 (100 + 300, 50) から、(10, 20) ずれた所
-            Assert.AreEqual(410f, child.Root.style.left.value.value);
-            Assert.AreEqual(70f, child.Root.style.top.value.value);
+            Assert.AreEqual(410f, child.Root.style.left.value.value, "子窓の左端が親に付いてこない");
+            Assert.AreEqual(70f, child.Root.style.top.value.value, "子窓の上端が親に付いてこない");
         }
 
         [Test]
@@ -97,7 +97,7 @@ namespace UitkImgui.Tests
 
             child.Dispose();
 
-            Assert.IsFalse(isParentDisposed);
+            Assert.IsFalse(isParentDisposed, "子窓の破棄で親まで破棄された");
         }
 
         [Test]
@@ -109,7 +109,7 @@ namespace UitkImgui.Tests
 
             parent.Dispose();
 
-            Assert.IsTrue(isChildDisposed);
+            Assert.IsTrue(isChildDisposed, "親を破棄しても子窓が残る");
         }
 
         [Test]
@@ -121,7 +121,7 @@ namespace UitkImgui.Tests
             parent.Dispose();
             parent.Dispose();
 
-            Assert.AreEqual(1, count);
+            Assert.AreEqual(1, count, "Disposed が 1 回ではない");
         }
 
         [Test]
@@ -129,8 +129,8 @@ namespace UitkImgui.Tests
         {
             parent.SetDefaults(new Vector2(300f, 150f), false);
 
-            Assert.AreEqual(new Vector2(300f, 150f), parent.Bounds.size);
-            Assert.IsFalse(parent.IsVisible.Value);
+            Assert.AreEqual(new Vector2(300f, 150f), parent.Bounds.size, "既定の大きさが効かない");
+            Assert.IsFalse(parent.IsVisible.Value, "既定の表示状態が効かない");
         }
 
         [Test]
@@ -138,7 +138,7 @@ namespace UitkImgui.Tests
         {
             parent.SetDefaults(new Vector2(1f, 1f), true);
 
-            Assert.AreEqual(new Vector2(120f, 60f), parent.Bounds.size);
+            Assert.AreEqual(new Vector2(120f, 60f), parent.Bounds.size, "最小の大きさに切り上がらない");
         }
     }
 }
