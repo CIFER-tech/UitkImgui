@@ -1,0 +1,25 @@
+{
+  "name": "UitkImgui.R3",
+  "rootNamespace": "UitkImgui.R3",
+  "references": [
+    "UitkImgui.Runtime",
+    "R3.Unity"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "UITKIMGUI_R3"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.cysharp.r3",
+      "expression": "1.0.0",
+      "define": "UITKIMGUI_R3"
+    }
+  ],
+  "noEngineReferences": false
+}

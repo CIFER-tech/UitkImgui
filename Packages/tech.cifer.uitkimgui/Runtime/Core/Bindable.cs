@@ -6,12 +6,12 @@ namespace UitkImgui
     public readonly struct Bindable<T>
     {
         private readonly T constant;
-        private readonly IReadOnlyUiValue<T> source;
+        private readonly Func<Action<T>, IDisposable> subscribeToSource;
 
-        private Bindable(T constant, IReadOnlyUiValue<T> source)
+        private Bindable(T constant, Func<Action<T>, IDisposable> subscribeToSource)
         {
             this.constant = constant;
-            this.source = source;
+            this.subscribeToSource = subscribeToSource;
         }
 
         public static implicit operator Bindable<T>(T value)
@@ -21,21 +21,27 @@ namespace UitkImgui
 
         public static implicit operator Bindable<T>(ReadOnlyUiValue<T> source)
         {
-            return new Bindable<T>(default, source);
+            return source != null ? From(source) : default;
         }
 
         /// <summary>利用側が実装した <see cref="IReadOnlyUiValue{T}"/> は暗黙変換できないので、これで作る。</summary>
         public static Bindable<T> From(IReadOnlyUiValue<T> source)
         {
-            return new Bindable<T>(default, source);
+            return new Bindable<T>(default, source.Subscribe);
+        }
+
+        // subscribeToSource は、今の値をすぐに流し、その後の変更も流す
+        internal static Bindable<T> FromSubscribe(Func<Action<T>, IDisposable> subscribeToSource)
+        {
+            return new Bindable<T>(default, subscribeToSource);
         }
 
         /// <summary>今の値をすぐに流し、その後の変更も流す。</summary>
         public IDisposable Subscribe(Action<T> onNext)
         {
-            if (source != null)
+            if (subscribeToSource != null)
             {
-                return source.Subscribe(onNext);
+                return subscribeToSource(onNext);
             }
             onNext(constant);
             return EmptyDisposable.Instance;
