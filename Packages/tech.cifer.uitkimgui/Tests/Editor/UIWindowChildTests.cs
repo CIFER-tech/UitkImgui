@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -123,6 +124,15 @@ namespace UitkImgui.Tests
 
             overlay.Close();
             Assert.Less(layer.IndexOf(parent.Root), layer.IndexOf(child.Root), "閉じても子窓が親の下に残る");
+        }
+
+        [Test]
+        public void AddingChildToDisposedWindowThrows()
+        {
+            parent.Dispose();
+
+            Assert.Throws<ObjectDisposedException>(
+                () => parent.AddChildWindow("Detail", new Vector2(200f, 100f)), "破棄済みの窓に子窓を足せる");
         }
 
         [Test]

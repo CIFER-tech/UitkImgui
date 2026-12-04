@@ -124,6 +124,12 @@ namespace UitkImgui
         // 左の帯の一覧には出さず、位置と大きさは保存しない。親の窓が窓の層に置かれたあとで呼ぶ
         public UIWindow AddChildWindow(string windowName, Vector2 childSize, Vector2 offset = default)
         {
+            // 破棄済みの親に足すと、画面に出ず、破棄もされない子窓が残る
+            if (isDisposed)
+            {
+                throw new ObjectDisposedException(nameof(UIWindow));
+            }
+
             foreach (var existing in children)
             {
                 if (existing.WindowName == windowName)
