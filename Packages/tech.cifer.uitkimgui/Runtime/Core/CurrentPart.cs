@@ -1,5 +1,4 @@
 using System;
-using R3;
 
 namespace UitkImgui
 {
@@ -34,21 +33,6 @@ namespace UitkImgui
         private protected void RefreshCurrentOn<TTrigger>(ReadOnlyUiValue<TTrigger> trigger)
         {
             Disposables.Add(trigger.Subscribe(_ => current.MarkStale()));
-        }
-
-        private protected void BindCurrent(Observable<TCurrent> source)
-        {
-            source.Subscribe(SetCurrent).AddTo(Disposables);
-        }
-
-        // triggers は、format の結果が変わるかもしれない合図。購読と読み取りがないあいだは、format を呼ばない
-        private protected void BindCurrent(Func<TCurrent> format, params Observable<Unit>[] triggers)
-        {
-            current.BindFormat(format);
-            foreach (var trigger in triggers)
-            {
-                trigger.Subscribe(_ => current.MarkStale()).AddTo(Disposables);
-            }
         }
     }
 }
