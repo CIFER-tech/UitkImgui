@@ -96,7 +96,7 @@ namespace UitkImgui
             titleLabel.AddManipulator(new PointerDragManipulator(Move, EndMove));
             var resizeHandle = Root.Q("resize-handle");
             resizeHandle.AddManipulator(new PointerDragManipulator(Resize, NotifyBoundsChanged));
-            IsResizable.Subscribe(value => resizeHandle.style.display = value ? DisplayStyle.Flex : DisplayStyle.None).AddTo(disposables);
+            IsResizable.Subscribe(isResizable => resizeHandle.style.display = isResizable ? DisplayStyle.Flex : DisplayStyle.None).AddTo(disposables);
 
             IsVisible.Subscribe(_ => UpdateDisplay()).AddTo(disposables);
             ApplyBounds();
