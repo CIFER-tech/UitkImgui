@@ -227,6 +227,30 @@ namespace UitkImgui.Tests
             Assert.LessOrEqual(textWidth, text.contentRect.width, "一番長い速度の名前が切れる");
         }
 
+        [UnityTest]
+        public IEnumerator SpeedDropdownWidensOnlyForNamesLongerThanChoices()
+        {
+            var transport = CreateTransport(out _);
+            yield return null;
+            var speed = transport.Root.Q<DropdownField>("speed");
+            transport.Speed.Value = 1f;
+            yield return null;
+            yield return null;
+            var shortNameWidth = speed.layout.width;
+
+            transport.Speed.Value = 0.25f;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(shortNameWidth, speed.layout.width, "選択肢を切り替えると、速度の欄の幅が変わる");
+
+            transport.Speed.Value = 0.0625f;
+            yield return null;
+            yield return null;
+            var text = speed.Q<TextElement>(className: DropdownField.textUssClassName);
+            var textWidth = text.MeasureTextSize(text.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+            Assert.LessOrEqual(textWidth, text.contentRect.width, "桁の多い速度が切れる");
+        }
+
         private static TransportPart CreateTransport(out List<float> seeks, float initialTime = 0f)
         {
             var window = UI.AddWindow("Transport", "Window");
