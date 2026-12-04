@@ -55,6 +55,28 @@
     margin-right: 4px;
 }
 
+/*
+ * フォントの行の高さが入力欄の内側 (12px) を超え、g や y の下が切れる。文字の枠は行の高さを保って、
+ * 上下に 2px ずつはみ出させる。見出しの文字と高さがそろい、下に伸びる部分は枠線に重ねて描かれる
+ */
+.uitkimgui-status-bar .unity-base-text-field__input,
+.uitkimgui-status-bar .unity-base-popup-field__input {
+    overflow: visible;
+}
+
+.uitkimgui-status-bar .unity-base-text-field__input .unity-text-element,
+.uitkimgui-status-bar .unity-base-popup-field__text {
+    height: 16px;
+    min-height: 16px;
+    margin-top: -2px;
+    margin-bottom: -2px;
+}
+
+/* 入力部の切り抜きを外したので、長い選択肢が矢印に重ならないよう、文字の枠で横を切る */
+.uitkimgui-status-bar .unity-base-popup-field__text {
+    overflow: hidden;
+}
+
 /* 窓では余った幅を使う入力部は、帯では余りがないので、幅を指定する */
 .uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__input {
     flex-grow: 0;

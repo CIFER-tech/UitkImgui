@@ -398,6 +398,26 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator StatusBarInputTextBoxIsNotShorterThanItsText()
+        {
+            var textField = UI.StatusBar.AddTextField("Text", "gyp");
+            var dropdown = UI.StatusBar.AddDropdown("Dropdown", new[] { "gyp" });
+            yield return null;
+            yield return null;
+
+            var texts = new (string Name, TextElement Element)[]
+            {
+                ("TextField", textField.Root.Q(className: "unity-base-text-field__input").Q<TextElement>()),
+                ("Dropdown", dropdown.Root.Q<TextElement>(className: "unity-base-popup-field__text")),
+            };
+            foreach (var (name, text) in texts)
+            {
+                var textHeight = text.MeasureTextSize("gyp", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+                Assert.GreaterOrEqual(text.layout.height, textHeight, name + " の g や y の下が切れる");
+            }
+        }
+
+        [UnityTest]
         public IEnumerator StatusBarLogLineIsNotShorterThanItsText()
         {
             var log = UI.StatusBar.AddLog(10);
