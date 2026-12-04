@@ -137,12 +137,16 @@
     opacity: 0;
 }
 
-/* 改行を含む行の 2 行目以降が、下の行に重ならないようにする */
+/*
+ * 改行を含む行は、1 行目を見せて、2 行目以降を切る。縦中央にそろえると 1 行目の上が欠けるので、
+ * 上寄せにして、フォントの行の高さが帯より低い分の半分を上に空ける
+ */
 .uitkimgui-status-bar .uitkimgui-log__line {
     height: var(--uitkimgui-band-size);
+    padding-top: 1px;
     white-space: nowrap;
     overflow: hidden;
-    -unity-text-align: middle-left;
+    -unity-text-align: upper-left;
 }
 
 .uitkimgui-status-bar .uitkimgui-part__row,
