@@ -33,6 +33,7 @@ namespace UitkImgui
         private Vector2 position;
         private Vector2 size;
         private bool isDisposed;
+        private int openOverlayCount;
 
         public string GenreName { get; }
         public string WindowName { get; }
@@ -198,7 +199,7 @@ namespace UitkImgui
 
         // 自分は動かさずに、子窓を自分のすぐ前へ並べる。開いている重なりは窓の中にあるので、その間は、子窓を後ろへ置く。
         // 戻り値は、並べたうちで一番前の要素
-        internal VisualElement ArrangeChildren()
+        private VisualElement ArrangeChildren()
         {
             var front = Root;
             if (Root.parent == null)
@@ -208,7 +209,7 @@ namespace UitkImgui
 
             foreach (var child in children)
             {
-                if (Root.ClassListContains(AnchoredOverlay.HostClass))
+                if (openOverlayCount > 0)
                 {
                     child.Root.PlaceBehind(Root);
                     child.ArrangeChildren();
@@ -220,6 +221,17 @@ namespace UitkImgui
                 }
             }
             return front;
+        }
+
+        internal void OnOverlayOpened()
+        {
+            openOverlayCount++;
+        }
+
+        internal void OnOverlayClosed()
+        {
+            openOverlayCount--;
+            ArrangeChildren();
         }
 
         private void OnChildDisposed(UIWindow child)

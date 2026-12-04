@@ -21,6 +21,17 @@ namespace UitkImgui.Tests
             parent.Dispose();
         }
 
+        private AnchoredOverlay AddOverlayToParent()
+        {
+            var home = new VisualElement();
+            var anchor = new VisualElement();
+            var overlayElement = new VisualElement();
+            home.Add(anchor);
+            home.Add(overlayElement);
+            parent.Content.Add(home);
+            return new AnchoredOverlay(overlayElement, anchor, home);
+        }
+
         [Test]
         public void ChildKeyDiffersFromParentKey()
         {
@@ -110,13 +121,7 @@ namespace UitkImgui.Tests
             var layer = new VisualElement();
             layer.Add(parent.Root);
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
-            var home = new VisualElement();
-            var anchor = new VisualElement();
-            var overlayElement = new VisualElement();
-            home.Add(anchor);
-            home.Add(overlayElement);
-            parent.Content.Add(home);
-            var overlay = new AnchoredOverlay(overlayElement, anchor, home);
+            var overlay = AddOverlayToParent();
 
             overlay.Open();
             parent.BringToFront();
@@ -144,6 +149,23 @@ namespace UitkImgui.Tests
             using var window = new UIWindow("Camera", "Focus", 10);
 
             Assert.AreEqual(parent.Bounds.position, window.Bounds.position, "初期位置が右下へずれ続ける");
+        }
+
+        [Test]
+        public void ClosingOneOfTwoOverlaysKeepsParentAboveChild()
+        {
+            var layer = new VisualElement();
+            layer.Add(parent.Root);
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
+            var first = AddOverlayToParent();
+            var second = AddOverlayToParent();
+
+            first.Open();
+            second.Open();
+            first.Close();
+            parent.BringToFront();
+
+            Assert.Less(layer.IndexOf(child.Root), layer.IndexOf(parent.Root), "残った重なりが子窓に隠れる");
         }
 
         [Test]

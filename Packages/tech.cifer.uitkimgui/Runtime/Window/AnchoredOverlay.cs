@@ -8,7 +8,6 @@ namespace UitkImgui
     internal sealed class AnchoredOverlay
     {
         internal const string BackdropClass = "uitkimgui-backdrop";
-        internal const string HostClass = "uitkimgui-overlay-host";
         private const long AnchorWatchIntervalMs = 50;
 
         private readonly VisualElement overlay;
@@ -68,7 +67,7 @@ namespace UitkImgui
             anchorTop = anchorBounds.y - host.resolvedStyle.borderTopWidth;
             overlay.style.top = belowAnchorTop;
             openedHost = host;
-            host.AddToClassList(HostClass);
+            (host.userData as UIWindow)?.OnOverlayOpened();
             overlay.style.width = anchorBounds.width;
             overlay.RemoveFromHierarchy();
             host.Add(overlay);
@@ -97,7 +96,6 @@ namespace UitkImgui
             IsOpen = false;
             var closedHost = openedHost;
             openedHost = null;
-            closedHost.RemoveFromClassList(HostClass);
             anchorWatch?.Pause();
             anchorWatch = null;
             panelRoot?.UnregisterCallback<PointerDownEvent>(OnPanelInput, TrickleDown.TrickleDown);
@@ -108,8 +106,7 @@ namespace UitkImgui
             overlay.style.display = DisplayStyle.None;
             overlay.RemoveFromHierarchy();
             home.Add(overlay);
-            // 開いている間は子窓を後ろに置くので、戻す。グループは、他の窓の前へ出さない
-            (closedHost.userData as UIWindow)?.ArrangeChildren();
+            (closedHost.userData as UIWindow)?.OnOverlayClosed();
             Closed?.Invoke();
         }
 
