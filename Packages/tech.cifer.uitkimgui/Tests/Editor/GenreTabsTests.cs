@@ -8,6 +8,17 @@ namespace UitkImgui.Tests
         private const string GenreClass = "uitkimgui-tabs__genre";
 
         [Test]
+        public void AddingFirstWindowDoesNotOpenList()
+        {
+            var tabs = new GenreTabs();
+            using var window = new UIWindow("Camera", "Exposure", 0);
+
+            tabs.Add(window);
+
+            Assert.AreEqual(DisplayStyle.None, tabs.Root.Q("windows").style.display.value, "起動時に一覧が開いている");
+        }
+
+        [Test]
         public void DisposingLastWindowRemovesGenre()
         {
             var tabs = new GenreTabs();
@@ -18,20 +29,6 @@ namespace UitkImgui.Tests
 
             Assert.IsNull(tabs.Root.Q(className: GenreClass), "空のジャンルのボタンが残る");
             Assert.AreEqual(DisplayStyle.None, tabs.Root.Q("windows").style.display.value, "空の一覧が開いたまま");
-        }
-
-        [Test]
-        public void RecreatingOnlyGenreDoesNotOpenList()
-        {
-            var tabs = new GenreTabs();
-            var first = new UIWindow("Camera", "Exposure", 0);
-            tabs.Add(first);
-            first.Dispose();
-            using var second = new UIWindow("Camera", "Exposure", 0);
-
-            tabs.Add(second);
-
-            Assert.AreEqual(DisplayStyle.None, tabs.Root.Q("windows").style.display.value, "作り直しで一覧が勝手に開いた");
         }
 
         [Test]
