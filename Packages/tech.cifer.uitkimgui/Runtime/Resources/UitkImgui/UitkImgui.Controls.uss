@@ -1,13 +1,11 @@
 /*
  * UI Toolkit の既定のテーマは、Unity の Editor に似た見た目と余白を持つ。
- * 窓と帯の中だけ、平らで詰まった見た目に塗り直す。
+ * 窓と帯、そこから開く重なり (.uitkimgui-surface) の中だけ、平らで詰まった見た目に塗り直す。
  */
 
-.uitkimgui-window .unity-label,
-.uitkimgui-window .unity-text-element,
-.uitkimgui-window .unity-base-field__label,
-.uitkimgui-status-bar .unity-label,
-.uitkimgui-status-bar .unity-text-element,
+.uitkimgui-surface .unity-label,
+.uitkimgui-surface .unity-text-element,
+.uitkimgui-surface .unity-base-field__label,
 .uitkimgui-tabs .unity-label {
     margin: 0;
     padding: 0;
@@ -15,18 +13,18 @@
     font-size: var(--uitkimgui-font-size);
 }
 
-.uitkimgui-window .uitkimgui-part__label {
+.uitkimgui-surface .uitkimgui-part__label {
     color: var(--uitkimgui-text-dim);
 }
 
-.uitkimgui-window .unity-base-field {
+.uitkimgui-surface .unity-base-field {
     margin: 0;
     min-height: 0;
 }
 
-.uitkimgui-window .unity-base-field__input,
-.uitkimgui-window .unity-base-text-field__input,
-.uitkimgui-window .unity-base-popup-field__input {
+.uitkimgui-surface .unity-base-field__input,
+.uitkimgui-surface .unity-base-text-field__input,
+.uitkimgui-surface .unity-base-popup-field__input {
     height: var(--uitkimgui-row-height);
     min-height: 0;
     margin: 0;
@@ -38,13 +36,13 @@
     color: var(--uitkimgui-text);
 }
 
-.uitkimgui-window .unity-base-text-field__input:focus,
-.uitkimgui-window .unity-base-popup-field__input:focus {
+.uitkimgui-surface .unity-base-text-field__input:focus,
+.uitkimgui-surface .unity-base-popup-field__input:focus {
     border-color: var(--uitkimgui-bg-button-active);
 }
 
 /* Window.uss の絶対配置の矢印に、値の文字が重ならないよう右を空ける。上の `padding` より後に書く */
-.uitkimgui-window .unity-base-popup-field__input {
+.uitkimgui-surface .unity-base-popup-field__input {
     padding-right: 20px;
 }
 
@@ -59,20 +57,20 @@
 
 /* Vector の外枠は、中の各欄が背景を持つので塗らず、各欄を同じ幅で横に並べる */
 
-.uitkimgui-window .unity-composite-field__input {
+.uitkimgui-surface .unity-composite-field__input {
     flex-direction: row;
     padding: 0;
     border-width: 0;
     background-color: transparent;
 }
 
-.uitkimgui-window .unity-composite-field__field {
+.uitkimgui-surface .unity-composite-field__field {
     flex-grow: 1;
     flex-basis: 0;
     min-width: 0;
 }
 
-.uitkimgui-window .unity-composite-field__field .unity-base-field__label {
+.uitkimgui-surface .unity-composite-field__field .unity-base-field__label {
     min-width: 16px;
     width: auto;
     padding-left: 4px;
@@ -80,8 +78,7 @@
     overflow: hidden;
 }
 
-.uitkimgui-window .unity-button,
-.uitkimgui-status-bar .unity-button {
+.uitkimgui-surface .unity-button {
     min-height: 0;
     margin: 0;
     padding: 0 4px;
@@ -91,44 +88,41 @@
     color: var(--uitkimgui-text);
 }
 
-.uitkimgui-window .unity-button:hover,
-.uitkimgui-status-bar .unity-button:hover {
+.uitkimgui-surface .unity-button:hover {
     background-color: var(--uitkimgui-bg-button-hover);
 }
 
 /* 無効でも :hover は付くので、ホバーで色が変わらないよう、通常の色に戻す。詳細度で hover に勝つ */
 
-.uitkimgui-window .unity-button:disabled,
-.uitkimgui-window .unity-button:disabled:hover,
-.uitkimgui-window .uitkimgui-part:disabled .unity-button,
-.uitkimgui-window .uitkimgui-part:disabled .unity-button:hover {
+.uitkimgui-surface .unity-button:disabled,
+.uitkimgui-surface .unity-button:disabled:hover,
+.uitkimgui-surface .uitkimgui-part:disabled .unity-button,
+.uitkimgui-surface .uitkimgui-part:disabled .unity-button:hover {
     background-color: var(--uitkimgui-bg-button);
 }
 
 /* 選択中の青は残す。ボタン全体が薄くなるので、薄暗い青になる */
 
-.uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__row-button--selected,
-.uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__row-button--selected:hover {
+.uitkimgui-surface .uitkimgui-part:disabled .unity-button.uitkimgui-part__row-button--selected,
+.uitkimgui-surface .uitkimgui-part:disabled .unity-button.uitkimgui-part__row-button--selected:hover {
     background-color: var(--uitkimgui-bg-button-active);
 }
 
 /* MultiDropdown の本体ボタンは Dropdown と同じ見た目なので、同じく枠と背景を消す */
 
-.uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input,
-.uitkimgui-window .uitkimgui-part:disabled .unity-button.uitkimgui-part__input:hover {
+.uitkimgui-surface .uitkimgui-part:disabled .unity-button.uitkimgui-part__input,
+.uitkimgui-surface .uitkimgui-part:disabled .unity-button.uitkimgui-part__input:hover {
     border-color: transparent;
     background-color: transparent;
 }
 
-.uitkimgui-window .unity-toggle,
-.uitkimgui-status-bar .unity-toggle {
+.uitkimgui-surface .unity-toggle {
     margin: 0;
     padding: 0;
     min-height: 0;
 }
 
-.uitkimgui-window .unity-toggle__input,
-.uitkimgui-status-bar .unity-toggle__input {
+.uitkimgui-surface .unity-toggle__input {
     margin: 0;
     padding: 0;
     align-self: stretch;
@@ -142,8 +136,7 @@
     min-width: var(--uitkimgui-row-height);
 }
 
-.uitkimgui-window .unity-toggle__checkmark,
-.uitkimgui-status-bar .unity-toggle__checkmark {
+.uitkimgui-surface .unity-toggle__checkmark {
     align-self: center;
     width: 12px;
     height: 12px;
@@ -155,21 +148,20 @@
     background-image: none;
 }
 
-.uitkimgui-window .unity-toggle__input:checked > .unity-toggle__checkmark,
-.uitkimgui-status-bar .unity-toggle__input:checked > .unity-toggle__checkmark {
+.uitkimgui-surface .unity-toggle__input:checked > .unity-toggle__checkmark {
     border-color: var(--uitkimgui-bg-button-active);
     background-color: var(--uitkimgui-bg-button-active);
     background-image: none;
 }
 
-.uitkimgui-window .uitkimgui-part__input .unity-base-slider__tracker {
+.uitkimgui-surface .uitkimgui-part__input .unity-base-slider__tracker {
     height: 2px;
     border-width: 0;
     border-radius: 0;
     background-color: var(--uitkimgui-border);
 }
 
-.uitkimgui-window .uitkimgui-part__input .unity-base-slider__dragger {
+.uitkimgui-surface .uitkimgui-part__input .unity-base-slider__dragger {
     width: 8px;
     height: 12px;
     border-width: 0;
@@ -177,23 +169,23 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-.uitkimgui-window .uitkimgui-part__input .unity-base-slider__dragger-border {
+.uitkimgui-surface .uitkimgui-part__input .unity-base-slider__dragger-border {
     display: none;
 }
 
-.uitkimgui-window .unity-progress-bar {
+.uitkimgui-surface .unity-progress-bar {
     align-self: center;
     height: 12px;
 }
 
-.uitkimgui-window .unity-progress-bar__container {
+.uitkimgui-surface .unity-progress-bar__container {
     min-height: 0;
     height: 100%;
     margin: 0;
     padding: 0;
 }
 
-.uitkimgui-window .unity-progress-bar__background {
+.uitkimgui-surface .unity-progress-bar__background {
     height: 12px;
     border-width: 1px;
     border-radius: 0;
@@ -201,12 +193,12 @@
     background-color: var(--uitkimgui-bg-input);
 }
 
-.uitkimgui-window .unity-progress-bar__progress {
+.uitkimgui-surface .unity-progress-bar__progress {
     border-radius: 0;
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-.uitkimgui-window .unity-progress-bar__title {
+.uitkimgui-surface .unity-progress-bar__title {
     font-size: var(--uitkimgui-font-size-small);
 }
 
@@ -214,7 +206,7 @@
  * つまみは入力部の padding の外 (枠の内側の端) から動くので、枠と余白は本体に持たせ、入力部を内側へ寄せる。
  * 通常の Slider と、最小・最大のときのつまみの余白 (枠 1px + 4px) をそろえる
  */
-.uitkimgui-window .unity-min-max-slider.uitkimgui-part__input {
+.uitkimgui-surface .unity-min-max-slider.uitkimgui-part__input {
     height: var(--uitkimgui-row-height);
     padding: 0 4px;
     border-width: 1px;
@@ -223,13 +215,13 @@
 }
 
 /* Range 系の本体の枠と背景も、Input と同じく消す */
-.uitkimgui-window .unity-min-max-slider.uitkimgui-part__input:disabled,
-.uitkimgui-window .uitkimgui-part:disabled .unity-min-max-slider.uitkimgui-part__input {
+.uitkimgui-surface .unity-min-max-slider.uitkimgui-part__input:disabled,
+.uitkimgui-surface .uitkimgui-part:disabled .unity-min-max-slider.uitkimgui-part__input {
     border-color: transparent;
     background-color: transparent;
 }
 
-.uitkimgui-window .unity-min-max-slider.uitkimgui-part__input .unity-min-max-slider__input {
+.uitkimgui-surface .unity-min-max-slider.uitkimgui-part__input .unity-min-max-slider__input {
     height: 100%;
     padding: 0;
     border-width: 0;
@@ -237,7 +229,7 @@
 }
 
 /* 線とつまみの縦の位置は、既定のテーマの値が Unity のバージョンで変わるので、すべて指定する。数値は通常の Slider とそろえる */
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker {
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker {
     position: absolute;
     top: 7px;
     height: 2px;
@@ -247,7 +239,7 @@
     background-color: var(--uitkimgui-border);
 }
 
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger {
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger {
     position: absolute;
     top: 5px;
     height: 6px;
@@ -260,8 +252,8 @@
     background-color: var(--uitkimgui-bg-button-pressed);
 }
 
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb,
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb {
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb,
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb {
     width: 8px;
     height: 12px;
     min-height: 0;
@@ -275,26 +267,26 @@
 }
 
 /* Unity の既定のテーマは、hover・active で色を変える (線は focus でも変える)。変えないよう、通常と同じ色を指定する */
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb:hover,
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb:active,
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb:hover,
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb:active {
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb:hover,
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb:active,
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb:hover,
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb:active {
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger:hover,
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger:active {
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger:hover,
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger:active {
     background-color: var(--uitkimgui-bg-button-pressed);
 }
 
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:hover,
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:active,
-.uitkimgui-window .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:focus {
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:hover,
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:active,
+.uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker:focus {
     background-color: var(--uitkimgui-border);
 }
 
 /* 上の `.unity-toggle { margin: 0 }` に、読み込み順によらず勝つよう、クラスを 1 つ足す */
-.uitkimgui-window .unity-toggle.uitkimgui-part__row-toggle {
+.uitkimgui-surface .unity-toggle.uitkimgui-part__row-toggle {
     flex-direction: row-reverse;
     margin-right: 16px;
     justify-content: flex-end;
@@ -302,20 +294,20 @@
 }
 
 /* 既定のテーマがラベルに付ける 120px の幅と最小幅が、折り返す前の 1 項目の幅を押し広げる */
-.uitkimgui-window .uitkimgui-part__row-toggle .unity-toggle__label,
-.uitkimgui-window .uitkimgui-part__row-toggle .unity-base-field__label {
+.uitkimgui-surface .uitkimgui-part__row-toggle .unity-toggle__label,
+.uitkimgui-surface .uitkimgui-part__row-toggle .unity-base-field__label {
     min-width: 0;
     width: auto;
     flex-shrink: 0;
 }
 
-.uitkimgui-window .uitkimgui-part__row-toggle .unity-toggle__input {
+.uitkimgui-surface .uitkimgui-part__row-toggle .unity-toggle__input {
     margin-right: 4px;
 }
 
 /* 行の高さ 18px、つまみの高さ 12px に合わせて、線とつまみを中央へ置く。スクロールバーのスライダは縦向きなので除く */
 
-.uitkimgui-window .uitkimgui-part__input .unity-base-slider__drag-container {
+.uitkimgui-surface .uitkimgui-part__input .unity-base-slider__drag-container {
     align-self: stretch;
     justify-content: center;
     margin-left: 0;
@@ -329,24 +321,24 @@
  * 外枠は入力部のものを使い、数値欄の入力は、線との区切りの左の枠だけを残して、高さを枠の内側に合わせる。
  * 右は数値欄を枠に付け、左は線を枠から離す
  */
-.uitkimgui-window .uitkimgui-part__input .unity-base-slider__input {
+.uitkimgui-surface .uitkimgui-part__input .unity-base-slider__input {
     padding-left: 4px;
     padding-right: 0;
 }
 
-.uitkimgui-window .uitkimgui-part__input .unity-base-slider__text-field .unity-base-text-field__input {
+.uitkimgui-surface .uitkimgui-part__input .unity-base-slider__text-field .unity-base-text-field__input {
     height: 100%;
     border-top-width: 0;
     border-right-width: 0;
     border-bottom-width: 0;
 }
 
-.uitkimgui-window .uitkimgui-part__input .unity-base-slider__text-field {
+.uitkimgui-surface .uitkimgui-part__input .unity-base-slider__text-field {
     width: 44px;
     margin: 0 0 0 4px;
 }
 
-.uitkimgui-window .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__tracker {
+.uitkimgui-surface .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__tracker {
     position: absolute;
     left: 0;
     right: 0;
@@ -354,7 +346,7 @@
     margin: 0;
 }
 
-.uitkimgui-window .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__dragger {
+.uitkimgui-surface .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__dragger {
     top: 2px;
     margin: 0;
 }
@@ -363,7 +355,7 @@
  * 上の .unity-base-field__input の塗り直しは、スクロールバーのスライダーの入力部にも当たり、余白と枠と背景が付く。
  * 8px のスクロールバーが窓の外へはみ出すので、スクロールバーの中では打ち消す。
  */
-.uitkimgui-window .unity-scroller .unity-slider__input {
+.uitkimgui-surface .unity-scroller .unity-slider__input {
     height: auto;
     margin: 0;
     padding: 0;
@@ -371,18 +363,18 @@
     background-color: transparent;
 }
 
-.uitkimgui-window .unity-scroller .unity-base-slider__drag-container {
+.uitkimgui-surface .unity-scroller .unity-base-slider__drag-container {
     margin: 0;
     padding: 0;
 }
 
-.uitkimgui-window .unity-scroller .unity-scroller__slider {
+.uitkimgui-surface .unity-scroller .unity-scroller__slider {
     width: 100%;
     min-width: 0;
     margin: 0;
 }
 
-.uitkimgui-window .unity-scroller .unity-base-slider__dragger {
+.uitkimgui-surface .unity-scroller .unity-base-slider__dragger {
     left: 0;
 }
 
@@ -390,27 +382,32 @@
  * Log の ScrollView は uitkimgui-part__input を持つので、上のスライダー用の規則 (tracker 2px、dragger 8px、drag-container の中央寄せ) が
  * スクロールバーにも当たる。詳細度を 1 つ上げて、スクロールバーの値で上書きする。
  */
-.uitkimgui-window .unity-scroller .unity-scroller__slider .unity-base-slider__drag-container {
+.uitkimgui-surface .unity-scroller .unity-scroller__slider .unity-base-slider__drag-container {
     justify-content: flex-start;
 }
 
-.uitkimgui-window .unity-scroller .unity-scroller__slider .unity-base-slider__tracker {
+.uitkimgui-surface .unity-scroller .unity-scroller__slider .unity-base-slider__tracker {
     height: 100%;
 }
 
-.uitkimgui-window .unity-scroller .unity-scroller__slider .unity-base-slider__dragger {
+.uitkimgui-surface .unity-scroller .unity-scroller__slider .unity-base-slider__dragger {
     width: 6px;
 }
 
 /* Transport: 1 行目にシークバ、2 行目に操作を並べる。部品の既定 (横並び) を縦に直す */
 
-.uitkimgui-window .uitkimgui-transport {
+.uitkimgui-surface .uitkimgui-transport {
     flex-direction: column;
     align-items: stretch;
 }
 
-.uitkimgui-window .uitkimgui-transport .uitkimgui-part__input {
+.uitkimgui-surface .uitkimgui-transport .uitkimgui-part__input {
     flex-grow: 0;
+}
+
+/* シークバには、右端に付ける数値欄がないので、線を右の枠からも離す */
+.uitkimgui-surface .uitkimgui-transport .uitkimgui-part__input .unity-base-slider__input {
+    padding-right: 4px;
 }
 
 .uitkimgui-transport__controls {
@@ -419,7 +416,7 @@
 }
 
 /* 部品の共通のボタン (Window.uss) と同じく、クラスを足して `.unity-button` の規則に勝つ */
-.uitkimgui-window .unity-button.uitkimgui-transport__button {
+.uitkimgui-surface .unity-button.uitkimgui-transport__button {
     flex-grow: 0;
     flex-shrink: 0;
     width: var(--uitkimgui-row-height);
@@ -428,12 +425,12 @@
     padding: 0;
 }
 
-.uitkimgui-window .unity-button.uitkimgui-transport__button:active {
+.uitkimgui-surface .unity-button.uitkimgui-transport__button:active {
     background-color: var(--uitkimgui-bg-button-pressed);
 }
 
-.uitkimgui-window .unity-button.uitkimgui-transport__button.uitkimgui-part__row-button--selected,
-.uitkimgui-window .unity-button.uitkimgui-transport__button.uitkimgui-part__row-button--selected:hover {
+.uitkimgui-surface .unity-button.uitkimgui-transport__button.uitkimgui-part__row-button--selected,
+.uitkimgui-surface .unity-button.uitkimgui-transport__button.uitkimgui-part__row-button--selected:hover {
     background-color: var(--uitkimgui-bg-button-active);
 }
 
@@ -453,11 +450,12 @@
     margin: 0 4px;
 }
 
-.uitkimgui-window .uitkimgui-transport__separator {
+.uitkimgui-surface .uitkimgui-transport__separator {
     color: var(--uitkimgui-text-dim);
 }
 
-.uitkimgui-transport__speed {
+/* 上の `.unity-base-field { margin: 0 }` に勝つため、接頭辞を付ける */
+.uitkimgui-surface .uitkimgui-transport__speed {
     flex-grow: 0;
     flex-shrink: 0;
     width: 56px;
