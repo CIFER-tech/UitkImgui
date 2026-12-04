@@ -206,8 +206,8 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator SpeedDropdownKeepsWidthAndShowsLongestNameWhenWindowIsWidened()
         {
-            var transport = CreateTransport(out _);
-            var window = UI.AddWindow("Transport", "Window");
+            var window = UI.AddWindow("TransportSpeed", "Window");
+            var transport = window.AddTransport(10f, 30f);
             // 保存した窓の大きさが残っていても、狭い状態から始める
             window.SetBounds(new Rect(100f, 100f, 360f, 200f));
             transport.Speed.Value = 0.25f;
@@ -230,7 +230,9 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator SpeedDropdownWidensOnlyForNamesLongerThanChoices()
         {
-            var transport = CreateTransport(out _);
+            var window = UI.AddWindow("TransportSpeed", "Window");
+            var transport = window.AddTransport(10f, 30f);
+            window.SetBounds(new Rect(100f, 100f, 600f, 200f));
             yield return null;
             var speed = transport.Root.Q<DropdownField>("speed");
             transport.Speed.Value = 1f;
