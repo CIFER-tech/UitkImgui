@@ -1,4 +1,6 @@
 #if !UNITY_2023_2_OR_NEWER
+using System.Collections;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
@@ -9,7 +11,12 @@ namespace UitkImgui
     // 2023.2 より前の UI Toolkit は、Input System の入力を、EventSystem と InputSystemUIInputModule を通して受ける
     internal sealed class FallbackEventSystem : MonoBehaviour
     {
+        // 利用側があとから足す EventSystem は、通知がなく、uGUI は数も公開していない。毎フレーム、確保せずに数えるために、内部の一覧を読む
+        private static readonly IList EnabledEventSystems =
+            (IList)typeof(EventSystem).GetField("m_EventSystems", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
+
         private GameObject eventSystemObject;
+        private int checkedEventSystemCount;
 
         private void Awake()
         {
@@ -20,6 +27,16 @@ namespace UitkImgui
         {
             SceneManager.sceneLoaded += OnSceneLoaded;
             SceneManager.sceneUnloaded += OnSceneUnloaded;
+        }
+
+        private void Update()
+        {
+            if (EnabledEventSystems.Count == checkedEventSystemCount)
+            {
+                return;
+            }
+            checkedEventSystemCount = EnabledEventSystems.Count;
+            CreateOrRemove();
         }
 
         private void OnDisable()

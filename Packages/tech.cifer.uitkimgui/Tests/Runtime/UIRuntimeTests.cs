@@ -268,6 +268,22 @@ namespace UitkImgui.Tests
             Object.Destroy(userEventSystem.gameObject);
             Assert.AreEqual(1, eventSystems.Length, "EventSystem が足された");
         }
+
+        [UnityTest]
+        public IEnumerator RemovesOwnEventSystemWhenAnotherAppearsLater()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "Later");
+            yield return null;
+
+            var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+            yield return null;
+            yield return null;
+
+            var eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+            Object.Destroy(userEventSystem.gameObject);
+            CollectionAssert.AreEqual(new[] { userEventSystem }, eventSystems, "UitkImgui の EventSystem が残った");
+        }
 #endif
 
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice
