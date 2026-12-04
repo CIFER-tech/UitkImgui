@@ -172,6 +172,13 @@
     -unity-text-align: middle-left;
 }
 
+/* 帯のパーツは幅が中身で決まるので、省略は窓の中だけにする */
+.uitkimgui-window .uitkimgui-part__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .uitkimgui-part__input {
     flex-grow: 1;
     flex-shrink: 1;

@@ -240,6 +240,22 @@ namespace UitkImgui.Tests
             Assert.AreEqual(5, part.Value.Value, "クリックだけで値が変わった");
         }
 
+        [UnityTest]
+        public IEnumerator LongPartLabelIsElidedInOneLine()
+        {
+            var window = UI.AddWindow("Label", "Window");
+            var shortToggle = window.AddToggle("Auto");
+            var longToggle = window.AddToggle("とても長いとても長いとても長いラベルの文字列");
+            yield return null;
+            yield return null;
+
+            var shortLabel = shortToggle.Root.Q<Label>("label");
+            var longLabel = longToggle.Root.Q<Label>("label");
+            Assert.IsTrue(longLabel.isElided, "長いラベルが省略されない");
+            Assert.IsFalse(shortLabel.isElided, "短いラベルまで省略された");
+            Assert.AreEqual(shortToggle.Root.layout.height, longToggle.Root.layout.height, "長いラベルで行が高くなる");
+        }
+
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice
         {
             var device = InputSystem.AddDevice<TDevice>();
