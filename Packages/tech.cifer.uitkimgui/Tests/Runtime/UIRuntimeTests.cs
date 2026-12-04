@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 #if !UNITY_2023_2_OR_NEWER
@@ -281,14 +282,18 @@ namespace UitkImgui.Tests
 
             var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
             var userModule = userEventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
+            var secondModule = new GameObject("SecondUserEventSystem").AddComponent<InputSystemUIInputModule>();
             yield return null;
             yield return null;
 
             var eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
             var hasPointAction = userModule.actionsAsset != null && userModule.point.action.enabled;
+            var hasSecondPointAction = secondModule.actionsAsset != null && secondModule.point.action.enabled;
             Object.Destroy(userEventSystem.gameObject);
-            CollectionAssert.AreEqual(new[] { userEventSystem }, eventSystems, "UitkImgui の EventSystem が残った");
+            Object.Destroy(secondModule.gameObject);
+            Assert.IsTrue(eventSystems.All(eventSystem => eventSystem.name.EndsWith("UserEventSystem")), "UitkImgui の EventSystem が残った");
             Assert.IsTrue(hasPointAction, "利用側の入力モジュールの既定のアクションが破棄された");
+            Assert.IsTrue(hasSecondPointAction, "2 つ目の入力モジュールの既定のアクションが破棄された");
         }
 #endif
 

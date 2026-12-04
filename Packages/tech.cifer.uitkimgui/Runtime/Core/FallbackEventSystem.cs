@@ -1,5 +1,6 @@
 #if !UNITY_2023_2_OR_NEWER
 using System.Collections;
+using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -91,14 +92,20 @@ namespace UitkImgui
             Destroy(eventSystemObject);
             eventSystemObject = null;
 
-            // 既定のアクションはすべてのモジュールが共有していて、1 つを無効にすると破棄されるので、使っていた利用側のモジュールに割り当て直させる
+            // 既定のアクションはすべてのモジュールが共有していて、1 つを無効にすると破棄されるので、使っていた利用側のモジュールに割り当て直させる。
+            // 1 つずつ入れ直すと、次の無効化が、割り当て直したアクションを破棄するので、すべて無効にしてから有効にする
+            var brokenModules = new List<InputSystemUIInputModule>();
             foreach (var module in FindObjectsByType<InputSystemUIInputModule>(FindObjectsSortMode.None))
             {
                 if (module.enabled && ReferenceEquals(module.actionsAsset, defaultActions))
                 {
                     module.enabled = false;
-                    module.enabled = true;
+                    brokenModules.Add(module);
                 }
+            }
+            foreach (var module in brokenModules)
+            {
+                module.enabled = true;
             }
         }
     }
