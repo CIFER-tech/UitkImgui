@@ -19,6 +19,11 @@ namespace UitkImgui.Editor
                 return;
             }
             settings.IsAutoAssigningInputActions = isAutoAssigning;
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                InputActionInstaller.InstallAfterPlayMode();
+                return;
+            }
             InputActionInstaller.InstallIfEnabled();
         }
     }

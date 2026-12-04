@@ -16,14 +16,20 @@ namespace UitkImgui.Editor
         {
             // 読み込みの途中は、AssetDatabase と project-wide actions の準備ができていない
             EditorApplication.delayCall += InstallIfEnabled;
+        }
+
+        // 毎回やり直すと、書き換えられないプロジェクトで、Play を終えるたびに警告が出るので、必要なときだけ予約する
+        internal static void InstallAfterPlayMode()
+        {
+            EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
         }
 
-        // Play 中に自動割り当てをオンにしても足せないので、Play を終えたときにやり直す
         private static void OnPlayModeStateChanged(PlayModeStateChange change)
         {
             if (change == PlayModeStateChange.EnteredEditMode)
             {
+                EditorApplication.playModeStateChanged -= OnPlayModeStateChanged;
                 // Input System が、実行中に変わったアセットを読み直したあとに足す
                 EditorApplication.delayCall += InstallIfEnabled;
             }
