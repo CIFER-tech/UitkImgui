@@ -2,7 +2,7 @@
     <ui:VisualElement name="part" class="uitkimgui-part">
         <ui:Label name="label" class="uitkimgui-part__label" />
         <ui:VisualElement name="canvas" class="uitkimgui-curve" />
-        <ui:VisualElement name="editor" class="uitkimgui-curve-editor">
+        <ui:VisualElement name="editor" class="uitkimgui-curve-editor uitkimgui-surface">
             <ui:VisualElement name="editor-canvas" class="uitkimgui-curve-editor__canvas">
                 <ui:Label name="origin-label" text="0" picking-mode="Ignore" class="uitkimgui-curve-editor__axis-label" />
             </ui:VisualElement>
