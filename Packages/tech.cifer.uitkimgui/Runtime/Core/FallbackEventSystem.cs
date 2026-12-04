@@ -68,10 +68,7 @@ namespace UitkImgui
             {
                 if (eventSystemObject != null)
                 {
-                    // Destroy はフレームの終わりまで効かないので、同じフレームの次の確認で、利用側のものと数えないようにする
-                    eventSystemObject.SetActive(false);
-                    Destroy(eventSystemObject);
-                    eventSystemObject = null;
+                    RemoveOwnEventSystem();
                 }
                 return;
             }
@@ -83,6 +80,25 @@ namespace UitkImgui
             eventSystemObject.transform.SetParent(transform);
             eventSystemObject.AddComponent<EventSystem>();
             eventSystemObject.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+        }
+
+        private void RemoveOwnEventSystem()
+        {
+            var defaultActions = eventSystemObject.GetComponent<InputSystemUIInputModule>().actionsAsset;
+            // Destroy はフレームの終わりまで効かないので、同じフレームの次の確認で、利用側のものと数えないようにする
+            eventSystemObject.SetActive(false);
+            Destroy(eventSystemObject);
+            eventSystemObject = null;
+
+            // 既定のアクションはすべてのモジュールが共有していて、1 つを無効にすると破棄されるので、使っていた利用側のモジュールに割り当て直させる
+            foreach (var module in FindObjectsByType<InputSystemUIInputModule>(FindObjectsSortMode.None))
+            {
+                if (module.enabled && ReferenceEquals(module.actionsAsset, defaultActions))
+                {
+                    module.enabled = false;
+                    module.enabled = true;
+                }
+            }
         }
     }
 }

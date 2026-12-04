@@ -6,6 +6,9 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 #endif
 using UnityEngine.InputSystem;
+#if !UNITY_2023_2_OR_NEWER
+using UnityEngine.InputSystem.UI;
+#endif
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -277,12 +280,15 @@ namespace UitkImgui.Tests
             yield return null;
 
             var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+            var userModule = userEventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
             yield return null;
             yield return null;
 
             var eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+            var hasPointAction = userModule.actionsAsset != null && userModule.point.action.enabled;
             Object.Destroy(userEventSystem.gameObject);
             CollectionAssert.AreEqual(new[] { userEventSystem }, eventSystems, "UitkImgui の EventSystem が残った");
+            Assert.IsTrue(hasPointAction, "利用側の入力モジュールの既定のアクションが破棄された");
         }
 #endif
 
