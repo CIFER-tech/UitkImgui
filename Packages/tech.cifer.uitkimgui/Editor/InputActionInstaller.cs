@@ -41,9 +41,10 @@ namespace UitkImgui.Editor
 
             if (AddMissingActions(editedActions))
             {
-                // Packages/ の下などは、書き換えられない
+                // Packages/ の下などは、書き換えられない。バージョン管理がチェックアウトするまで、読み取り専用のこともある
                 var isWritableAsset = assetPath.StartsWith("Assets/", StringComparison.Ordinal)
-                    && assetPath.EndsWith("." + InputActionAsset.Extension, StringComparison.Ordinal);
+                    && assetPath.EndsWith("." + InputActionAsset.Extension, StringComparison.Ordinal)
+                    && !(File.Exists(assetPath) && new FileInfo(assetPath).IsReadOnly);
                 if (isWritableAsset)
                 {
                     File.WriteAllText(assetPath, editedActions.ToJson());
