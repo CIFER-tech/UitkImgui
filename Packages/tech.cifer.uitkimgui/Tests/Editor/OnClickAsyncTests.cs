@@ -96,7 +96,8 @@ namespace UitkImgui.Tests
 
             cancellation.Cancel();
 
-            Assert.Catch<OperationCanceledException>(() => awaiter.GetResult());
+            var exception = Assert.Catch<OperationCanceledException>(() => awaiter.GetResult());
+            Assert.AreEqual(cancellation.Token, exception.CancellationToken, "どのトークンの取り消しかが分からない");
         }
     }
 }
