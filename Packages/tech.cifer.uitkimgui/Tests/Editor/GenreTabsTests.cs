@@ -21,6 +21,20 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void RecreatingOnlyGenreDoesNotOpenList()
+        {
+            var tabs = new GenreTabs();
+            var first = new UIWindow("Camera", "Exposure", 0);
+            tabs.Add(first);
+            first.Dispose();
+            using var second = new UIWindow("Camera", "Exposure", 0);
+
+            tabs.Add(second);
+
+            Assert.AreEqual(DisplayStyle.None, tabs.Root.Q("windows").style.display.value, "作り直しで一覧が勝手に開いた");
+        }
+
+        [Test]
         public void DisposingOneOfTwoWindowsKeepsGenre()
         {
             var tabs = new GenreTabs();

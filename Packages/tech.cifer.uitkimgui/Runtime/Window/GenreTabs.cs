@@ -16,6 +16,7 @@ namespace UitkImgui
         private readonly Dictionary<string, Button> genreButtons = new();
         private readonly Dictionary<string, VisualElement> windowButtonLists = new();
         private string selectedGenreName;
+        private bool hasAddedGenre;
 
         internal VisualElement Root { get; }
 
@@ -55,7 +56,6 @@ namespace UitkImgui
 
         private VisualElement AddGenre(string genreName)
         {
-            var isFirstGenre = genreButtons.Count == 0;
             var genreButton = CreateGenreButton(genreName);
             genreColumn.Add(genreButton);
             genreButtons.Add(genreName, genreButton);
@@ -66,8 +66,10 @@ namespace UitkImgui
             windowColumn.Add(windowButtonList);
             windowButtonLists.Add(genreName, windowButtonList);
 
-            if (isFirstGenre)
+            // 作り直しでジャンルがなくなったあとは、利用者が閉じた一覧を勝手に開かないよう、自動では選ばない
+            if (!hasAddedGenre)
             {
+                hasAddedGenre = true;
                 Select(genreName);
             }
             return windowButtonList;
