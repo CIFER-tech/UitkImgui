@@ -38,6 +38,14 @@ namespace UitkImguiR3Tests
         }
 
         [Test]
+        public void ToBindableTreatsNullAsDefault()
+        {
+            ReactiveProperty<string> property = null;
+
+            Assert.DoesNotThrow(() => window.AddLabel(property));
+        }
+
+        [Test]
         public void AsObservableSendsCurrentValueAndChanges()
         {
             var value = new UiValue<int>(1);
