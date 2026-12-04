@@ -12,8 +12,8 @@ namespace UitkImgui
         private readonly IntegerField lowerField;
         private readonly IntegerField upperField;
 
-        public ReactiveProperty<int> Min { get; }
-        public ReactiveProperty<int> Max { get; }
+        public UiValue<int> Min { get; }
+        public UiValue<int> Max { get; }
 
         internal IntRangeSliderPart(Bindable<string> label, Bindable<int> min, Bindable<int> max, Vector2Int initialValue)
             : base("IntRangeSlider", label, initialValue)
@@ -24,7 +24,7 @@ namespace UitkImgui
             Min = BindProperty(min);
             Max = BindProperty(max);
 
-            Min.CombineLatest(Max, (minValue, maxValue) => (minValue, maxValue))
+            Min.AsObservable().CombineLatest(Max.AsObservable(), (minValue, maxValue) => (minValue, maxValue))
                 .Subscribe(limits =>
                 {
                     slider.lowLimit = Mathf.Min(limits.minValue, limits.maxValue);

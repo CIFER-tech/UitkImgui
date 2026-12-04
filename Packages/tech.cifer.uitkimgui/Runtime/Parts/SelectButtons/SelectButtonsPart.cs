@@ -10,7 +10,7 @@ namespace UitkImgui
 
         private readonly VisualElement row;
 
-        public ReactiveProperty<IReadOnlyList<string>> Options { get; }
+        public UiValue<IReadOnlyList<string>> Options { get; }
 
         internal SelectButtonsPart(Bindable<string> label, Bindable<IReadOnlyList<string>> options, int initialIndex)
             : base("SelectButtons", label, initialIndex)
@@ -25,7 +25,7 @@ namespace UitkImgui
                 })
                 .AddTo(Disposables);
             Value.Subscribe(_ => ShowSelection()).AddTo(Disposables);
-            BindCurrent(Value.CombineLatest(Options, (index, names) => OptionNames.At(names, index)));
+            BindCurrent(Value.AsObservable().CombineLatest(Options.AsObservable(), (index, names) => OptionNames.At(names, index)));
         }
 
         private void Rebuild(IReadOnlyList<string> names)

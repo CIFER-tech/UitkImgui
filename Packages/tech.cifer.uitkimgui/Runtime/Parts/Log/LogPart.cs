@@ -10,7 +10,7 @@ namespace UitkImgui
         private readonly ScrollView scroll;
         private bool isScrollPending;
 
-        public ReactiveProperty<int> MaxLines { get; }
+        public UiValue<int> MaxLines { get; }
 
         // 0 以下を指定されても、行が際限なく増えないよう 1 行は残す
         private int EffectiveMaxLines => Math.Max(MaxLines.Value, 1);

@@ -21,8 +21,8 @@ namespace UitkImgui
         private bool isScrubbing;
         private int pressedPointerId;
 
-        public ReactiveProperty<float> Duration { get; }
-        public ReactiveProperty<float> FrameRate { get; }
+        public UiValue<float> Duration { get; }
+        public UiValue<float> FrameRate { get; }
         public ReactiveProperty<bool> IsPlaying { get; } = new(false);
         public ReactiveProperty<bool> IsLooping { get; } = new(false);
         public ReactiveProperty<float> Speed { get; } = new(1f);

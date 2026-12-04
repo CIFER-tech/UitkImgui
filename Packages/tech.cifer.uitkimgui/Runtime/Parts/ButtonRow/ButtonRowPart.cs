@@ -9,7 +9,7 @@ namespace UitkImgui
         private readonly Subject<int> clickSubject = new();
         private readonly VisualElement row;
 
-        public ReactiveProperty<IReadOnlyList<string>> Options { get; }
+        public UiValue<IReadOnlyList<string>> Options { get; }
         public Observable<int> OnClick => clickSubject;
 
         internal ButtonRowPart(Bindable<IReadOnlyList<string>> options) : base("ButtonRow", string.Empty)

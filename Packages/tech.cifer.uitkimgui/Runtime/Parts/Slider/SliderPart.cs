@@ -7,8 +7,8 @@ namespace UitkImgui
 {
     public sealed class SliderPart : ValuePart<float, string>
     {
-        public ReactiveProperty<float> Min { get; }
-        public ReactiveProperty<float> Max { get; }
+        public UiValue<float> Min { get; }
+        public UiValue<float> Max { get; }
 
         internal SliderPart(Bindable<string> label, Bindable<float> min, Bindable<float> max, float initialValue)
             : base("Slider", label, initialValue)
@@ -18,7 +18,7 @@ namespace UitkImgui
             Max = BindProperty(max);
 
             // 範囲を変えると UI が値を丸めるので、範囲のあとで値を入れ直す
-            Min.CombineLatest(Max, (minValue, maxValue) => (minValue, maxValue))
+            Min.AsObservable().CombineLatest(Max.AsObservable(), (minValue, maxValue) => (minValue, maxValue))
                 .Subscribe(range =>
                 {
                     // Min と Max を順に変える途中で逆になっても、範囲の端が入れ替わるだけにする

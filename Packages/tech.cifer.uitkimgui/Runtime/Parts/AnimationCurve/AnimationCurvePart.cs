@@ -30,7 +30,7 @@ namespace UitkImgui
             Value.Subscribe(_ => Refresh()).AddTo(Disposables);
 
             // 開いた編集パネルは Root の外にあり、Visible と Interactable が掛かる対象から外れるので、閉じる
-            Visible.CombineLatest(Interactable, (isVisible, isInteractable) => isVisible && isInteractable)
+            Visible.AsObservable().CombineLatest(Interactable.AsObservable(), (isVisible, isInteractable) => isVisible && isInteractable)
                 .Subscribe(isAvailable =>
                 {
                     if (!isAvailable)

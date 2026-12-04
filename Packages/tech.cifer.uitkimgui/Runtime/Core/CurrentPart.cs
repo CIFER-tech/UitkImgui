@@ -7,7 +7,7 @@ namespace UitkImgui
     {
         private readonly LazyCurrent<TCurrent> current = new();
 
-        public ReadOnlyReactiveProperty<TCurrent> Current => current;
+        public ReadOnlyUiValue<TCurrent> Current => current;
 
         private protected CurrentPart(string uxmlName, Bindable<string> label) : base(uxmlName, label)
         {
@@ -19,14 +19,19 @@ namespace UitkImgui
             current.Set(value);
         }
 
-        // 整形で確保しない Observable 用。整形が要るものは、format を取る方を使う
-        protected void BindCurrent(Observable<TCurrent> source)
+        // 整形で確保しない値用。整形が要るものは、format を取る方を使う
+        private protected void BindCurrent(ReadOnlyUiValue<TCurrent> source)
+        {
+            Disposables.Add(source.Subscribe(SetCurrent));
+        }
+
+        private protected void BindCurrent(Observable<TCurrent> source)
         {
             source.Subscribe(SetCurrent).AddTo(Disposables);
         }
 
         // triggers は、format の結果が変わるかもしれない合図。購読と読み取りがないあいだは、format を呼ばない
-        protected void BindCurrent(Func<TCurrent> format, params Observable<Unit>[] triggers)
+        private protected void BindCurrent(Func<TCurrent> format, params Observable<Unit>[] triggers)
         {
             current.BindFormat(format);
             foreach (var trigger in triggers)

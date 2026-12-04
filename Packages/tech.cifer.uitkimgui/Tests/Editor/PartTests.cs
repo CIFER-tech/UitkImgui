@@ -24,12 +24,12 @@ namespace UitkImgui.Tests
         [Test]
         public void LabelTextChangeUpdatesCurrent()
         {
-            var text = new ReactiveProperty<string>("before");
+            var text = new UiValue<string>("before");
             var label = window.AddLabel(text);
 
             text.Value = "after";
 
-            Assert.AreEqual("after", label.Current.CurrentValue);
+            Assert.AreEqual("after", label.Current.Value);
             Assert.AreEqual("after", label.Root.Q<Label>("label").text);
         }
 
@@ -38,9 +38,9 @@ namespace UitkImgui.Tests
         {
             var toggle = window.AddToggle("Flag");
 
-            Assert.AreEqual("OFF", toggle.Current.CurrentValue);
+            Assert.AreEqual("OFF", toggle.Current.Value);
             toggle.Value.Value = true;
-            Assert.AreEqual("ON", toggle.Current.CurrentValue);
+            Assert.AreEqual("ON", toggle.Current.Value);
         }
 
         [Test]
@@ -51,7 +51,7 @@ namespace UitkImgui.Tests
             slider.Value.Value = 25f;
 
             Assert.AreEqual(25f, slider.Root.Q<Slider>("input").value, "Value が UI に反映されない");
-            Assert.AreEqual("25", slider.Current.CurrentValue);
+            Assert.AreEqual("25", slider.Current.Value);
         }
 
         [Test]
@@ -62,13 +62,13 @@ namespace UitkImgui.Tests
             slider.Value.Value = 100f;
 
             Assert.AreEqual(10f, slider.Value.Value);
-            Assert.AreEqual("10", slider.Current.CurrentValue);
+            Assert.AreEqual("10", slider.Current.Value);
         }
 
         [Test]
         public void SliderMaxCanChangeLater()
         {
-            var max = new ReactiveProperty<float>(10f);
+            var max = new UiValue<float>(10f);
             var slider = window.AddSlider("Value", 0f, max, 5f);
 
             max.Value = 200f;
@@ -91,18 +91,18 @@ namespace UitkImgui.Tests
 
             dropdown.Value.Value = 1;
 
-            Assert.AreEqual("OptionB", dropdown.Current.CurrentValue);
+            Assert.AreEqual("OptionB", dropdown.Current.Value);
         }
 
         [Test]
         public void DropdownOptionChangeUpdatesCurrent()
         {
-            var options = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B" });
+            var options = new UiValue<IReadOnlyList<string>>(new[] { "A", "B" });
             var dropdown = window.AddDropdown("Mode", options, 1);
 
             options.Value = new[] { "A", "Renamed" };
 
-            Assert.AreEqual("Renamed", dropdown.Current.CurrentValue);
+            Assert.AreEqual("Renamed", dropdown.Current.Value);
         }
 
         [Test]
@@ -112,7 +112,7 @@ namespace UitkImgui.Tests
 
             buttons.Value.Value = 2;
 
-            Assert.AreEqual("C", buttons.Current.CurrentValue);
+            Assert.AreEqual("C", buttons.Current.Value);
         }
 
         [Test]
@@ -122,7 +122,7 @@ namespace UitkImgui.Tests
 
             buttons.Value.Value = new[] { 0, 2 };
 
-            CollectionAssert.AreEqual(new[] { "A", "C" }, buttons.Current.CurrentValue);
+            CollectionAssert.AreEqual(new[] { "A", "C" }, buttons.Current.Value);
         }
 
         [Test]
@@ -132,13 +132,13 @@ namespace UitkImgui.Tests
 
             toggles.Values[1].Value = true;
 
-            CollectionAssert.AreEqual(new[] { "B" }, toggles.Current.CurrentValue);
+            CollectionAssert.AreEqual(new[] { "B" }, toggles.Current.Value);
         }
 
         [Test]
         public void MultiToggleValuesShrinkWhenOptionsShrink()
         {
-            var names = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B", "C" });
+            var names = new UiValue<IReadOnlyList<string>>(new[] { "A", "B", "C" });
             var toggles = window.AddMultiToggle("Flags", names);
 
             names.Value = new[] { "A" };
@@ -151,7 +151,7 @@ namespace UitkImgui.Tests
         {
             var radio = window.AddRadio("Mode", new[] { "A", "B" }, 1);
 
-            Assert.AreEqual("B", radio.Current.CurrentValue);
+            Assert.AreEqual("B", radio.Current.Value);
         }
 
         [Test]
@@ -161,7 +161,7 @@ namespace UitkImgui.Tests
 
             dropdown.Value.Value = new[] { 1 };
 
-            CollectionAssert.AreEqual(new[] { "B" }, dropdown.Current.CurrentValue);
+            CollectionAssert.AreEqual(new[] { "B" }, dropdown.Current.Value);
         }
 
         [Test]
@@ -259,39 +259,39 @@ namespace UitkImgui.Tests
         [Test]
         public void MultiSelectButtonsDeselectsRemovedIndicesWhenOptionsShrink()
         {
-            var names = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B", "C" });
+            var names = new UiValue<IReadOnlyList<string>>(new[] { "A", "B", "C" });
             var buttons = window.AddMultiSelectButtons("Mode", names);
             buttons.Value.Value = new[] { 0, 2 };
 
             names.Value = new[] { "A", "B" };
 
             CollectionAssert.AreEqual(new[] { 0 }, buttons.Value.Value);
-            CollectionAssert.AreEqual(new[] { "A" }, buttons.Current.CurrentValue);
+            CollectionAssert.AreEqual(new[] { "A" }, buttons.Current.Value);
         }
 
         [Test]
         public void MultiSelectButtonsKeepsSelectionWhileOptionsEmpty()
         {
-            var names = new ReactiveProperty<IReadOnlyList<string>>(new string[0]);
+            var names = new UiValue<IReadOnlyList<string>>(new string[0]);
             var buttons = window.AddMultiSelectButtons("Mode", names);
             buttons.Value.Value = new[] { 1 };
 
             names.Value = new[] { "A", "B", "C" };
 
             CollectionAssert.AreEqual(new[] { 1 }, buttons.Value.Value, "選択肢が入る前に選択が消えている");
-            CollectionAssert.AreEqual(new[] { "B" }, buttons.Current.CurrentValue);
+            CollectionAssert.AreEqual(new[] { "B" }, buttons.Current.Value);
         }
 
         [Test]
         public void DropdownValueClampsToLastIndexWhenOptionsShrink()
         {
-            var options = new ReactiveProperty<IReadOnlyList<string>>(new[] { "A", "B", "C" });
+            var options = new UiValue<IReadOnlyList<string>>(new[] { "A", "B", "C" });
             var dropdown = window.AddDropdown("Mode", options, 2);
 
             options.Value = new[] { "A", "B" };
 
             Assert.AreEqual(1, dropdown.Value.Value);
-            Assert.AreEqual("B", dropdown.Current.CurrentValue);
+            Assert.AreEqual("B", dropdown.Current.Value);
         }
 
         [Test]

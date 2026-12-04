@@ -8,7 +8,7 @@ namespace UitkImgui
         internal TogglePart(Bindable<string> label, bool initialValue) : base("Toggle", label, initialValue)
         {
             BindField(Root.Q<Toggle>("input"));
-            BindCurrent(Value.Select(isOn => isOn ? "ON" : "OFF"));
+            BindCurrent(Value.AsObservable().Select(isOn => isOn ? "ON" : "OFF"));
         }
     }
 }

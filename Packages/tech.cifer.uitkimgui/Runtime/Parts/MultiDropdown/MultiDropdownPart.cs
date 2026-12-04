@@ -13,7 +13,7 @@ namespace UitkImgui
         private readonly Button header;
         private readonly AnchoredOverlay listOverlay;
 
-        public ReactiveProperty<IReadOnlyList<string>> Options { get; }
+        public UiValue<IReadOnlyList<string>> Options { get; }
 
         internal MultiDropdownPart(Bindable<string> label, Bindable<IReadOnlyList<string>> options)
             : base("MultiDropdown", label, Array.Empty<int>())
@@ -38,7 +38,7 @@ namespace UitkImgui
             Disposable.Create(listOverlay.Close).AddTo(Disposables);
 
             // 開いた一覧は Root の外にあり、Visible と Interactable が掛かる対象から外れるので、閉じる
-            Visible.CombineLatest(Interactable, (isVisible, isInteractable) => isVisible && isInteractable)
+            Visible.AsObservable().CombineLatest(Interactable.AsObservable(), (isVisible, isInteractable) => isVisible && isInteractable)
                 .Subscribe(isAvailable =>
                 {
                     if (!isAvailable)

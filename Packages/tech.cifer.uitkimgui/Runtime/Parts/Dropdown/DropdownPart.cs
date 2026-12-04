@@ -6,7 +6,7 @@ namespace UitkImgui
 {
     public sealed class DropdownPart : ValuePart<int, string>
     {
-        public ReactiveProperty<IReadOnlyList<string>> Options { get; }
+        public UiValue<IReadOnlyList<string>> Options { get; }
 
         internal DropdownPart(Bindable<string> label, Bindable<IReadOnlyList<string>> options, int initialIndex)
             : base("Dropdown", label, initialIndex)
@@ -24,7 +24,7 @@ namespace UitkImgui
                 .AddTo(Disposables);
             Value.Subscribe(_ => ShowSelection(dropdown)).AddTo(Disposables);
             dropdown.RegisterValueChangedCallback(_ => Value.Value = dropdown.index);
-            BindCurrent(Value.CombineLatest(Options, (index, names) => OptionNames.At(names, index)));
+            BindCurrent(Value.AsObservable().CombineLatest(Options.AsObservable(), (index, names) => OptionNames.At(names, index)));
         }
 
         private void ShowSelection(DropdownField dropdown)

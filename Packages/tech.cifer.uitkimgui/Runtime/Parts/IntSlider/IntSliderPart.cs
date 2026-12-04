@@ -6,8 +6,8 @@ namespace UitkImgui
 {
     public sealed class IntSliderPart : ValuePart<int, string>
     {
-        public ReactiveProperty<int> Min { get; }
-        public ReactiveProperty<int> Max { get; }
+        public UiValue<int> Min { get; }
+        public UiValue<int> Max { get; }
 
         internal IntSliderPart(Bindable<string> label, Bindable<int> min, Bindable<int> max, int initialValue)
             : base("IntSlider", label, initialValue)
@@ -16,7 +16,7 @@ namespace UitkImgui
             Min = BindProperty(min);
             Max = BindProperty(max);
 
-            Min.CombineLatest(Max, (minValue, maxValue) => (minValue, maxValue))
+            Min.AsObservable().CombineLatest(Max.AsObservable(), (minValue, maxValue) => (minValue, maxValue))
                 .Subscribe(range =>
                 {
                     // Min と Max を順に変える途中で逆になっても、範囲の端が入れ替わるだけにする

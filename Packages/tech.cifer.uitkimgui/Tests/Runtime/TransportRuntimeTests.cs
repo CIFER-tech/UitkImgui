@@ -87,7 +87,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator OnSeekIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
         {
-            var duration = new ReactiveProperty<float>(10f);
+            var duration = new UiValue<float>(10f);
             var window = UI.AddWindow("Transport", "Window");
             var transport = window.AddTransport(duration, 30f, 8f);
             var seeks = new List<float>();

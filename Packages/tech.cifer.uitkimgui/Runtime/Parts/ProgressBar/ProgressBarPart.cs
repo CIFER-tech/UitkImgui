@@ -6,8 +6,8 @@ namespace UitkImgui
 {
     public sealed class ProgressBarPart : ValuePart<float, string>
     {
-        public ReactiveProperty<float> Min { get; }
-        public ReactiveProperty<float> Max { get; }
+        public UiValue<float> Min { get; }
+        public UiValue<float> Max { get; }
 
         internal ProgressBarPart(Bindable<string> label, Bindable<float> min, Bindable<float> max, float initialValue)
             : base("ProgressBar", label, initialValue)
@@ -16,7 +16,7 @@ namespace UitkImgui
             Min = BindProperty(min);
             Max = BindProperty(max);
 
-            Value.CombineLatest(Min, Max, (value, minValue, maxValue) => (value, minValue, maxValue))
+            Value.AsObservable().CombineLatest(Min.AsObservable(), Max.AsObservable(), (value, minValue, maxValue) => (value, minValue, maxValue))
                 .Subscribe(state =>
                 {
                     // Min と Max を順に変える途中で逆になっても、範囲の端が入れ替わるだけにする

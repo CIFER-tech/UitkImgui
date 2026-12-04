@@ -19,6 +19,15 @@ namespace UitkImgui
             items.Add(item);
         }
 
+        internal void Clear()
+        {
+            foreach (var item in items)
+            {
+                item.Dispose();
+            }
+            items.Clear();
+        }
+
         public void Dispose()
         {
             if (isDisposed)
@@ -26,11 +35,7 @@ namespace UitkImgui
                 return;
             }
             isDisposed = true;
-            foreach (var item in items)
-            {
-                item.Dispose();
-            }
-            items.Clear();
+            Clear();
         }
     }
 }

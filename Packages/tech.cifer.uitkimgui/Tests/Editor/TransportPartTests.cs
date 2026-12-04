@@ -48,7 +48,7 @@ namespace UitkImgui.Tests
         [Test]
         public void ShrinkingDurationPullsValueBack()
         {
-            var duration = new ReactiveProperty<float>(10f);
+            var duration = new UiValue<float>(10f);
             var transport = window.AddTransport(duration, 30f, 8f);
 
             duration.Value = 5f;
@@ -82,7 +82,7 @@ namespace UitkImgui.Tests
         {
             var transport = window.AddTransport(10f, 30f, 1.5f);
 
-            Assert.AreEqual("00:00:01:15 / 00:00:10:00", transport.Current.CurrentValue);
+            Assert.AreEqual("00:00:01:15 / 00:00:10:00", transport.Current.Value);
         }
 
         [Test]

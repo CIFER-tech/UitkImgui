@@ -31,7 +31,7 @@ namespace UitkImgui
         private readonly Label originLabel;
         private readonly FloatField timeField;
         private readonly FloatField valueField;
-        private readonly ReactiveProperty<AnimationCurve> curveProperty;
+        private readonly UiValue<AnimationCurve> curveProperty;
         private readonly AnchoredOverlay overlay;
         private int selectedIndex = -1;
         private int activePointerId = -1;
@@ -49,7 +49,7 @@ namespace UitkImgui
             VisualElement canvas,
             FloatField timeField,
             FloatField valueField,
-            ReactiveProperty<AnimationCurve> curveProperty,
+            UiValue<AnimationCurve> curveProperty,
             AnchoredOverlay overlay)
         {
             this.canvas = canvas;

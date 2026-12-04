@@ -12,7 +12,7 @@ namespace UitkImgui
         private readonly CompositeDisposable itemSubscriptions = new();
         private bool isRebuilding;
 
-        public ReactiveProperty<IReadOnlyList<string>> Options { get; }
+        public UiValue<IReadOnlyList<string>> Options { get; }
         public IReadOnlyList<ReactiveProperty<bool>> Values => values;
 
         internal MultiTogglePart(Bindable<string> label, Bindable<IReadOnlyList<string>> options)

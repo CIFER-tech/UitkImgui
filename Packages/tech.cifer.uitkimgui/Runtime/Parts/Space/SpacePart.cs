@@ -5,7 +5,7 @@ namespace UitkImgui
 {
     public sealed class SpacePart : UIPart
     {
-        public ReactiveProperty<float> Height { get; }
+        public UiValue<float> Height { get; }
 
         internal SpacePart(Bindable<float> height) : base("Space", string.Empty)
         {

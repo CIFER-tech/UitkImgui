@@ -24,7 +24,7 @@ namespace UitkImgui.Tests
         [Test]
         public void SpaceHeightCanChangeLater()
         {
-            var height = new ReactiveProperty<float>(8f);
+            var height = new UiValue<float>(8f);
             var space = window.AddSpace(height);
 
             height.Value = 20f;
@@ -61,7 +61,7 @@ namespace UitkImgui.Tests
 
             field.Value.Value = 42;
 
-            Assert.AreEqual("42", field.Current.CurrentValue);
+            Assert.AreEqual("42", field.Current.Value);
         }
 
         [Test]
@@ -69,7 +69,7 @@ namespace UitkImgui.Tests
         {
             var field = window.AddVector3("Pos", new Vector3(1f, 2f, 3f));
 
-            Assert.AreEqual("(1, 2, 3)", field.Current.CurrentValue);
+            Assert.AreEqual("(1, 2, 3)", field.Current.Value);
         }
 
         [Test]
@@ -77,7 +77,7 @@ namespace UitkImgui.Tests
         {
             var color = window.AddColor("Tint", Color.red);
 
-            Assert.AreEqual("#FF0000FF", color.Current.CurrentValue);
+            Assert.AreEqual("#FF0000FF", color.Current.Value);
         }
 
         [Test]
@@ -95,7 +95,7 @@ namespace UitkImgui.Tests
         {
             var range = window.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
 
-            Assert.AreEqual("2 - 8", range.Current.CurrentValue);
+            Assert.AreEqual("2 - 8", range.Current.Value);
         }
 
         [Test]
@@ -103,7 +103,7 @@ namespace UitkImgui.Tests
         {
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
 
-            Assert.AreEqual("2 - 8", range.Current.CurrentValue);
+            Assert.AreEqual("2 - 8", range.Current.Value);
         }
 
         [Test]
@@ -119,8 +119,8 @@ namespace UitkImgui.Tests
         [Test]
         public void IntRangeSliderReclampsValueWhenMinOrMaxChanges()
         {
-            var min = new ReactiveProperty<int>(0);
-            var max = new ReactiveProperty<int>(10);
+            var min = new UiValue<int>(0);
+            var max = new UiValue<int>(10);
             var range = window.AddIntRangeSlider("Range", min, max, new Vector2Int(2, 8));
 
             max.Value = 5;
@@ -171,7 +171,7 @@ namespace UitkImgui.Tests
         {
             var bar = window.AddProgressBar("Load", 0f, 200f, 50f);
 
-            Assert.AreEqual("25%", bar.Current.CurrentValue);
+            Assert.AreEqual("25%", bar.Current.Value);
         }
 
         [Test]
@@ -185,7 +185,7 @@ namespace UitkImgui.Tests
 
             var scroll = log.Root.Q<ScrollView>("scroll");
             Assert.AreEqual(2, scroll.contentContainer.childCount, "行数が最大行数を超えた");
-            Assert.AreEqual("c", log.Current.CurrentValue);
+            Assert.AreEqual("c", log.Current.Value);
             Assert.AreEqual("c", ((Label)scroll.contentContainer[1]).text, "最新の行が末尾にない");
         }
 
@@ -195,7 +195,7 @@ namespace UitkImgui.Tests
             var texture = new Texture2D(1, 1) { name = "Sample" };
             var image = window.AddImage("Preview", texture);
 
-            Assert.AreEqual("Sample", image.Current.CurrentValue);
+            Assert.AreEqual("Sample", image.Current.Value);
             Object.DestroyImmediate(texture);
         }
     }

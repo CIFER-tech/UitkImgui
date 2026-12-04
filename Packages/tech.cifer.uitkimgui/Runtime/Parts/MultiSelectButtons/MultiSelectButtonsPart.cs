@@ -11,7 +11,7 @@ namespace UitkImgui
 
         private readonly VisualElement row;
 
-        public ReactiveProperty<IReadOnlyList<string>> Options { get; }
+        public UiValue<IReadOnlyList<string>> Options { get; }
 
         internal MultiSelectButtonsPart(Bindable<string> label, Bindable<IReadOnlyList<string>> options)
             : base("MultiSelectButtons", label, Array.Empty<int>())
