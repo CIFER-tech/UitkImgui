@@ -187,6 +187,16 @@
     background-color: var(--uitkimgui-bg-button-pressed);
 }
 
+/* ボタンの文字が切り替わっても幅が変わらないよう、状態の文字と等分する */
+.uitkimgui-window .unity-button.uitkimgui-start-stop__button,
+.uitkimgui-window .uitkimgui-start-stop__status {
+    flex-basis: 0;
+}
+
+.uitkimgui-start-stop__status {
+    margin-left: 4px;
+}
+
 .uitkimgui-part__row {
     flex-direction: row;
     flex-grow: 1;

@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="part" class="uitkimgui-part">
+        <ui:Button name="button" class="uitkimgui-part__button uitkimgui-start-stop__button" />
+        <ui:Label name="status" class="uitkimgui-part__text uitkimgui-start-stop__status" />
+    </ui:VisualElement>
+</ui:UXML>

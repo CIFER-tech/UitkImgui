@@ -145,6 +145,9 @@ public sealed class UitkImguiSample : MonoBehaviour
         var reset = window.AddButton("Reset");
         reset.OnClick.Subscribe(_ => exposure.Value.Value = 50f).AddTo(this);
 
+        var recording = window.AddStartStopButton();
+        recording.OnClick.Subscribe(_ => recording.IsActive.Value = !recording.IsActive.Value).AddTo(this);
+
         window.AddToggle("Auto").Value
             .Subscribe(isOn => title.Value = isOn ? "Exposure (auto)" : "Exposure")
             .AddTo(this);

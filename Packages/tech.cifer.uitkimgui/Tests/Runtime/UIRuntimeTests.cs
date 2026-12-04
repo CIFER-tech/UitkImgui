@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
+using R3;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -531,6 +532,26 @@ namespace UitkImgui.Tests
         private static void AssertHasWidth(VisualElement element, string name)
         {
             Assert.Greater(element.layout.width, 8f, name + " の幅がつぶれている");
+        }
+
+        [UnityTest]
+        public IEnumerator StartStopButtonClickDoesNotChangeIsActive()
+        {
+            var window = UI.AddWindow("StartStop", "Window");
+            var part = window.AddStartStopButton();
+            var clickCount = 0;
+            part.OnClick.Subscribe(_ => clickCount++);
+            yield return null;
+
+            var button = part.Root.Q<Button>("button");
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = button;
+                button.SendEvent(submit);
+            }
+
+            Assert.AreEqual(1, clickCount, "押下が通知されない");
+            Assert.IsFalse(part.IsActive.Value, "押しただけで動作中になった");
         }
 
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice

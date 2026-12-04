@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using R3;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui.Tests
@@ -103,6 +104,43 @@ namespace UitkImgui.Tests
             options.Value = new[] { "A", "Renamed" };
 
             Assert.AreEqual("Renamed", dropdown.Current.CurrentValue);
+        }
+
+        [Test]
+        public void StartStopButtonShowsActiveTexts()
+        {
+            var part = window.AddStartStopButton();
+            var button = part.Root.Q<Button>("button");
+            var status = part.Root.Q<Label>("status");
+
+            part.IsActive.Value = true;
+
+            Assert.AreEqual("Stop", button.text);
+            Assert.AreEqual("Recording", status.text);
+            Assert.AreEqual(Color.red, status.style.color.value);
+        }
+
+        [Test]
+        public void StartStopButtonReflectsTextChangeWhileActive()
+        {
+            var part = window.AddStartStopButton();
+            part.IsActive.Value = true;
+
+            part.StopText.Value = "End";
+
+            Assert.AreEqual("End", part.Root.Q<Button>("button").text);
+        }
+
+        [Test]
+        public void StartStopButtonReturnsToStylesheetColorWhenInactive()
+        {
+            var part = window.AddStartStopButton();
+            part.IsActive.Value = true;
+
+            part.IsActive.Value = false;
+
+            Assert.AreEqual("Stopped", part.Current.CurrentValue);
+            Assert.AreEqual(StyleKeyword.Null, part.Root.Q<Label>("status").style.color.keyword);
         }
 
         [Test]
