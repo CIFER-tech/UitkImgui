@@ -458,8 +458,8 @@
 }
 
 .uitkimgui-transport__speed {
-    flex-grow: 1;
-    flex-shrink: 1;
-    min-width: 48px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 56px;
     margin: 0 2px 0 4px;
 }

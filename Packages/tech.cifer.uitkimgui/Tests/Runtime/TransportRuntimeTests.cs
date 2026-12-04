@@ -203,6 +203,27 @@ namespace UitkImgui.Tests
             Assert.AreEqual(9f, seekSlider.value, "離したあと、つまみが時刻に合わない");
         }
 
+        [UnityTest]
+        public IEnumerator SpeedDropdownKeepsWidthAndShowsLongestNameWhenWindowIsWidened()
+        {
+            var transport = CreateTransport(out _);
+            var window = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q(className: "uitkimgui-window");
+            transport.Speed.Value = 0.25f;
+            yield return null;
+            yield return null;
+            var speed = transport.Root.Q<DropdownField>("speed");
+            var narrowWidth = speed.layout.width;
+
+            window.style.width = 600f;
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(narrowWidth, speed.layout.width, "窓を広げると、速度の欄の幅が変わる");
+            var text = speed.Q<TextElement>(className: DropdownField.textUssClassName);
+            var textWidth = text.MeasureTextSize(text.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+            Assert.LessOrEqual(textWidth, text.contentRect.width, "一番長い速度の名前が切れる");
+        }
+
         private static TransportPart CreateTransport(out List<float> seeks, float initialTime = 0f)
         {
             var window = UI.AddWindow("Transport", "Window");
