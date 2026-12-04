@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using R3;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -45,6 +44,7 @@ namespace UitkImgui
             }
 
             StatusBar.Tick(DateTime.Now, Time.realtimeSinceStartupAsDouble, Time.unscaledDeltaTime);
+            stateStore?.Tick(Time.realtimeSinceStartupAsDouble);
         }
 
         private void OnDisable()

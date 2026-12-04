@@ -1,4 +1,3 @@
-using R3;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -20,7 +19,7 @@ namespace UitkImgui
         public static StatusBar StatusBar => GetRoot().StatusBar;
 
         // UIRoot を作る前に設定した値を、作ったときに反映するため、UIRoot とは別に持つ
-        public static ReactiveProperty<bool> IsVisible { get; } = new(true);
+        public static UiValue<bool> IsVisible { get; } = new(true);
 
         // 利用側が、キーの変更やゲームパッドの追加を、Input System の割り当てとして行えるよう、InputAction のまま公開する
         public static InputAction ToggleAction { get; } = new("UitkImgui.Toggle", InputActionType.Button, "<Keyboard>/tab");
@@ -59,6 +58,8 @@ namespace UitkImgui
         private static void ResetStatics()
         {
             root = null;
+            // 前の再生で登録した購読先は、破棄されているので、通知しない
+            IsVisible.Dispose();
             IsVisible.Value = true;
             ResetAction(ToggleAction);
             ResetAction(CurveZoomAction);
