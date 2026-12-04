@@ -1,0 +1,247 @@
+/*
+ * 上の帯だけの規則。パーツの塗り直しは、窓と共通の .uitkimgui-surface (Window.uss、Controls.uss) が受け持ち、
+ * ここでは、どのパーツも 1 行の高さに収めて横に並べる
+ */
+
+.uitkimgui-status-bar {
+    /* 帯の高さいっぱいに見えないよう、帯の中のボタンや入力欄は、上下に 2px ずつ空く高さにする。帯から開く重なりは窓と同じ高さ */
+    --uitkimgui-row-height: 14px;
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: var(--uitkimgui-band-size);
+    flex-direction: row;
+    align-items: center;
+    padding: 0 8px;
+    background-color: var(--uitkimgui-bg-band);
+    font-size: var(--uitkimgui-font-size);
+}
+
+.uitkimgui-status-bar .uitkimgui-part {
+    flex-direction: row;
+    align-items: center;
+    min-height: 0;
+    max-height: var(--uitkimgui-band-size);
+    margin: 0 12px 0 0;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__text {
+    flex-grow: 0;
+    white-space: nowrap;
+    color: var(--uitkimgui-text-dim);
+}
+
+/*
+ * 値が変わって文字の幅が変わっても (FPS の桁数など) 右の要素が動かないよう、幅を決め打ちする。文字の大きさ 11px が前提。
+ * min-width にして、桁が増えたとき (100 時間以上の起動、1000 FPS 以上) は、はみ出さずに広がるようにする
+ */
+.uitkimgui-status-bar .uitkimgui-status-bar__clock {
+    min-width: 50px;
+}
+
+.uitkimgui-status-bar .uitkimgui-status-bar__uptime {
+    min-width: 68px;
+}
+
+.uitkimgui-status-bar .uitkimgui-status-bar__fps {
+    min-width: 50px;
+}
+
+/* 帯の要素は内容の幅で並べるので、窓の見出しの幅 (割合と最小幅) を打ち消す */
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__label {
+    width: auto;
+    min-width: 0;
+    margin-right: 4px;
+}
+
+/*
+ * フォントの行の高さが入力欄の内側 (12px) を超え、g や y の下が切れる。文字の枠は行の高さを保って、
+ * 上下に 2px ずつはみ出させる。見出しの文字と高さがそろい、下に伸びる部分は枠線に重ねて描かれる
+ */
+.uitkimgui-status-bar .unity-base-text-field__input,
+.uitkimgui-status-bar .unity-base-popup-field__input {
+    overflow: visible;
+}
+
+.uitkimgui-status-bar .unity-base-text-field__input .unity-text-element,
+.uitkimgui-status-bar .unity-base-popup-field__text {
+    height: 16px;
+    min-height: 16px;
+    margin-top: -2px;
+    margin-bottom: -2px;
+}
+
+/* 入力部の切り抜きを外したので、長い選択肢が矢印に重ならないよう、文字の枠で横を切る */
+.uitkimgui-status-bar .unity-base-popup-field__text {
+    overflow: hidden;
+}
+
+/* 窓では余った幅を使う入力部は、帯では余りがないので、幅を指定する */
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__input {
+    flex-grow: 0;
+    height: var(--uitkimgui-row-height);
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-text-field.uitkimgui-part__input,
+.uitkimgui-status-bar .uitkimgui-part .unity-base-popup-field.uitkimgui-part__input,
+.uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-part__input,
+.uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider.uitkimgui-part__input,
+.uitkimgui-status-bar .uitkimgui-part .unity-progress-bar.uitkimgui-part__input {
+    width: 100px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-integer-field.uitkimgui-part__input,
+.uitkimgui-status-bar .uitkimgui-part .unity-float-field.uitkimgui-part__input {
+    width: 50px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-base-slider.uitkimgui-part__input {
+    width: 140px;
+}
+
+/* ProgressBar の高さは、行より低い */
+.uitkimgui-status-bar .uitkimgui-part .unity-progress-bar.uitkimgui-part__input {
+    height: 12px;
+}
+
+.uitkimgui-status-bar .unity-composite-field .unity-composite-field__field {
+    flex-grow: 0;
+    flex-basis: auto;
+    width: 48px;
+}
+
+.uitkimgui-status-bar .uitkimgui-color__channel {
+    flex-grow: 0;
+    flex-basis: auto;
+    width: 32px;
+}
+
+.uitkimgui-status-bar .uitkimgui-image {
+    flex-grow: 0;
+    width: var(--uitkimgui-row-height);
+    height: var(--uitkimgui-row-height);
+}
+
+.uitkimgui-status-bar .uitkimgui-curve {
+    flex-grow: 0;
+    width: 60px;
+    height: var(--uitkimgui-row-height);
+}
+
+/* 帯から開く重なりは中身の幅になるので、下限を指定する。編集パネルは操作できる幅、一覧は本体のボタンの幅 */
+.uitkimgui-curve-editor.uitkimgui-overlay--outside-window {
+    min-width: 240px;
+}
+
+.uitkimgui-multidropdown__list.uitkimgui-overlay--outside-window {
+    min-width: 100px;
+}
+
+/* フォントの行の高さがボタンの高さを超え、g や y の下が切れるので、枠のない Log は帯の高さを使う */
+.uitkimgui-status-bar .uitkimgui-part.uitkimgui-log {
+    width: 200px;
+    height: var(--uitkimgui-band-size);
+}
+
+.uitkimgui-status-bar .uitkimgui-log .uitkimgui-part__input {
+    width: 100%;
+    height: var(--uitkimgui-band-size);
+}
+
+/* 最新の 1 行だけを見せる。末尾への自動スクロールは、スクロールバーの値を使うので、消さずに、見えず押せないようにする */
+.uitkimgui-status-bar .uitkimgui-log .unity-scroller {
+    width: 0;
+    min-width: 0;
+    border-width: 0;
+    visibility: hidden;
+    /* ScrollerKnob がつまみの inline style に visibility: visible を書くので、親の opacity でも消す */
+    opacity: 0;
+}
+
+/*
+ * 改行を含む行は、1 行目を見せて、2 行目以降を切る。縦中央にそろえると 1 行目の上が欠けるので、
+ * 上寄せにして、フォントの行の高さが帯より低い分の半分を上に空ける
+ */
+.uitkimgui-status-bar .uitkimgui-log__line {
+    height: var(--uitkimgui-band-size);
+    padding-top: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    -unity-text-align: upper-left;
+}
+
+.uitkimgui-status-bar .uitkimgui-part__row,
+.uitkimgui-status-bar .uitkimgui-radio {
+    flex-wrap: nowrap;
+    /* 見出しのある列は行の高さになるので、ボタンが上に寄らないようにする */
+    align-items: center;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-part__button {
+    flex-grow: 0;
+}
+
+/* 窓 (18px の枠に 12px の欄) と同じ二重の枠に見えるよう、14px の枠に合わせて欄を小さくする */
+.uitkimgui-status-bar .uitkimgui-part .unity-toggle__checkmark {
+    width: 8px;
+    height: 8px;
+}
+
+/* スライダの線とつまみは、Controls.uss が窓の行の高さ向けに px で指定しているので、帯の高さに合わせる。つまみは、窓と同じ上下 2px の空きが残る高さにして、幅も窓 (8px × 12px) と同じ比率で縮める */
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__tracker {
+    top: 5px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__input.unity-base-slider--horizontal .unity-base-slider__dragger {
+    top: 2px;
+    width: 5px;
+    height: 8px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__tracker {
+    top: 5px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__dragger {
+    top: 3px;
+}
+
+/* Controls.uss と同じく、2022.3 がつまみの inline style に top を書くので、位置は margin でずらす */
+.uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb,
+.uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb {
+    width: 5px;
+    min-width: 5px;
+    height: 8px;
+    max-height: 8px;
+    margin-top: -1px;
+}
+
+.uitkimgui-status-bar .uitkimgui-part.uitkimgui-separator {
+    width: 1px;
+    height: 12px;
+}
+
+.uitkimgui-status-bar .uitkimgui-foldout__header {
+    height: var(--uitkimgui-row-height);
+}
+
+.uitkimgui-status-bar .uitkimgui-foldout__content {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 0 0 8px;
+}
+
+.uitkimgui-status-bar .uitkimgui-transport .uitkimgui-transport__controls {
+    height: var(--uitkimgui-row-height);
+    margin-left: 4px;
+}
+
+.uitkimgui-status-bar .uitkimgui-transport .unity-base-slider.uitkimgui-part__input {
+    width: 150px;
+}
+
+.uitkimgui-status-bar .uitkimgui-transport .uitkimgui-transport__speed {
+    flex-grow: 0;
+    width: 60px;
+}

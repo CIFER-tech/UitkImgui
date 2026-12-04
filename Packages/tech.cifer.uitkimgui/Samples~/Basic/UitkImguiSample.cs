@@ -1,3 +1,4 @@
+using System.Linq;
 using Cysharp.Threading.Tasks;
 using R3;
 using UitkImgui;
@@ -29,7 +30,106 @@ public sealed class UitkImguiSample : MonoBehaviour
     private void BuildStatusBar()
     {
         // 時刻、稼働時間、FPS は組み込み。要らないものは Visible で消せる
-        UI.StatusBar.AddLabel("Sample");
+        var statusBar = UI.StatusBar;
+        var button = statusBar.AddButton("Button");
+        button.OnClick
+            .Subscribe(_ => Debug.Log("Status bar button clicked"))
+            .AddTo(this);
+        var toggle = statusBar.AddToggle("Toggle");
+        var multiDropdown = statusBar.AddMultiDropdown("Multi Dropdown", Modes);
+        var transport = statusBar.AddTransport(10f, 30f);
+        DrivePlayback(transport);
+
+        var frameLabel = statusBar.AddLabel("Sample 0");
+        var frameProgress = statusBar.AddProgressBar(string.Empty, 0f, 100f);
+        Observable.EveryUpdate()
+            .Subscribe(_ =>
+            {
+                // 隠れているあいだは、毎フレームの文字列を作らない
+                if (frameLabel.Visible.Value)
+                {
+                    frameLabel.Label.Value = $"Sample {Time.frameCount}";
+                }
+                frameProgress.Value.Value = Time.frameCount % 100;
+            })
+            .AddTo(this);
+
+        var buttonRow = statusBar.AddButtonRow(Modes);
+        var selectButtons = statusBar.AddSelectButtons("Single", Modes);
+        var multiSelectButtons = statusBar.AddMultiSelectButtons("Multi", Modes);
+        var multiToggle = statusBar.AddMultiToggle("Toggles", Modes);
+        var radio = statusBar.AddRadio("Radio", Modes);
+        var dropdown = statusBar.AddDropdown("Dropdown", Modes);
+        var textField = statusBar.AddTextField("Text", "Camera");
+        var intField = statusBar.AddIntField("Int", 1);
+        var floatField = statusBar.AddFloatField("Float", 1.5f);
+        var slider = statusBar.AddSlider("Slider", 0f, 100f, 40f);
+        var intSlider = statusBar.AddIntSlider("Int Slider", 0, 10, 3);
+        var rangeSlider = statusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+        var intRangeSlider = statusBar.AddIntRangeSlider("Int Range", 0, 10, new Vector2Int(2, 8));
+        var vector2 = statusBar.AddVector2("Vector2", new Vector2(1f, 2f));
+        var vector3 = statusBar.AddVector3("Vector3", new Vector3(1f, 2f, 3f));
+        var vector4 = statusBar.AddVector4("Vector4", new Vector4(1f, 2f, 3f, 4f));
+        var color = statusBar.AddColor("Color", Color.cyan);
+        var curve = statusBar.AddAnimationCurve("Curve", AnimationCurve.EaseInOut(0f, 0f, 1f, 1f));
+        var image = statusBar.AddImage("Image", Texture2D.whiteTexture);
+        var separator = statusBar.AddSeparator();
+        var header = statusBar.AddHeader("Header");
+        var space = statusBar.AddSpace();
+        var foldout = statusBar.AddFoldout("Foldout", isExpanded: false);
+        foldout.AddLabel("Inside");
+        var log = statusBar.AddLog(10);
+        log.Add("log");
+
+        BuildStatusBarSelector(new (string Name, UIPart Part)[]
+        {
+            ("Button", button),
+            ("Toggle", toggle),
+            ("Multi Dropdown", multiDropdown),
+            ("Transport", transport),
+            ("Frame Count", frameLabel),
+            ("Frame Progress", frameProgress),
+            ("Button Row", buttonRow),
+            ("Select Buttons", selectButtons),
+            ("Multi Select Buttons", multiSelectButtons),
+            ("Multi Toggle", multiToggle),
+            ("Radio", radio),
+            ("Dropdown", dropdown),
+            ("Text Field", textField),
+            ("Int Field", intField),
+            ("Float Field", floatField),
+            ("Slider", slider),
+            ("Int Slider", intSlider),
+            ("Range Slider", rangeSlider),
+            ("Int Range Slider", intRangeSlider),
+            ("Vector2", vector2),
+            ("Vector3", vector3),
+            ("Vector4", vector4),
+            ("Color", color),
+            ("Animation Curve", curve),
+            ("Image", image),
+            ("Separator", separator),
+            ("Header", header),
+            ("Space", space),
+            ("Foldout", foldout),
+            ("Log", log),
+        });
+    }
+
+    // 全部を出すと帯に入りきらないので、窓で選んだパーツだけを帯に出す。隠すだけなので、並び順と値は保たれる
+    private void BuildStatusBarSelector((string Name, UIPart Part)[] entries)
+    {
+        var window = UI.AddWindow("Basic", "Header Parts");
+        var selector = window.AddMultiDropdown("Parts", entries.Select(entry => entry.Name).ToArray());
+        selector.Value
+            .Subscribe(selected =>
+            {
+                for (var i = 0; i < entries.Length; i++)
+                {
+                    entries[i].Part.Visible.Value = selected.Contains(i);
+                }
+            })
+            .AddTo(this);
     }
 
     private void BuildControlsWindow()
@@ -160,8 +260,12 @@ public sealed class UitkImguiSample : MonoBehaviour
     {
         var window = UI.AddWindow("Value", "Transport");
 
-        // 時刻を進めるのは利用側。Timeline なら、ここで director.time を Value へ写し、OnSeek で director.time へ戻す
-        var transport = window.AddTransport(10f, 30f);
+        DrivePlayback(window.AddTransport(10f, 30f));
+    }
+
+    // 時刻を進めるのは利用側。Timeline なら、ここで director.time を Value へ写し、OnSeek で director.time へ戻す
+    private void DrivePlayback(TransportPart transport)
+    {
         Observable.EveryUpdate()
             .Where(_ => transport.IsPlaying.Value)
             .Subscribe(_ =>
