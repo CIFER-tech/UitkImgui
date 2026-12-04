@@ -289,22 +289,21 @@ namespace UitkImgui
             }
         }
 
-        // 位置の原点。親のない窓では (0, 0)、子窓では親の右上
-        private Vector2 Anchor()
+        private Vector2 PositionOrigin()
         {
             return parent == null ? Vector2.zero : parent.ShownPosition() + new Vector2(parent.size.x, 0f);
         }
 
         private Vector2 ShownPosition()
         {
-            return ClampedPosition(Anchor() + position);
+            return ClampedPosition(PositionOrigin() + position);
         }
 
         private void Move(Vector2 delta)
         {
-            var anchor = Anchor();
-            var moved = ClampedPosition(ClampedPosition(anchor + position) + delta);
-            position = moved - anchor;
+            var origin = PositionOrigin();
+            var moved = ClampedPosition(ClampedPosition(origin + position) + delta);
+            position = moved - origin;
             ApplyBounds();
         }
 
