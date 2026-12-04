@@ -255,6 +255,8 @@
 .uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__min-thumb,
 .uitkimgui-surface .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb {
     width: 8px;
+    /* Unity 2022.3 はつまみの inline style に width: 10px を書くので、上限でも抑える */
+    max-width: 8px;
     height: 12px;
     min-height: 0;
     max-height: 12px;
@@ -264,6 +266,11 @@
     border-width: 0;
     border-radius: 0;
     background-color: var(--uitkimgui-bg-button-active);
+}
+
+/* Unity 2022.3 は、つまみを帯の内側に置き、10px の幅で位置を決めるので、狭くした分だけ上限のつまみを帯の右端へ寄せる */
+.uitkimgui-legacy-toolkit .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb {
+    margin-left: 2px;
 }
 
 /* Unity の既定のテーマは、hover・active で色を変える (線は focus でも変える)。変えないよう、通常と同じ色を指定する */

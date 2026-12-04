@@ -87,6 +87,10 @@ namespace UitkImgui
         {
             this.documentRoot = documentRoot;
             documentRoot.pickingMode = PickingMode.Ignore;
+#if !UNITY_2023_2_OR_NEWER
+            // USS は Unity のバージョンで分けられないので、2023.2 より前の UI Toolkit に合わせる指定は、このクラスで絞る
+            documentRoot.AddToClassList("uitkimgui-legacy-toolkit");
+#endif
             // 窓だけでなく、帯やジャンルのボタンも含むルートを隠す。窓の位置や値は、そのまま残る
             visibilitySubscription = UI.IsVisible.Subscribe(ApplyVisibility);
             // 窓の USS が変数を使うので、PanelSettings のテーマが UitkImgui.tss でなくても、変数が届くようにする。

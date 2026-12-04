@@ -405,8 +405,16 @@ namespace UitkImgui.Tests
             yield return null;
 
             var bar = range.Root.Q(className: "unity-min-max-slider__dragger").worldBound;
-            Assert.AreEqual(bar.xMin, range.Root.Q(className: "unity-min-max-slider__min-thumb").worldBound.xMax, 0.5f, "下限のつまみが帯から離れた");
-            Assert.AreEqual(bar.xMax, range.Root.Q(className: "unity-min-max-slider__max-thumb").worldBound.xMin, 0.5f, "上限のつまみが帯から離れた");
+            var minThumb = range.Root.Q(className: "unity-min-max-slider__min-thumb").worldBound;
+            var maxThumb = range.Root.Q(className: "unity-min-max-slider__max-thumb").worldBound;
+#if UNITY_2023_2_OR_NEWER
+            Assert.AreEqual(bar.xMin, minThumb.xMax, 0.5f, "下限のつまみが帯から離れた");
+            Assert.AreEqual(bar.xMax, maxThumb.xMin, 0.5f, "上限のつまみが帯から離れた");
+#else
+            // 2023.2 より前は、つまみが帯の内側の両端にある
+            Assert.AreEqual(bar.xMin, minThumb.xMin, 0.5f, "下限のつまみが帯の端から離れた");
+            Assert.AreEqual(bar.xMax, maxThumb.xMax, 0.5f, "上限のつまみが帯の端から離れた");
+#endif
         }
 
         [UnityTest]
