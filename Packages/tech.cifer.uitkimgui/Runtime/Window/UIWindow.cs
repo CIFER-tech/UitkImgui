@@ -90,7 +90,7 @@ namespace UitkImgui
                 // 子窓は、親と一緒に出し入れするので、自分では閉じさせない
                 closeButton.style.display = DisplayStyle.None;
             }
-            Root.RegisterCallback<PointerDownEvent>(_ => BringToFront(), TrickleDown.TrickleDown);
+            Root.RegisterCallback<PointerDownEvent>(_ => BringToFrontOnPress(), TrickleDown.TrickleDown);
             Root.RegisterCallback<GeometryChangedEvent>(_ => ApplyBounds());
             titleLabel.AddManipulator(new PointerDragManipulator(Move, NotifyBoundsChanged));
             Root.Q("resize-handle").AddManipulator(new PointerDragManipulator(Resize, NotifyBoundsChanged));
@@ -204,6 +204,16 @@ namespace UitkImgui
             }
             window.Root.BringToFront();
             window.ArrangeChildren();
+        }
+
+        // 重なりを開いている間に押せるのは、重なりと基準の要素だけ。並べ直すと、重なりの下に敷いた板が、窓の直下から外れる
+        internal void BringToFrontOnPress()
+        {
+            if (TopWindow().HasOpenOverlay())
+            {
+                return;
+            }
+            BringToFront();
         }
 
         // 自分は動かさずに、子窓を自分のすぐ前へ並べる。開いている重なりは窓の中にあるので、その間は、子窓を後ろへ置く。
