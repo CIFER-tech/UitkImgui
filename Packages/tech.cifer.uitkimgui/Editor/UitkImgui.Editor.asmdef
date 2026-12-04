@@ -2,7 +2,8 @@
   "name": "UitkImgui.Editor",
   "rootNamespace": "UitkImgui.Editor",
   "references": [
-    "UitkImgui.Runtime"
+    "UitkImgui.Runtime",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [
     "Editor"

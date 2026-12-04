@@ -33,6 +33,8 @@ namespace UitkImgui
         private readonly FloatField valueField;
         private readonly ReactiveProperty<AnimationCurve> curveProperty;
         private readonly AnchoredOverlay overlay;
+        private readonly InputAction zoomAction;
+        private readonly InputAction panAction;
         private int selectedIndex = -1;
         private int activePointerId = -1;
         private bool isDraggingKey;
@@ -70,9 +72,17 @@ namespace UitkImgui
             canvas.RegisterCallback<PointerCaptureOutEvent>(OnPointerCaptureOut);
 
             overlay.Closed += ReleaseInteraction;
-            UI.CurveZoomAction.performed += OnZoomPerformed;
-            UI.CurvePanAction.performed += OnPanPerformed;
-            UI.CurvePanAction.canceled += OnPanCanceled;
+            zoomAction = UI.CurveZoomAction;
+            if (zoomAction != null)
+            {
+                zoomAction.performed += OnZoomPerformed;
+            }
+            panAction = UI.CurvePanAction;
+            if (panAction != null)
+            {
+                panAction.performed += OnPanPerformed;
+                panAction.canceled += OnPanCanceled;
+            }
 
             timeField.AddManipulator(NumberDragManipulator.ForFloat(timeField));
             valueField.AddManipulator(NumberDragManipulator.ForFloat(valueField));
@@ -83,9 +93,15 @@ namespace UitkImgui
 
         public void Dispose()
         {
-            UI.CurveZoomAction.performed -= OnZoomPerformed;
-            UI.CurvePanAction.performed -= OnPanPerformed;
-            UI.CurvePanAction.canceled -= OnPanCanceled;
+            if (zoomAction != null)
+            {
+                zoomAction.performed -= OnZoomPerformed;
+            }
+            if (panAction != null)
+            {
+                panAction.performed -= OnPanPerformed;
+                panAction.canceled -= OnPanCanceled;
+            }
             overlay.Closed -= ReleaseInteraction;
 
             // canceled の購読は、もう外れているので、パンの途中のキャプチャは、ここで解放する
