@@ -47,7 +47,6 @@ namespace UitkImgui
         internal VisualElement Root { get; }
         internal VisualElement Content { get; }
 
-        // 破棄されたことを、窓を持つ側へ知らせる
         internal event Action<UIWindow> Disposed;
 
         internal UIWindow(string genreName, string windowName, int index)
@@ -255,7 +254,6 @@ namespace UitkImgui
             Root.style.top = shownPosition.y;
             Root.style.width = size.x;
             Root.style.height = size.y;
-            // 親が動いたり大きさが変わったりしたら、子窓も付いて動く
             foreach (var child in children)
             {
                 child.ApplyBounds();
