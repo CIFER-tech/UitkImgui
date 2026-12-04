@@ -43,7 +43,14 @@ namespace UitkImgui
             // window が破棄されると IsVisible が完了するので、そのとき購読を終え、タブのボタンも外す
             window.IsVisible.Subscribe(
                 isVisible => windowButton.EnableInClassList(ShownClass, isVisible),
-                _ => windowButton.RemoveFromHierarchy());
+                _ =>
+                {
+                    windowButton.RemoveFromHierarchy();
+                    if (windowButtonList.childCount == 0)
+                    {
+                        RemoveGenre(window.GenreName);
+                    }
+                });
         }
 
         private VisualElement AddGenre(string genreName)
@@ -64,6 +71,18 @@ namespace UitkImgui
                 Select(genreName);
             }
             return windowButtonList;
+        }
+
+        private void RemoveGenre(string genreName)
+        {
+            if (genreName == selectedGenreName)
+            {
+                Select(genreName);
+            }
+            genreButtons[genreName].RemoveFromHierarchy();
+            genreButtons.Remove(genreName);
+            windowButtonLists[genreName].RemoveFromHierarchy();
+            windowButtonLists.Remove(genreName);
         }
 
         // UI Toolkit には縦書きがないので、横書きのラベルを 90 度回し、ボタンの高さを文字の長さに合わせる
