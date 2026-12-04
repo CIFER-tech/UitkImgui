@@ -21,7 +21,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void TextColorIsUndefinedByDefault()
+        public void TextColorIsNullByDefault()
         {
             var label = part.Root.Q<TextElement>("label");
 
