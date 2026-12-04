@@ -1,18 +1,16 @@
 # UitkImgui
 
 UI Toolkit (ランタイム) で作る、IMGUI のように呼び出して並べる UI。
-`AddButton` や `AddSlider` を呼ぶと、ウィンドウの中に上から順に並ぶ。値の変化は R3 で通知する。
+`AddButton` や `AddSlider` を呼ぶと、ウィンドウの中に上から順に並ぶ。値の変化は `UiValue<T>` と C# の `event` で通知する。
 
 ```csharp
 var window = UI.AddWindow("Camera", "Exposure"); // ジャンル名, ウィンドウ名
 
-var title = new ReactiveProperty<string>("Exposure");
+var title = new UiValue<string>("Exposure");
 window.AddLabel(title);
 
 var exposure = window.AddSlider("Value", 0f, 100f, 50f);
-window.AddButton("Reset").OnClick
-    .Subscribe(_ => exposure.Value.Value = 50f)
-    .AddTo(this);
+window.AddButton("Reset").Clicked += () => exposure.Value.Value = 50f;
 exposure.Value.Subscribe(value => Apply(value)).AddTo(this);
 
 title.Value = "Exposure (auto)"; // 表示がすぐに変わる
@@ -22,24 +20,19 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 
 - Unity 6 (6000.0) 以降
 - Input System (`com.unity.inputsystem`)。Player Settings の `Active Input Handling` は `Input System Package (New)`。旧 Input Manager は使わない
-- R3 (`com.cysharp.r3`、`org.nuget.r3`) と UniTask (`com.cysharp.unitask`)
 
-依存は OpenUPM にある。使うプロジェクトの `Packages/manifest.json` に、次の `scopedRegistries` を足す。
+## 値と通知
 
-```json
-"scopedRegistries": [
-  {
-    "name": "OpenUPM",
-    "url": "https://package.openupm.com",
-    "scopes": ["com.cysharp"]
-  },
-  {
-    "name": "Unity NuGet",
-    "url": "https://unitynuget-registry.openupm.com",
-    "scopes": ["org.nuget"]
-  }
-]
-```
+`UiValue<T>` は、値と変更の通知を持つ。
+
+| メンバ | 意味 |
+|---|---|
+| `Value` | 値。同じ値を入れたときは通知しない |
+| `Changed` | 値が変わったときの `event`。登録した時点の値は流さない |
+| `Subscribe(onNext)` | 今の値をすぐに流し、その後の変更も流す。戻り値を `Dispose` すると外れる |
+| `SetValueWithoutNotify(value)` | 通知せずに値だけを変える |
+
+`Subscribe` の戻り値に `.AddTo(this)` を付けると、その MonoBehaviour の破棄に合わせて外れる。パーツやウィンドウが破棄されるときは、中の購読もまとめて外れる。
 
 ## UI の表示切り替え
 
@@ -69,18 +62,22 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 
 - `Value` は書き込みも購読もできる。Dropdown なら選んだ番号。
 - `Current` はいま表示している文字列。読み取り専用。
-- Add 系の引数は、固定値でも `ReactiveProperty` でも渡せる (`Bindable<T>`)。
+- Add 系の引数は、固定値でも `UiValue<T>` でも渡せる (`Bindable<T>`)。
 - Vector2、Vector3、Vector4 は、軸のラベル (X、Y、Z、W) を、`AddVector3(label, value, "Width", "Height", "Depth")` のように渡して変えられる。`AxisLabels` で、後からも変えられる。
 - Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
 - AnimationCurve は、プレビューを押すと編集パネルが開く (キーが 2 つ未満のカーブは、開かない)。キーはドラッグで動かし、空いた所のダブルクリックで足し、キーのダブルクリックで消す。選んだキーのタンジェントは、ハンドルで動かす (左右は連動し、Alt を押している間は片側だけ)。編集のたびに、複製した `AnimationCurve` が `Value` に入る。表示範囲は、パネルを開いたときだけカーブに合わせる。キーは、いま表示している範囲の外へはドラッグで動かせないので、外へ動かすときは、先に縮小するか、time と value の欄に入力する。そのあとは、ホイールで拡大縮小、中クリックのドラッグで移動する (`UI.CurveZoomAction`、`UI.CurvePanAction`。`UI.ToggleAction` と同じく、Input System の割り当てを変えられる)。
-- `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる。
-- Transport は、先頭へ戻る・コマ送り・再生と一時停止・シークバ・タイムコード (`hh:mm:ss:ff`)・速度・ループを 1 つにしたパーツ。`Value` が現在時刻 (秒)。時刻を進めるのは利用側で、部品は進めない。`Speed` と `IsLooping` も、部品は値を持つだけで、速度やループを適用するのは利用側。UI の操作で時刻が変わったときだけ `OnSeek` が出るので、毎フレーム `Value` へ書き込んでも、自分の書き込みと区別できる。コマ送りの 1 フレームは `1 / FrameRate` 秒。
+- `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる (`Awaitable`)。押される前にボタンが破棄されたときは、キャンセルになる。
+- Transport は、先頭へ戻る・コマ送り・再生と一時停止・シークバ・タイムコード (`hh:mm:ss:ff`)・速度・ループを 1 つにしたパーツ。`Value` が現在時刻 (秒)。時刻を進めるのは利用側で、部品は進めない。`Speed` と `IsLooping` も、部品は値を持つだけで、速度やループを適用するのは利用側。UI の操作で時刻が変わったときだけ `Seeked` が出るので、毎フレーム `Value` へ書き込んでも、自分の書き込みと区別できる。コマ送りの 1 フレームは `1 / FrameRate` 秒。
 
 ```csharp
 var transport = window.AddTransport((float)director.duration, 30f);
-transport.OnSeek.Subscribe(time => { director.time = time; director.Evaluate(); }).AddTo(this);
-transport.IsPlaying.Skip(1).Subscribe(isPlaying =>
+transport.Seeked += time =>
+{
+    director.time = time;
+    director.Evaluate();
+};
+transport.IsPlaying.Changed += isPlaying =>
 {
     if (isPlaying)
     {
@@ -90,8 +87,12 @@ transport.IsPlaying.Skip(1).Subscribe(isPlaying =>
     {
         director.Pause();
     }
-}).AddTo(this);
-Observable.EveryUpdate().Subscribe(_ => transport.Value.Value = (float)director.time).AddTo(this);
+};
+
+private void Update()
+{
+    transport.Value.Value = (float)director.time;
+}
 ```
 
 ## 画面の枠 (L 字の帯)
@@ -105,7 +106,7 @@ Observable.EveryUpdate().Subscribe(_ => transport.Value.Value = (float)director.
 
 ```csharp
 UI.StatusBar.AddLabel(playerName);
-UI.StatusBar.AddButton("Pause").OnClick.Subscribe(_ => Pause()).AddTo(this);
+UI.StatusBar.AddButton("Pause").Clicked += Pause;
 UI.StatusBar.Fps.Visible.Value = false; // 組み込みの要素は、Visible で消せる (Clock、Uptime、Fps)
 ```
 
@@ -132,7 +133,78 @@ UI.StatusBar.Fps.Visible.Value = false; // 組み込みの要素は、Visible �
 
 ## サンプル
 
-Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unity` を開く。
+Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unity` を開く。R3 を入れたプロジェクトでは、Samples の R3 も Import して、`R3.unity` を試せる。
+
+## R3 との連携
+
+プロジェクトに R3 (`com.cysharp.r3`、`org.nuget.r3`) があると、アセンブリ `UitkImgui.R3` がコンパイルされる。R3 がなくても、本体は動く。
+
+R3 は OpenUPM と Unity NuGet のレジストリにある。入れるときは、`Packages/manifest.json` に次の `scopedRegistries` を足す。
+
+```json
+"scopedRegistries": [
+  {
+    "name": "OpenUPM",
+    "url": "https://package.openupm.com",
+    "scopes": ["com.cysharp"]
+  },
+  {
+    "name": "Unity NuGet",
+    "url": "https://unitynuget-registry.openupm.com",
+    "scopes": ["org.nuget"]
+  }
+]
+```
+
+`using UitkImgui.R3;` を書くと、Add 系の引数に `ReadOnlyReactiveProperty<T>` を直接渡せる。固定値や `UiValue<T>` と混ぜてもよい。選択肢の名前は `ReactiveProperty<IReadOnlyList<string>>` で渡す。
+
+```csharp
+var title = new ReactiveProperty<string>("Exposure");
+var max = new ReactiveProperty<float>(100f);
+var exposure = window.AddSlider(title, 0f, max, 50f);
+window.AddButton("Reset").OnClickAsObservable()
+    .Subscribe(_ => exposure.Value.Value = 50f)
+    .AddTo(this);
+exposure.Value.AsObservable().Subscribe(value => Apply(value)).AddTo(this);
+```
+
+| 本体 | `UitkImgui.R3` の拡張 |
+|---|---|
+| `UiValue<T>` | `AsObservable()`、`ToReactiveProperty()` (双方向に同期する) |
+| `IReadOnlyUiValue<T>` | `AsObservable()` |
+| `ReadOnlyReactiveProperty<T>` から `Bindable<T>` | `ToBindable()` |
+| `ButtonPart.Clicked`、`ButtonRowPart.Clicked` | `OnClickAsObservable()` |
+| `TransportPart.Seeked` | `OnSeekAsObservable()` |
+
+これらの `Observable` は、パーツが破棄されても完了しない。
+
+## 1.x からの移行
+
+2.0.0 で、本体は R3 と UniTask に依存しなくなった。R3 を使い続けるときは、`UitkImgui.R3` の拡張を使う。
+
+| 1.x | 2.0.0 |
+|---|---|
+| `ReactiveProperty<T>` (`Value`、`Label`、`Visible` など) | `UiValue<T>` |
+| `ReadOnlyReactiveProperty<T>` (`Current`) | `ReadOnlyUiValue<T>` |
+| `Current.CurrentValue` | `Current.Value` |
+| `button.OnClick`、`buttonRow.OnClick` | `event` の `Clicked` |
+| `transport.OnSeek` | `event` の `Seeked` |
+| `window.BoundsChanged` (`Observable<Unit>`) | `event Action BoundsChanged` |
+| `UniTask OnClickAsync` | `Awaitable OnClickAsync` |
+
+```csharp
+// 1.x
+button.OnClick.Subscribe(_ => Save()).AddTo(this);
+slider.Value.Subscribe(Apply).AddTo(this);
+
+// 2.0.0 (本体だけ)
+button.Clicked += Save;
+slider.Value.Subscribe(Apply).AddTo(this);
+
+// 2.0.0 (R3)
+button.OnClickAsObservable().Subscribe(_ => Save()).AddTo(this);
+slider.Value.AsObservable().Subscribe(Apply).AddTo(this);
+```
 
 ## パーツを足す
 
