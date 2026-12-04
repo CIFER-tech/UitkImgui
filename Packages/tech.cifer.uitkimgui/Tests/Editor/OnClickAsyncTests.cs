@@ -99,5 +99,15 @@ namespace UitkImgui.Tests
             var exception = Assert.Catch<OperationCanceledException>(() => awaiter.GetResult());
             Assert.AreEqual(cancellation.Token, exception.CancellationToken, "どのトークンの取り消しかが分からない");
         }
+
+        [Test]
+        public void AddingPartInCancelledContinuationDoesNotBreakWindowDisposal()
+        {
+            var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
+            awaiter.OnCompleted(() => window.AddLabel("closed"));
+            window.AddLabel("last");
+
+            Assert.DoesNotThrow(window.Dispose);
+        }
     }
 }

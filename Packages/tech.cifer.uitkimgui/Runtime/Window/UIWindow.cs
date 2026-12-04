@@ -180,7 +180,8 @@ namespace UitkImgui
                 child.Dispose();
             }
             children.Clear();
-            foreach (var part in parts)
+            // OnClickAsync の続きは破棄の途中で走り、パーツを足せるので、写しを回す
+            foreach (var part in parts.ToArray())
             {
                 part.Dispose();
             }
