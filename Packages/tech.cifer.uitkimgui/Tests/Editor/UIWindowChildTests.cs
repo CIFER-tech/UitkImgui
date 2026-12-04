@@ -299,6 +299,14 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddingPartToDisposedWindowThrows()
+        {
+            parent.Dispose();
+
+            Assert.Throws<ObjectDisposedException>(() => parent.Add(new LabelPart("text")), "破棄済みの窓にパーツを足せる");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));

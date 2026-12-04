@@ -120,6 +120,13 @@ namespace UitkImgui
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart
         {
+            if (isDisposed)
+            {
+                // 例外を投げると呼び出し側は part を受け取れないことがあるので、ここで破棄して購読を残さない
+                part.Dispose();
+                throw new ObjectDisposedException(nameof(UIWindow));
+            }
+
             Content.Add(part.Root);
             parts.Add(part);
             return part;
