@@ -93,7 +93,7 @@ namespace UitkImgui
             }
             Root.RegisterCallback<PointerDownEvent>(_ => BringToFrontOnPress(), TrickleDown.TrickleDown);
             Root.RegisterCallback<GeometryChangedEvent>(_ => ApplyBounds());
-            titleLabel.AddManipulator(new PointerDragManipulator(Move, NotifyBoundsChanged));
+            titleLabel.AddManipulator(new PointerDragManipulator(Move, EndMove));
             var resizeHandle = Root.Q("resize-handle");
             resizeHandle.AddManipulator(new PointerDragManipulator(Resize, NotifyBoundsChanged));
             IsResizable.Subscribe(value => resizeHandle.style.display = value ? DisplayStyle.Flex : DisplayStyle.None).AddTo(disposables);
@@ -348,6 +348,12 @@ namespace UitkImgui
             var moved = ClampedPosition(ClampedPosition(origin + position) + delta);
             position = moved - origin;
             ApplyBounds();
+        }
+
+        // Move で動くのは最上位の窓なので、位置を保存させるのも、その窓
+        internal void EndMove()
+        {
+            TopWindow().NotifyBoundsChanged();
         }
 
         internal void Resize(Vector2 delta)

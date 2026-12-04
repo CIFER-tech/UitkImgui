@@ -1,5 +1,6 @@
 using System;
 using NUnit.Framework;
+using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -269,6 +270,18 @@ namespace UitkImgui.Tests
             child.BringToFrontOnPress();
 
             Assert.AreEqual(layer.IndexOf(child.Root) - 1, layer.IndexOf(backdrop), "重なりの板が、窓の直下から外れた");
+        }
+
+        [Test]
+        public void EndingChildMoveNotifiesParentBoundsChange()
+        {
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
+            var isParentNotified = false;
+            using var subscription = parent.BoundsChanged.Subscribe(_ => isParentNotified = true);
+
+            child.EndMove();
+
+            Assert.IsTrue(isParentNotified, "子窓で動かした親の位置が保存されない");
         }
 
         [Test]
