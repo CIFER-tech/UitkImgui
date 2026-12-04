@@ -255,7 +255,7 @@ namespace UitkImgui.Tests
             UI.AddWindow("EventSystem", "Created");
             yield return null;
 
-            Assert.AreEqual(1, Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length);
+            Assert.AreEqual(1, Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length, "EventSystem が作られていない");
         }
 
         [UnityTest]
