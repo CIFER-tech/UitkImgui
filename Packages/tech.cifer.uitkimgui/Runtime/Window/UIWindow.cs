@@ -33,6 +33,7 @@ namespace UitkImgui
         private Vector2 position;
         private Vector2 size;
         private bool isDisposed;
+        private bool hasRestoredState;
         private AnchoredOverlay openOverlay;
 
         public string GenreName { get; }
@@ -116,6 +117,22 @@ namespace UitkImgui
             size = Vector2.Max(defaultSize, new Vector2(MinWidth, MinHeight));
             IsVisible.Value = isVisible;
             ApplyBounds();
+        }
+
+        // 保存した状態を戻した窓では何もしない。作成後に開閉を決めるとき、前回の状態を上書きしないために使う
+        public void SetDefaultVisible(bool isVisible)
+        {
+            if (!hasRestoredState)
+            {
+                IsVisible.Value = isVisible;
+            }
+        }
+
+        internal void RestoreState(Rect bounds, bool isVisible)
+        {
+            hasRestoredState = true;
+            SetBounds(bounds);
+            IsVisible.Value = isVisible;
         }
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart

@@ -27,8 +27,7 @@ namespace UitkImgui
         {
             if (statesByKey.TryGetValue(window.Key, out var state))
             {
-                window.SetBounds(new Rect(state.x, state.y, state.width, state.height));
-                window.IsVisible.Value = state.isVisible;
+                window.RestoreState(new Rect(state.x, state.y, state.width, state.height), state.isVisible);
             }
 
             // store より先に破棄される窓を購読が参照し続けないよう、窓ごとにまとめて外す
