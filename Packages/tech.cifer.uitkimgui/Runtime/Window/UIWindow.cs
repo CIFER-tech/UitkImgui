@@ -146,15 +146,18 @@ namespace UitkImgui
             Root.parent?.Add(child.Root);
             children.Add(child);
             var topWindow = TopWindow();
-            if (!topWindow.HasOpenOverlay())
+            if (topWindow.HasOpenOverlay())
+            {
+                // 開いている重なりと、その下に敷いた板を動かさないよう、グループのいちばん後ろに置く
+                if (child.Root.parent != null)
+                {
+                    child.Root.PlaceBehind(topWindow.Root);
+                }
+            }
+            else
             {
                 // 層の末尾のままだと、親より前の窓にかぶさる
                 ArrangeChildren();
-            }
-            else if (child.Root.parent != null)
-            {
-                // 開いている重なりと、その下に敷いた板を動かさないよう、グループのいちばん後ろに置く
-                child.Root.PlaceBehind(topWindow.Root);
             }
             child.ApplyBounds();
             child.UpdateDisplay();
