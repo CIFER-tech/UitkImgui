@@ -51,6 +51,8 @@ namespace UitkImgui
             {
                 if (eventSystemObject != null)
                 {
+                    // Destroy はフレームの終わりまで効かないので、同じフレームの次の確認で、利用側のものと数えないようにする
+                    eventSystemObject.SetActive(false);
                     Destroy(eventSystemObject);
                     eventSystemObject = null;
                 }
