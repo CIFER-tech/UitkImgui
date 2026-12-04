@@ -1,4 +1,3 @@
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -10,7 +9,7 @@ namespace UitkImgui
         internal SpacePart(Bindable<float> height) : base("Space", string.Empty)
         {
             Height = BindProperty(height);
-            Height.Subscribe(value => Root.style.height = value).AddTo(Disposables);
+            Disposables.Add(Height.Subscribe(value => Root.style.height = value));
         }
     }
 }
