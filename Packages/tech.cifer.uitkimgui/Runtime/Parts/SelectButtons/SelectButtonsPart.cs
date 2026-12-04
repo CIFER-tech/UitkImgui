@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -17,15 +16,20 @@ namespace UitkImgui
         {
             row = Root.Q("row");
             Options = BindProperty(options);
-            Options.Subscribe(names =>
-                {
-                    Rebuild(names);
-                    // 選択肢が減ったとき、なくなった番号を指したままにしない
-                    Value.Value = OptionNames.Within(Value.Value, names.Count);
-                })
-                .AddTo(Disposables);
-            Value.Subscribe(_ => ShowSelection()).AddTo(Disposables);
-            BindCurrent(Value.AsObservable().CombineLatest(Options.AsObservable(), (index, names) => OptionNames.At(names, index)));
+            Disposables.Add(Options.Subscribe(names =>
+            {
+                Rebuild(names);
+                // 選択肢が減ったとき、なくなった番号を指したままにしない
+                Value.Value = OptionNames.Within(Value.Value, names.Count);
+            }));
+            Disposables.Add(Value.Subscribe(_ => ShowSelection()));
+            Disposables.Add(Value.Subscribe(_ => ShowCurrent()));
+            Disposables.Add(Options.Subscribe(_ => ShowCurrent()));
+        }
+
+        private void ShowCurrent()
+        {
+            SetCurrent(OptionNames.At(Options.Value, Value.Value));
         }
 
         private void Rebuild(IReadOnlyList<string> names)

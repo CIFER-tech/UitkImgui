@@ -18,7 +18,7 @@ namespace UitkImgui
             row = Root.Q("row");
             Options = BindProperty(options);
             SetCurrent(string.Empty);
-            Options.Subscribe(Rebuild).AddTo(Disposables);
+            Disposables.Add(Options.Subscribe(Rebuild));
         }
 
         private void Rebuild(IReadOnlyList<string> names)

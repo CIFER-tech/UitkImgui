@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -24,34 +23,35 @@ namespace UitkImgui
             header.clicked += ToggleList;
 
             Options = BindProperty(options);
-            Options.Subscribe(names =>
-                {
-                    Rebuild(names);
-                    // 選択肢が減ったとき、なくなった番号を選択から外す
-                    Value.Value = OptionNames.Within(Value.Value, names.Count);
-                })
-                .AddTo(Disposables);
-            Value.Subscribe(_ => ShowSelection()).AddTo(Disposables);
-            BindCurrent(() => OptionNames.Pick(Options.Value, Value.Value), Value.AsUnitObservable(), Options.AsUnitObservable());
-            Current.Subscribe(names => header.text = names.Count > 0 ? string.Join(", ", names) : NoneText)
-                .AddTo(Disposables);
-            Disposable.Create(listOverlay.Close).AddTo(Disposables);
+            Disposables.Add(Options.Subscribe(names =>
+            {
+                Rebuild(names);
+                // 選択肢が減ったとき、なくなった番号を選択から外す
+                Value.Value = OptionNames.Within(Value.Value, names.Count);
+            }));
+            Disposables.Add(Value.Subscribe(_ => ShowSelection()));
+            BindCurrent(() => OptionNames.Pick(Options.Value, Value.Value));
+            RefreshCurrentOn(Value);
+            RefreshCurrentOn(Options);
+            Disposables.Add(Current.Subscribe(names => header.text = names.Count > 0 ? string.Join(", ", names) : NoneText));
+            Disposables.Add(new DisposableAction(listOverlay.Close));
 
             // 開いた一覧は Root の外にあり、Visible と Interactable が掛かる対象から外れるので、閉じる
-            Visible.AsObservable().CombineLatest(Interactable.AsObservable(), (isVisible, isInteractable) => isVisible && isInteractable)
-                .Subscribe(isAvailable =>
-                {
-                    if (!isAvailable)
-                    {
-                        listOverlay.Close();
-                    }
-                })
-                .AddTo(Disposables);
+            Disposables.Add(Visible.Subscribe(_ => CloseListIfUnavailable()));
+            Disposables.Add(Interactable.Subscribe(_ => CloseListIfUnavailable()));
         }
 
         internal void ToggleList()
         {
             listOverlay.Toggle();
+        }
+
+        private void CloseListIfUnavailable()
+        {
+            if (!Visible.Value || !Interactable.Value)
+            {
+                listOverlay.Close();
+            }
         }
 
         private void Rebuild(IReadOnlyList<string> names)
