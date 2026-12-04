@@ -32,6 +32,8 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 | `Subscribe(onNext)` | 今の値をすぐに流し、その後の変更も流す。戻り値を `Dispose` すると外れる |
 | `SetValueWithoutNotify(value)` | 通知せずに値だけを変える。パーツやウィンドウが持つ値に使うと、画面の表示も範囲への丸めも反映されないので、それらには `Value` に書く |
 
+`Clicked` や `Seeked` などの `event` に登録したハンドラは、登録した側の MonoBehaviour が破棄されても残るので、`OnDestroy` で `-=` して外す。
+
 `Subscribe` の戻り値に `.AddTo(this)` を付けると、その MonoBehaviour の破棄に合わせて外れる。パーツやウィンドウが破棄されるときは、中の購読もまとめて外れる。破棄済みの MonoBehaviour に付けると、すぐに外れる。
 
 一度もアクティブになっていない GameObject は、破棄しても外れないことがある。`using R3;` を書いたファイルでも、MonoBehaviour への `.AddTo(this)` は、R3 の購読を含めてこのメソッドになる。そのような GameObject で R3 の購読を外すときは、`.AddTo(gameObject)` と書いて R3 の `AddTo` を使う。
@@ -221,7 +223,7 @@ exposure.Value.AsObservable().Subscribe(value => Apply(value)).AddTo(this);
 button.OnClick.Subscribe(_ => Save()).AddTo(this);
 slider.Value.Subscribe(Apply).AddTo(this);
 
-// 2.0.0 (本体だけ)
+// 2.0.0 (本体だけ。event の登録は OnDestroy で -= して外す)
 button.Clicked += Save;
 slider.Value.Subscribe(Apply).AddTo(this);
 
