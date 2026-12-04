@@ -1,4 +1,3 @@
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -16,20 +15,21 @@ namespace UitkImgui
             Min = BindProperty(min);
             Max = BindProperty(max);
 
-            Value.AsObservable().CombineLatest(Min.AsObservable(), Max.AsObservable(), (value, minValue, maxValue) => (value, minValue, maxValue))
-                .Subscribe(state =>
-                {
-                    // Min と Max を順に変える途中で逆になっても、範囲の端が入れ替わるだけにする
-                    bar.lowValue = Mathf.Min(state.minValue, state.maxValue);
-                    bar.highValue = Mathf.Max(state.minValue, state.maxValue);
-                    bar.value = state.value;
-                })
-                .AddTo(Disposables);
-            BindCurrent(
-                () => ToPercentText(Value.Value, Min.Value, Max.Value),
-                Value.AsUnitObservable(),
-                Min.AsUnitObservable(),
-                Max.AsUnitObservable());
+            void ShowBar()
+            {
+                // Min と Max を順に変える途中で逆になっても、範囲の端が入れ替わるだけにする
+                bar.lowValue = Mathf.Min(Min.Value, Max.Value);
+                bar.highValue = Mathf.Max(Min.Value, Max.Value);
+                bar.value = Value.Value;
+            }
+
+            Disposables.Add(Value.Subscribe(_ => ShowBar()));
+            Disposables.Add(Min.Subscribe(_ => ShowBar()));
+            Disposables.Add(Max.Subscribe(_ => ShowBar()));
+            BindCurrent(() => ToPercentText(Value.Value, Min.Value, Max.Value));
+            RefreshCurrentOn(Value);
+            RefreshCurrentOn(Min);
+            RefreshCurrentOn(Max);
         }
 
         private static string ToPercentText(float value, float min, float max)

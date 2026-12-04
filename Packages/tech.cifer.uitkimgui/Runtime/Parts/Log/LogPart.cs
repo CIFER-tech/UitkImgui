@@ -1,5 +1,4 @@
 using System;
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -22,7 +21,7 @@ namespace UitkImgui
             // 行を足したあとのレイアウトで最大値が決まるので、その時点でスクロールする
             scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToBottomIfPending());
             MaxLines = BindProperty(maxLines);
-            MaxLines.Subscribe(_ => TrimOldLines()).AddTo(Disposables);
+            Disposables.Add(MaxLines.Subscribe(_ => TrimOldLines()));
             SetCurrent(string.Empty);
         }
 
