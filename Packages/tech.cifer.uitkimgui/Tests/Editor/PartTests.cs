@@ -106,6 +106,53 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void DropdownSelectByName()
+        {
+            var dropdown = window.AddDropdown("Mode", new[] { "A", "B" });
+
+            dropdown.Select("B");
+
+            Assert.AreEqual(1, dropdown.Value.Value);
+            Assert.AreEqual("B", dropdown.Current.CurrentValue);
+        }
+
+        [Test]
+        public void DropdownSelectUnknownNameKeepsSelection()
+        {
+            var dropdown = window.AddDropdown("Mode", new[] { "A", "B" }, 1);
+
+            dropdown.Select("Z");
+
+            Assert.AreEqual(1, dropdown.Value.Value);
+        }
+
+        [Test]
+        public void DropdownReplaceOptionsNotifiesOnlyFinalSelection()
+        {
+            var dropdown = window.AddDropdown("Mode", new[] { "A", "B" }, 1);
+            var values = new List<int>();
+            var names = new List<string>();
+            dropdown.Value.Skip(1).Subscribe(values.Add);
+            dropdown.Current.Skip(1).Subscribe(names.Add);
+
+            dropdown.ReplaceOptions(new[] { "C", "D", "E" }, 2);
+
+            CollectionAssert.AreEqual(new[] { 2 }, values, "途中の番号が通知された");
+            CollectionAssert.AreEqual(new[] { "E" }, names, "途中の名前が通知された");
+        }
+
+        [Test]
+        public void DropdownReplaceOptionsWithSameListSelectsIndex()
+        {
+            var options = new[] { "A", "B" };
+            var dropdown = window.AddDropdown("Mode", options);
+
+            dropdown.ReplaceOptions(options, 1);
+
+            Assert.AreEqual(1, dropdown.Value.Value);
+        }
+
+        [Test]
         public void SelectButtonsCurrentIsSelectedName()
         {
             var buttons = window.AddSelectButtons("Mode", new[] { "A", "B", "C" });
