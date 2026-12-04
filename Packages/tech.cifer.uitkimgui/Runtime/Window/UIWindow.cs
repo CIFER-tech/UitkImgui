@@ -145,6 +145,8 @@ namespace UitkImgui
             child.Disposed += OnChildDisposed;
             Root.parent?.Add(child.Root);
             children.Add(child);
+            // 層の末尾のままだと、親の重なりや、親より前の窓にかぶさる
+            ArrangeChildren();
             child.ApplyBounds();
             child.UpdateDisplay();
             return child;

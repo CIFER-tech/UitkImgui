@@ -169,6 +169,21 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void ChildAddedWhileOverlayIsOpenStaysBehindParent()
+        {
+            var layer = new VisualElement();
+            layer.Add(parent.Root);
+            AddOverlayToParent().Open();
+            var other = new VisualElement();
+            layer.Add(other);
+
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
+
+            Assert.Less(layer.IndexOf(child.Root), layer.IndexOf(parent.Root), "足した子窓が重なりを隠す");
+            Assert.Less(layer.IndexOf(parent.Root), layer.IndexOf(other), "子窓を足しただけで、グループが他の窓の前へ出た");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
