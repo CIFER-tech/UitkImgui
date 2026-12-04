@@ -31,8 +31,12 @@ namespace UitkImgui
                 window.IsVisible.Value = state.isVisible;
             }
 
-            window.BoundsChanged.Subscribe(_ => OnWindowChanged(window)).AddTo(disposables);
-            window.IsVisible.Skip(1).Subscribe(_ => OnWindowChanged(window)).AddTo(disposables);
+            // store より先に破棄される窓を購読が参照し続けないよう、窓ごとにまとめて外す
+            var subscriptions = new CompositeDisposable();
+            window.BoundsChanged.Subscribe(_ => OnWindowChanged(window)).AddTo(subscriptions);
+            window.IsVisible.Skip(1).Subscribe(_ => OnWindowChanged(window)).AddTo(subscriptions);
+            disposables.Add(subscriptions);
+            window.Disposed += _ => disposables.Remove(subscriptions);
         }
 
         public void Dispose()
