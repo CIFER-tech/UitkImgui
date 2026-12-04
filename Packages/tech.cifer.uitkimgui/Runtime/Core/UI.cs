@@ -16,11 +16,6 @@ namespace UitkImgui
 
         private static UIRoot root;
 
-        static UI()
-        {
-            ToggleAction.performed += OnTogglePerformed;
-        }
-
         // 最初の AddWindow か StatusBar より前に設定したときだけ反映される
         public static PanelSettings PanelSettings { get; set; }
 
@@ -32,17 +27,15 @@ namespace UitkImgui
         // 窓、ジャンルのボタンの列、Log のすべてに効く
         public static ReactiveProperty<float> MouseWheelScrollSize { get; } = new(DefaultMouseWheelScrollSize);
 
-        // 利用側が、キーの変更やゲームパッドの追加を、Input System の割り当てとして行えるよう、InputAction のまま公開する
-        public static InputAction ToggleAction { get; } = new("UitkImgui.Toggle", InputActionType.Button, "<Keyboard>/tab");
+        // 割り当てを Project Settings で変えられるよう、project-wide actions から引く。有効・無効は Input System に任せる。なければ null
+        public static InputAction ToggleAction => FindAction(InputActionNames.ToggleVisibility);
 
         // AnimationCurve の編集パネルの拡大縮小。上向きが拡大。値の大きさは、環境で違うので、向きだけを使う。
         // 割り当て先は、Vector2 (スクロール) か、float (キーやトリガ) の操作
-        public static InputAction CurveZoomAction { get; } =
-            new("UitkImgui.CurveZoom", InputActionType.Value, "<Mouse>/scroll");
+        public static InputAction CurveZoomAction => FindAction(InputActionNames.CurveZoom);
 
         // AnimationCurve の編集パネルの移動。押している間、ポインタの動きに合わせて動く
-        public static InputAction CurvePanAction { get; } =
-            new("UitkImgui.CurvePan", InputActionType.Button, "<Mouse>/middleButton");
+        public static InputAction CurvePanAction => FindAction(InputActionNames.CurvePan);
 
         public static UIWindow AddWindow(string genreName, string windowName)
         {
@@ -71,46 +64,12 @@ namespace UitkImgui
             root = null;
             IsVisible.Value = true;
             MouseWheelScrollSize.Value = DefaultMouseWheelScrollSize;
-            ResetAction(ToggleAction);
-            ResetAction(CurveZoomAction);
-            ResetAction(CurvePanAction);
-            UIRoot.ResetEnabledRootCount();
         }
 
-        private static void ResetAction(InputAction action)
+        private static InputAction FindAction(string actionName)
         {
-            action.Disable();
-            action.RemoveAllBindingOverrides();
-            // AddBinding で足された割り当てが、再生のたびに積み重ならないよう、既定の 1 つだけを残す
-            for (var i = action.bindings.Count - 1; i > 0; i--)
-            {
-                action.ChangeBinding(i).Erase();
-            }
-        }
-
-        internal static void EnableActions()
-        {
-            ToggleAction.Enable();
-            CurveZoomAction.Enable();
-            CurvePanAction.Enable();
-        }
-
-        internal static void DisableActions()
-        {
-            ToggleAction.Disable();
-            CurveZoomAction.Disable();
-            CurvePanAction.Disable();
-        }
-
-        private static void OnTogglePerformed(InputAction.CallbackContext context)
-        {
-            // Tab は UI Toolkit のフォーカス移動にも使われ、文字のキーに割り当てたときは入力と重なるので、文字の入力中は切り替えない。
-            // 隠れているあいだは、入力欄にフォーカスが残っていても、入力中ではない
-            if (IsVisible.Value && root != null && root.IsEditingText())
-            {
-                return;
-            }
-            IsVisible.Value = !IsVisible.Value;
+            var projectActions = InputSystem.actions;
+            return projectActions != null ? projectActions.FindActionMap(InputActionNames.ActionMap)?.FindAction(actionName) : null;
         }
 
         private static UIRoot CreateRoot()
