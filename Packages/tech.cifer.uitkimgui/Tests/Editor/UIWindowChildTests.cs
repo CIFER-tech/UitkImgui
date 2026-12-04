@@ -21,14 +21,14 @@ namespace UitkImgui.Tests
             parent.Dispose();
         }
 
-        private AnchoredOverlay AddOverlayToParent()
+        private static AnchoredOverlay AddOverlayTo(UIWindow window)
         {
             var home = new VisualElement();
             var anchor = new VisualElement();
             var overlayElement = new VisualElement();
             home.Add(anchor);
             home.Add(overlayElement);
-            parent.Content.Add(home);
+            window.Content.Add(home);
             return new AnchoredOverlay(overlayElement, anchor, home);
         }
 
@@ -121,7 +121,7 @@ namespace UitkImgui.Tests
             var layer = new VisualElement();
             layer.Add(parent.Root);
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
-            var overlay = AddOverlayToParent();
+            var overlay = AddOverlayTo(parent);
 
             overlay.Open();
             parent.BringToFront();
@@ -157,8 +157,8 @@ namespace UitkImgui.Tests
             var layer = new VisualElement();
             layer.Add(parent.Root);
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
-            var first = AddOverlayToParent();
-            var second = AddOverlayToParent();
+            var first = AddOverlayTo(parent);
+            var second = AddOverlayTo(parent);
 
             first.Open();
             second.Open();
@@ -173,7 +173,7 @@ namespace UitkImgui.Tests
         {
             var layer = new VisualElement();
             layer.Add(parent.Root);
-            AddOverlayToParent().Open();
+            AddOverlayTo(parent).Open();
             var other = new VisualElement();
             layer.Add(other);
 
@@ -196,6 +196,20 @@ namespace UitkImgui.Tests
 
             Assert.Less(layer.IndexOf(second.Root), layer.IndexOf(first.Root), "孫窓の親が兄弟の下に残る");
             Assert.Less(layer.IndexOf(first.Root), layer.IndexOf(grandchild.Root), "孫窓が親より前にない");
+        }
+
+        [Test]
+        public void OpeningOverlayOfChildBringsParentWithIt()
+        {
+            var layer = new VisualElement();
+            layer.Add(parent.Root);
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
+            var other = new VisualElement();
+            layer.Add(other);
+
+            AddOverlayTo(child).Open();
+
+            Assert.Less(layer.IndexOf(other), layer.IndexOf(parent.Root), "親が他の窓の下に残る");
         }
 
         [Test]

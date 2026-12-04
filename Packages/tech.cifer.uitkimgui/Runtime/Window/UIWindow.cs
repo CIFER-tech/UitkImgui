@@ -226,6 +226,7 @@ namespace UitkImgui
         internal void OnOverlayOpened()
         {
             openOverlayCount++;
+            BringToFront();
         }
 
         internal void OnOverlayClosed()

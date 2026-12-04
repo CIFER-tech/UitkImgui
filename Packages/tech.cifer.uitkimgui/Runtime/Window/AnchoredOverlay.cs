@@ -59,7 +59,14 @@ namespace UitkImgui
             }
 
             // 窓の外へ広がる重なりが、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
-            host.BringToFront();
+            if (host.userData is UIWindow window)
+            {
+                window.OnOverlayOpened();
+            }
+            else
+            {
+                host.BringToFront();
+            }
             var anchorBounds = host.WorldToLocal(anchor.worldBound);
             // 絶対配置の座標は、枠の内側から測るので、枠の太さのぶんを引く
             overlay.style.left = anchorBounds.x - host.resolvedStyle.borderLeftWidth;
@@ -67,7 +74,6 @@ namespace UitkImgui
             anchorTop = anchorBounds.y - host.resolvedStyle.borderTopWidth;
             overlay.style.top = belowAnchorTop;
             openedHost = host;
-            (host.userData as UIWindow)?.OnOverlayOpened();
             overlay.style.width = anchorBounds.width;
             overlay.RemoveFromHierarchy();
             host.Add(overlay);
