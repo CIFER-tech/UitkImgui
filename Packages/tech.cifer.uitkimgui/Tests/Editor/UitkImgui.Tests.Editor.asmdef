@@ -3,6 +3,7 @@
   "rootNamespace": "UitkImgui.Tests",
   "references": [
     "UitkImgui.Runtime",
+    "UitkImgui.Editor",
     "R3.Unity",
     "Unity.InputSystem",
     "UnityEngine.TestRunner",
