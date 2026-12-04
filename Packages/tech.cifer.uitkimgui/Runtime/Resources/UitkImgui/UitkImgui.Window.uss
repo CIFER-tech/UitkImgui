@@ -198,6 +198,15 @@
     color: var(--uitkimgui-text);
 }
 
+/* 名前の長さで幅が変わらないよう、行を等分する。最小の幅を下回るときは折り返す */
+.uitkimgui-window .unity-button.uitkimgui-part__row-button {
+    flex-basis: 0;
+    min-width: 48px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* 共通のルールより詳細度が同じなので、後ろに置いて勝たせる */
 .uitkimgui-status-bar .unity-button.uitkimgui-part__button {
     flex-grow: 0;
