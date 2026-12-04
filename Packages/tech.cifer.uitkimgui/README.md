@@ -43,16 +43,29 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 
 ## UI の表示切り替え
 
-Tab キーで、すべての UI を隠し、もう一度押すと戻す。キーは `InputAction` で、Input System の割り当てとして変えられる。
+Tab キーで、すべての UI を隠し、もう一度押すと戻す。
 
 ```csharp
-UI.ToggleAction.ApplyBindingOverride("<Keyboard>/f1");       // キーを変える
-UI.ToggleAction.AddBinding("<Gamepad>/select");               // ゲームパッドも足す
+UI.ToggleAction.ApplyBindingOverride("<Keyboard>/f1");       // 実行中だけキーを変える
 UI.IsVisible.Value = false;                                   // コードから隠す
 UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化を受ける
 ```
 
 隠しても、窓の位置や値は保たれる。
+
+## 入力の割り当て
+
+UitkImgui のキーとマウスの操作は、Input System の project-wide actions (`Project Settings > Input System Package`) の `UitkImgui` map から読む。割り当ての変更やゲームパッドの追加は、そこで行う。
+
+| アクション | 操作 | 既定の割り当て |
+|---|---|---|
+| `ToggleVisibility` | UI の表示切り替え | Tab |
+| `CurveZoom` | AnimationCurve の編集パネルの拡大縮小 | マウスのホイール |
+| `CurvePan` | AnimationCurve の編集パネルの移動 | マウスの中ボタン |
+
+Editor は足りないアクションを自動で足し、割り当てが 1 つもないアクションには既定の割り当てを足す。project-wide actions が未設定のプロジェクトでは、`Assets/InputSystem_Actions.inputactions` を作って設定する。その名前に `UitkImgui` map のない別のアセットがあるときは、番号を付けた名前で作る。この自動の処理は `Project Settings > UitkImgui` で止められる。この設定は `ProjectSettings/` に保存されるので、チームで共有できる。
+
+`UI.ToggleAction`、`UI.CurveZoomAction`、`UI.CurvePanAction` は、アクションがないと `null` を返す。
 
 ## パーツ
 
@@ -74,7 +87,7 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 - Vector2、Vector3、Vector4 は、軸のラベル (X、Y、Z、W) を、`AddVector3(label, value, "Width", "Height", "Depth")` のように渡して変えられる。`AxisLabels` で、後からも変えられる。
 - Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
-- AnimationCurve は、プレビューを押すと編集パネルが開く (キーが 2 つ未満のカーブは、開かない)。キーはドラッグで動かし、空いた所のダブルクリックで足し、キーのダブルクリックで消す。選んだキーのタンジェントは、ハンドルで動かす (左右は連動し、Alt を押している間は片側だけ)。編集のたびに、複製した `AnimationCurve` が `Value` に入る。表示範囲は、パネルを開いたときだけカーブに合わせる。キーは、いま表示している範囲の外へはドラッグで動かせないので、外へ動かすときは、先に縮小するか、time と value の欄に入力する。そのあとは、ホイールで拡大縮小、中クリックのドラッグで移動する (`UI.CurveZoomAction`、`UI.CurvePanAction`。`UI.ToggleAction` と同じく、Input System の割り当てを変えられる)。
+- AnimationCurve は、プレビューを押すと編集パネルが開く (キーが 2 つ未満のカーブは、開かない)。キーはドラッグで動かし、空いた所のダブルクリックで足し、キーのダブルクリックで消す。選んだキーのタンジェントは、ハンドルで動かす (左右は連動し、Alt を押している間は片側だけ)。編集のたびに、複製した `AnimationCurve` が `Value` に入る。表示範囲は、パネルを開いたときだけカーブに合わせる。キーは、いま表示している範囲の外へはドラッグで動かせないので、外へ動かすときは、先に縮小するか、time と value の欄に入力する。そのあとは、ホイールで拡大縮小、中クリックのドラッグで移動する (割り当ては「入力の割り当て」を参照)。
 - `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる。
 - Transport は、先頭へ戻る・コマ送り・再生と一時停止・シークバ・タイムコード (`hh:mm:ss:ff`)・速度・ループを 1 つにしたパーツ。`Value` が現在時刻 (秒)。時刻を進めるのは利用側で、部品は進めない。`Speed` と `IsLooping` も、部品は値を持つだけで、速度やループを適用するのは利用側。UI の操作で時刻が変わったときだけ `OnSeek` が出るので、毎フレーム `Value` へ書き込んでも、自分の書き込みと区別できる。コマ送りの 1 フレームは `1 / FrameRate` 秒。
 
