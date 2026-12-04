@@ -14,7 +14,7 @@ namespace UitkImgui
 
         private readonly Dictionary<string, UIWindow> windowsByKey = new();
         private VisualElement windowLayer;
-        // 破棄しても残す。作り直した窓は元の位置に出し、別の名前の窓とは重ならないようにする
+        // 破棄した窓を同じ名前で作り直したとき、元の位置に出すため、破棄しても残す
         private readonly Dictionary<string, int> cascadeIndexesByKey = new();
         private GenreTabs genreTabs;
         private WindowStateStore stateStore;
