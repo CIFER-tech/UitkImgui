@@ -84,7 +84,7 @@ namespace UitkImgui
                 // 子窓は、親と一緒に出し入れするので、自分では閉じさせない
                 closeButton.style.display = DisplayStyle.None;
             }
-            Root.RegisterCallback<PointerDownEvent>(_ => Root.BringToFront(), TrickleDown.TrickleDown);
+            Root.RegisterCallback<PointerDownEvent>(_ => BringToFront(), TrickleDown.TrickleDown);
             Root.RegisterCallback<GeometryChangedEvent>(_ => ApplyBounds());
             titleLabel.AddManipulator(new PointerDragManipulator(Move, NotifyBoundsChanged));
             Root.Q("resize-handle").AddManipulator(new PointerDragManipulator(Resize, NotifyBoundsChanged));
@@ -161,6 +161,16 @@ namespace UitkImgui
         internal static string MakeKey(string genreName, string windowName)
         {
             return genreName + KeySeparator + windowName;
+        }
+
+        // 子窓は同じ層の兄弟要素なので、一緒に前へ出さないと、他の窓や親の下に隠れる
+        internal void BringToFront()
+        {
+            Root.BringToFront();
+            foreach (var child in children)
+            {
+                child.BringToFront();
+            }
         }
 
         private void OnChildDisposed(UIWindow child)
