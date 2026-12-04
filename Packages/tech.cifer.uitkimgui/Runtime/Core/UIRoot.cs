@@ -241,10 +241,6 @@ namespace UitkImgui
             {
                 window.SetDefaults(defaultSize.Value, isVisible);
             }
-            else if (!isVisible)
-            {
-                window.IsVisible.Value = false;
-            }
             // 破棄された窓を、同じ名前でもう一度作れるよう、一覧から外す
             window.Disposed += disposed => windowsByKey.Remove(disposed.Key);
             stateStore.Attach(window);
