@@ -187,25 +187,39 @@ namespace UitkImgui
             {
                 topWindow = topWindow.parent;
             }
-            topWindow.BringTreeToFront();
+            topWindow.Root.BringToFront();
+            topWindow.ArrangeChildren();
             if (this != topWindow)
             {
-                BringTreeToFront();
+                Root.BringToFront();
+                ArrangeChildren();
             }
         }
 
-        private void BringTreeToFront()
+        // 自分は動かさずに、子窓を自分のすぐ前へ並べる。開いている重なりは窓の中にあるので、その間は、子窓を後ろへ置く。
+        // 戻り値は、並べたうちで一番前の要素
+        internal VisualElement ArrangeChildren()
         {
-            Root.BringToFront();
+            var front = Root;
+            if (Root.parent == null)
+            {
+                return front;
+            }
+
             foreach (var child in children)
             {
-                child.BringTreeToFront();
+                if (Root.ClassListContains(AnchoredOverlay.HostClass))
+                {
+                    child.Root.PlaceBehind(Root);
+                    child.ArrangeChildren();
+                }
+                else
+                {
+                    child.Root.PlaceInFront(front);
+                    front = child.ArrangeChildren();
+                }
             }
-            // 開いている重なりは窓の中にあるので、子窓に隠されないようにする
-            if (Root.ClassListContains(AnchoredOverlay.HostClass))
-            {
-                Root.BringToFront();
-            }
+            return front;
         }
 
         private void OnChildDisposed(UIWindow child)

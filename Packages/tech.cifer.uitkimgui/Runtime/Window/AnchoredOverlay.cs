@@ -108,8 +108,8 @@ namespace UitkImgui
             overlay.style.display = DisplayStyle.None;
             overlay.RemoveFromHierarchy();
             home.Add(overlay);
-            // 開くときに子窓より前へ出したので、親子の並びを戻す
-            (closedHost.userData as UIWindow)?.BringToFront();
+            // 開いている間は子窓を後ろに置くので、戻す。グループは、他の窓の前へ出さない
+            (closedHost.userData as UIWindow)?.ArrangeChildren();
             Closed?.Invoke();
         }
 

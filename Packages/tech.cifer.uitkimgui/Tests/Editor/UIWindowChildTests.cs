@@ -120,10 +120,13 @@ namespace UitkImgui.Tests
 
             overlay.Open();
             parent.BringToFront();
+            var other = new VisualElement();
+            layer.Add(other);
             Assert.Less(layer.IndexOf(child.Root), layer.IndexOf(parent.Root), "開いた重なりが子窓に隠れる");
 
             overlay.Close();
             Assert.Less(layer.IndexOf(parent.Root), layer.IndexOf(child.Root), "閉じても子窓が親の下に残る");
+            Assert.Less(layer.IndexOf(child.Root), layer.IndexOf(other), "閉じただけで、他の窓の前へ出た");
         }
 
         [Test]
