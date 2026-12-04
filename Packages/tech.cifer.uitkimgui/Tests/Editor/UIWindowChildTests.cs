@@ -285,6 +285,20 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void HidingParentClosesOverlayOfChild()
+        {
+            var layer = new VisualElement();
+            layer.Add(parent.Root);
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
+            var overlay = AddOverlayTo(child);
+            overlay.Open();
+
+            parent.IsVisible.Value = false;
+
+            Assert.IsFalse(overlay.IsOpen, "隠れた窓の重なりが開いたまま");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));

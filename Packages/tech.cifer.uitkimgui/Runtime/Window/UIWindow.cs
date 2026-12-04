@@ -319,6 +319,11 @@ namespace UitkImgui
         private void UpdateDisplay()
         {
             Root.style.display = IsShown ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!IsShown)
+            {
+                // 重なりの板は窓の外にあるので、閉じないと、見えないまま残ってクリックを遮る
+                openOverlay?.Close();
+            }
             foreach (var child in children)
             {
                 child.UpdateDisplay();
