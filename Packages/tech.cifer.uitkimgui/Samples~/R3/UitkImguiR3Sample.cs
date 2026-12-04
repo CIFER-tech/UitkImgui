@@ -28,8 +28,17 @@ public sealed class UitkImguiR3Sample : MonoBehaviour
         transport.OnSeekAsObservable().Subscribe(time => Debug.Log($"Seek: {time}")).AddTo(this);
         Observable.EveryUpdate()
             .Where(_ => transport.IsPlaying.Value)
-            .Subscribe(_ => transport.Value.Value = Mathf.Repeat(
-                transport.Value.Value + Time.deltaTime * transport.Speed.Value, transport.Duration.Value))
+            .Subscribe(_ => AdvancePlayback(transport))
             .AddTo(this);
+    }
+
+    private void AdvancePlayback(TransportPart transport)
+    {
+        // 終端で止まったあとに再生を押したときは、先頭からやり直す
+        var start = transport.Value.Value >= transport.Duration.Value ? 0f : transport.Value.Value;
+        var time = start + Time.deltaTime * transport.Speed.Value;
+        var isEnded = time >= transport.Duration.Value;
+        transport.Value.Value = transport.IsLooping.Value ? Mathf.Repeat(time, transport.Duration.Value) : time;
+        transport.IsPlaying.Value = !isEnded || transport.IsLooping.Value;
     }
 }
