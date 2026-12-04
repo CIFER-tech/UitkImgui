@@ -170,13 +170,27 @@ namespace UitkImgui
             return genreName + KeySeparator + windowName;
         }
 
-        // 子窓は同じ層の兄弟要素なので、一緒に前へ出さないと、他の窓や親の下に隠れる
+        // 親子の窓は同じ層の兄弟要素なので、まとめて前へ出さないと、一部が他の窓の下に残る
         internal void BringToFront()
+        {
+            var topWindow = this;
+            while (topWindow.parent != null)
+            {
+                topWindow = topWindow.parent;
+            }
+            topWindow.BringTreeToFront();
+            if (this != topWindow)
+            {
+                BringTreeToFront();
+            }
+        }
+
+        private void BringTreeToFront()
         {
             Root.BringToFront();
             foreach (var child in children)
             {
-                child.BringToFront();
+                child.BringTreeToFront();
             }
         }
 
