@@ -329,7 +329,7 @@ namespace UitkImgui.Tests
 
             parent.Resize(new Vector2(50f, 50f));
 
-            Assert.AreEqual(new Vector2(350f, 250f), parent.Bounds.size);
+            Assert.AreEqual(new Vector2(350f, 250f), parent.Bounds.size, "既定の窓の大きさが変わらない");
         }
 
         [Test]
