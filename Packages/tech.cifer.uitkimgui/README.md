@@ -30,7 +30,7 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 | `Value` | 値。同じ値を入れたときは通知しない |
 | `Changed` | 値が変わったときの `event`。登録した時点の値は流さない |
 | `Subscribe(onNext)` | 今の値をすぐに流し、その後の変更も流す。戻り値を `Dispose` すると外れる |
-| `SetValueWithoutNotify(value)` | 通知せずに値だけを変える |
+| `SetValueWithoutNotify(value)` | 通知せずに値だけを変える。パーツやウィンドウが持つ値に使うと、画面の表示も範囲への丸めも反映されないので、それらには `Value` に書く |
 
 `Subscribe` の戻り値に `.AddTo(this)` を付けると、その MonoBehaviour の破棄に合わせて外れる。パーツやウィンドウが破棄されるときは、中の購読もまとめて外れる。破棄済みの MonoBehaviour に付けると、すぐに外れる。
 
