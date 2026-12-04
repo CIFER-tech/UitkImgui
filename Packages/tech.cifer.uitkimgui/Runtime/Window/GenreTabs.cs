@@ -110,7 +110,7 @@ namespace UitkImgui
             label.style.top = (buttonHeight - labelSize.y) / 2f;
         }
 
-        private void ToggleSelection(string genreName)
+        internal void ToggleSelection(string genreName)
         {
             selectedGenreName = genreName == selectedGenreName ? null : genreName;
             foreach (var pair in genreButtons)

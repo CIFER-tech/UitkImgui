@@ -24,6 +24,7 @@ namespace UitkImgui.Tests
             var tabs = new GenreTabs();
             var window = new UIWindow("Camera", "Exposure", 0);
             tabs.Add(window);
+            tabs.ToggleSelection("Camera");
 
             window.Dispose();
 
