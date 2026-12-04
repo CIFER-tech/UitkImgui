@@ -149,7 +149,7 @@ namespace UitkImgui
                 // 開いている重なりと、その下に敷いた板を動かさないよう、グループのいちばん後ろに置く
                 if (child.Root.parent != null)
                 {
-                    child.Root.PlaceBehind(topWindow.Root);
+                    child.Root.PlaceBehind(topWindow.BackmostElement());
                 }
             }
             else
@@ -231,7 +231,7 @@ namespace UitkImgui
             {
                 if (openOverlayCount > 0)
                 {
-                    child.Root.PlaceBehind(Root);
+                    child.Root.PlaceBehind(BackmostElement());
                     child.ArrangeChildren();
                 }
                 else
@@ -241,6 +241,18 @@ namespace UitkImgui
                 }
             }
             return front;
+        }
+
+        // 自分と、自分の直下に敷いた重なりの板のうち、いちばん後ろの要素。ほかの窓は、これより後ろに置いて、板を窓の直下に保つ
+        private VisualElement BackmostElement()
+        {
+            var layer = Root.parent;
+            var index = layer.IndexOf(Root);
+            while (index > 0 && layer[index - 1].ClassListContains(AnchoredOverlay.BackdropClass))
+            {
+                index--;
+            }
+            return layer[index];
         }
 
         internal void OnOverlayOpened()

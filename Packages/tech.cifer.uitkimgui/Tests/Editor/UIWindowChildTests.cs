@@ -174,12 +174,15 @@ namespace UitkImgui.Tests
             var layer = new VisualElement();
             layer.Add(parent.Root);
             AddOverlayTo(parent).Open();
+            var backdrop = layer.Q(className: AnchoredOverlay.BackdropClass);
             var other = new VisualElement();
             layer.Add(other);
 
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
 
             Assert.Less(layer.IndexOf(child.Root), layer.IndexOf(parent.Root), "足した子窓が重なりを隠す");
+            Assert.Less(layer.IndexOf(child.Root), layer.IndexOf(backdrop), "足した子窓が、重なりの板より前に出た");
+            Assert.AreEqual(layer.IndexOf(parent.Root) - 1, layer.IndexOf(backdrop), "重なりの板が、窓の直下から外れた");
             Assert.Less(layer.IndexOf(parent.Root), layer.IndexOf(other), "子窓を足しただけで、グループが他の窓の前へ出た");
         }
 
