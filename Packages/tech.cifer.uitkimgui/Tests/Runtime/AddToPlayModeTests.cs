@@ -22,5 +22,20 @@ namespace UitkImgui.Tests
 
             CollectionAssert.AreEqual(new[] { 0 }, received);
         }
+
+        [UnityTest]
+        public IEnumerator SubscriptionToDestroyedOwnerIsRemovedImmediately()
+        {
+            var value = new UiValue<int>();
+            var received = new List<int>();
+            var owner = new GameObject().AddComponent<AddToOwner>();
+            Object.Destroy(owner.gameObject);
+            yield return null;
+
+            value.Subscribe(received.Add).AddTo(owner);
+            value.Value = 1;
+
+            CollectionAssert.AreEqual(new[] { 0 }, received);
+        }
     }
 }

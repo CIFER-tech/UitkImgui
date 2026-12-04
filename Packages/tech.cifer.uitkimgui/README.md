@@ -32,7 +32,9 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 | `Subscribe(onNext)` | 今の値をすぐに流し、その後の変更も流す。戻り値を `Dispose` すると外れる |
 | `SetValueWithoutNotify(value)` | 通知せずに値だけを変える |
 
-`Subscribe` の戻り値に `.AddTo(this)` を付けると、その MonoBehaviour の破棄に合わせて外れる。パーツやウィンドウが破棄されるときは、中の購読もまとめて外れる。
+`Subscribe` の戻り値に `.AddTo(this)` を付けると、その MonoBehaviour の破棄に合わせて外れる。パーツやウィンドウが破棄されるときは、中の購読もまとめて外れる。破棄済みの MonoBehaviour に付けると、すぐに外れる。
+
+一度もアクティブになっていない GameObject は、破棄しても外れないことがある。`using R3;` を書いたファイルでも、MonoBehaviour への `.AddTo(this)` は、R3 の購読を含めてこのメソッドになる。そのような GameObject で R3 の購読を外すときは、`.AddTo(gameObject)` と書いて R3 の `AddTo` を使う。
 
 ## UI の表示切り替え
 
