@@ -39,6 +39,8 @@ namespace UitkImgui
         public string WindowName { get; }
         public string Key { get; }
         public ReactiveProperty<bool> IsVisible { get; } = new(true);
+        // false のとき、右下のつまみを隠し、ドラッグで大きさを変えられなくする。SetBounds や SetDefaults での指定は妨げない
+        public ReactiveProperty<bool> IsResizable { get; } = new(true);
         public Observable<Unit> BoundsChanged => boundsChangedSubject;
 
         // 子窓のとき、位置は親の右上からのずれ
@@ -92,7 +94,9 @@ namespace UitkImgui
             Root.RegisterCallback<PointerDownEvent>(_ => BringToFrontOnPress(), TrickleDown.TrickleDown);
             Root.RegisterCallback<GeometryChangedEvent>(_ => ApplyBounds());
             titleLabel.AddManipulator(new PointerDragManipulator(Move, NotifyBoundsChanged));
-            Root.Q("resize-handle").AddManipulator(new PointerDragManipulator(Resize, NotifyBoundsChanged));
+            var resizeHandle = Root.Q("resize-handle");
+            resizeHandle.AddManipulator(new PointerDragManipulator(Resize, NotifyBoundsChanged));
+            IsResizable.Subscribe(value => resizeHandle.style.display = value ? DisplayStyle.Flex : DisplayStyle.None).AddTo(disposables);
 
             IsVisible.Subscribe(_ => UpdateDisplay()).AddTo(disposables);
             ApplyBounds();
@@ -331,16 +335,28 @@ namespace UitkImgui
             return ClampedPosition(PositionOrigin() + position);
         }
 
-        private void Move(Vector2 delta)
+        internal void Move(Vector2 delta)
         {
+            // 子の位置は親からの相対なので、最上位の窓を動かせば、親も子も孫もまとめて動く
+            if (parent != null)
+            {
+                parent.Move(delta);
+                return;
+            }
+
             var origin = PositionOrigin();
             var moved = ClampedPosition(ClampedPosition(origin + position) + delta);
             position = moved - origin;
             ApplyBounds();
         }
 
-        private void Resize(Vector2 delta)
+        internal void Resize(Vector2 delta)
         {
+            if (!IsResizable.Value)
+            {
+                return;
+            }
+
             size = Vector2.Max(size + delta, new Vector2(MinWidth, MinHeight));
             ApplyBounds();
         }
