@@ -143,19 +143,16 @@ namespace UitkImgui
             child.Disposed += OnChildDisposed;
             Root.parent?.Add(child.Root);
             children.Add(child);
-            var topWindow = TopWindow();
-            if (topWindow.HasOpenOverlay())
-            {
-                // 開いている重なりと、その下に敷いた板を動かさないよう、グループのいちばん後ろに置く
-                if (child.Root.parent != null)
-                {
-                    child.Root.PlaceBehind(topWindow.BackmostElement());
-                }
-            }
-            else
+            var overlayWindow = TopWindow().FindOverlayWindow();
+            if (overlayWindow == null)
             {
                 // 層の末尾のままだと、親より前の窓にかぶさる
                 ArrangeChildren();
+            }
+            else if (child.Root.parent != null)
+            {
+                // 開いている重なりを隠さないよう、その板のすぐ後ろに置く
+                child.Root.PlaceBehind(overlayWindow.BackmostElement());
             }
             child.ApplyBounds();
             child.UpdateDisplay();
@@ -210,7 +207,7 @@ namespace UitkImgui
         // 重なりを開いている間に押せるのは、重なりと基準の要素だけ。並べ直すと、重なりの下に敷いた板が、窓の直下から外れる
         internal void BringToFrontOnPress()
         {
-            if (TopWindow().HasOpenOverlay())
+            if (TopWindow().FindOverlayWindow() != null)
             {
                 return;
             }
@@ -283,20 +280,21 @@ namespace UitkImgui
             }
         }
 
-        private bool HasOpenOverlay()
+        private UIWindow FindOverlayWindow()
         {
             if (openOverlay != null)
             {
-                return true;
+                return this;
             }
             foreach (var child in children)
             {
-                if (child.HasOpenOverlay())
+                var found = child.FindOverlayWindow();
+                if (found != null)
                 {
-                    return true;
+                    return found;
                 }
             }
-            return false;
+            return null;
         }
 
         private void OnChildDisposed(UIWindow child)
