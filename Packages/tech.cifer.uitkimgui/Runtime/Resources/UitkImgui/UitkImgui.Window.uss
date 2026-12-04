@@ -135,30 +135,6 @@
     color: white;
 }
 
-.uitkimgui-status-bar {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    height: var(--uitkimgui-band-size);
-    flex-direction: row;
-    align-items: center;
-    padding: 0 8px;
-    background-color: var(--uitkimgui-bg-band);
-    font-size: var(--uitkimgui-font-size);
-}
-
-.uitkimgui-status-bar .uitkimgui-part {
-    min-height: 0;
-    margin: 0 12px 0 0;
-}
-
-.uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__text {
-    flex-grow: 0;
-    white-space: nowrap;
-    color: var(--uitkimgui-text-dim);
-}
-
 .uitkimgui-part {
     flex-direction: row;
     align-items: center;
@@ -183,11 +159,9 @@
     white-space: normal;
 }
 
-/* Controls.uss の `.uitkimgui-window .unity-button` (margin・背景色・:hover) に負けないよう、クラスを 1 つ足して詳細度を上げる */
-.uitkimgui-window .unity-button.uitkimgui-part__button,
-.uitkimgui-window .unity-button.uitkimgui-part__row-button,
-.uitkimgui-status-bar .unity-button.uitkimgui-part__button,
-.uitkimgui-status-bar .unity-button.uitkimgui-part__row-button {
+/* Controls.uss の `.uitkimgui-surface .unity-button` (margin・背景色・:hover) に負けないよう、クラスを 1 つ足して詳細度を上げる */
+.uitkimgui-surface .unity-button.uitkimgui-part__button,
+.uitkimgui-surface .unity-button.uitkimgui-part__row-button {
     flex-grow: 1;
     height: var(--uitkimgui-row-height);
     margin: 1px 2px;
@@ -207,30 +181,18 @@
     white-space: nowrap;
 }
 
-/* 共通のルールより詳細度が同じなので、後ろに置いて勝たせる */
-.uitkimgui-status-bar .unity-button.uitkimgui-part__button {
-    flex-grow: 0;
-    height: 14px;
-}
-
-.uitkimgui-window .unity-button.uitkimgui-part__button:hover,
-.uitkimgui-window .unity-button.uitkimgui-part__row-button:hover,
-.uitkimgui-status-bar .unity-button.uitkimgui-part__button:hover,
-.uitkimgui-status-bar .unity-button.uitkimgui-part__row-button:hover {
+.uitkimgui-surface .unity-button.uitkimgui-part__button:hover,
+.uitkimgui-surface .unity-button.uitkimgui-part__row-button:hover {
     background-color: var(--uitkimgui-bg-button-hover);
 }
 
-.uitkimgui-window .unity-button.uitkimgui-part__row-button--selected,
-.uitkimgui-window .unity-button.uitkimgui-part__row-button--selected:hover,
-.uitkimgui-status-bar .unity-button.uitkimgui-part__row-button--selected,
-.uitkimgui-status-bar .unity-button.uitkimgui-part__row-button--selected:hover {
+.uitkimgui-surface .unity-button.uitkimgui-part__row-button--selected,
+.uitkimgui-surface .unity-button.uitkimgui-part__row-button--selected:hover {
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-.uitkimgui-window .unity-button.uitkimgui-part__button:active,
-.uitkimgui-window .unity-button.uitkimgui-part__row-button:active,
-.uitkimgui-status-bar .unity-button.uitkimgui-part__button:active,
-.uitkimgui-status-bar .unity-button.uitkimgui-part__row-button:active {
+.uitkimgui-surface .unity-button.uitkimgui-part__button:active,
+.uitkimgui-surface .unity-button.uitkimgui-part__row-button:active {
     background-color: var(--uitkimgui-bg-button-pressed);
 }
 
@@ -293,8 +255,8 @@
 }
 
 /* Controls.uss の `.unity-button` に負けないよう、クラスを 1 つ足す */
-.uitkimgui-window .unity-button.uitkimgui-part__input,
-.uitkimgui-window .unity-button.uitkimgui-part__input:hover {
+.uitkimgui-surface .unity-button.uitkimgui-part__input,
+.uitkimgui-surface .unity-button.uitkimgui-part__input:hover {
     height: var(--uitkimgui-row-height);
     /* 右は、矢印 (12px) と右の余白 (4px) と、文字との間隔 (4px) */
     padding: 0 20px 0 4px;
@@ -308,7 +270,7 @@
 }
 
 /* 大きさはテーマに任せ、位置だけを Dropdown と MultiDropdown でそろえる。テーマの位置に負けないよう、接頭辞を付ける */
-.uitkimgui-window .unity-base-popup-field__arrow {
+.uitkimgui-surface .unity-base-popup-field__arrow {
     position: absolute;
     right: 4px;
     top: 50%;
@@ -325,8 +287,8 @@
 }
 
 /* 普通のドロップダウンの一覧 (UitkImgui.Popup.uss) と同じ寸法・位置の丸を、選択中の項目の左に出す。
-   Controls.uss の `.uitkimgui-window .unity-toggle*` に負けないよう、同じ接頭辞を付ける */
-.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle {
+   Controls.uss の `.uitkimgui-surface .unity-toggle*` に負けないよう、同じ接頭辞を付ける */
+.uitkimgui-surface.uitkimgui-multidropdown__list .unity-toggle {
     position: relative;
     height: var(--uitkimgui-row-height);
     padding: 0 4px 0 16px;
@@ -335,13 +297,13 @@
     font-size: var(--uitkimgui-font-size);
 }
 
-.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle .unity-base-field__label {
+.uitkimgui-surface.uitkimgui-multidropdown__list .unity-toggle .unity-base-field__label {
     width: auto;
     min-width: 0;
     flex-grow: 0;
 }
 
-.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle__input {
+.uitkimgui-surface.uitkimgui-multidropdown__list .unity-toggle__input {
     position: absolute;
     left: 5px;
     top: 50%;
@@ -356,7 +318,7 @@
     background-color: transparent;
 }
 
-.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle__checkmark {
+.uitkimgui-surface.uitkimgui-multidropdown__list .unity-toggle__checkmark {
     width: 6px;
     height: 6px;
     margin: 0;
@@ -365,17 +327,17 @@
     background-color: transparent;
 }
 
-.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle__input:checked > .unity-toggle__checkmark {
+.uitkimgui-surface.uitkimgui-multidropdown__list .unity-toggle__input:checked > .unity-toggle__checkmark {
     border-width: 0;
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle:hover {
+.uitkimgui-surface.uitkimgui-multidropdown__list .unity-toggle:hover {
     background-color: var(--uitkimgui-bg-button-active);
 }
 
 /* hover の背景が同じ色なので、丸が消えないよう、暗い色にする */
-.uitkimgui-window .uitkimgui-multidropdown__list .unity-toggle:hover .unity-toggle__input:checked > .unity-toggle__checkmark {
+.uitkimgui-surface.uitkimgui-multidropdown__list .unity-toggle:hover .unity-toggle__input:checked > .unity-toggle__checkmark {
     background-color: var(--uitkimgui-bg-popup);
 }
 
@@ -431,11 +393,11 @@
 }
 
 /* スライダの枠と隣り合う側の枠を除き、区切りの線を 1px にする */
-.uitkimgui-window .uitkimgui-range__field#lower .unity-base-field__input {
+.uitkimgui-surface .uitkimgui-range__field#lower .unity-base-field__input {
     border-right-width: 0;
 }
 
-.uitkimgui-window .uitkimgui-range__field#upper .unity-base-field__input {
+.uitkimgui-surface .uitkimgui-range__field#upper .unity-base-field__input {
     border-left-width: 0;
 }
 
@@ -480,14 +442,13 @@
     background-color: var(--uitkimgui-bg-input);
 }
 
-/* 窓の外 (上の帯など) のパーツでも、重なりの中の位置が決まるよう、位置と大きさは、接頭辞なしにする */
 .uitkimgui-curve-editor__axis-label {
     position: absolute;
     height: 12px;
 }
 
-/* Controls.uss の `.uitkimgui-window .unity-text-element` (色と大きさ) に勝つため、接頭辞を付ける */
-.uitkimgui-window .uitkimgui-curve-editor__axis-label {
+/* Controls.uss の `.uitkimgui-surface .unity-text-element` (色と大きさ) に勝つため、接頭辞を付ける */
+.uitkimgui-surface .uitkimgui-curve-editor__axis-label {
     font-size: var(--uitkimgui-font-size-small);
     color: var(--uitkimgui-text-dim);
 }
@@ -497,8 +458,8 @@
     margin-top: 4px;
 }
 
-/* Controls.uss の `.uitkimgui-window .unity-base-field` (margin: 0) は、あとから読み込まれ、詳細度も同じなので、クラスを 1 つ足して勝つ */
-.uitkimgui-window .unity-base-field.uitkimgui-curve-editor__field {
+/* Controls.uss の `.uitkimgui-surface .unity-base-field` (margin: 0) は、あとから読み込まれ、詳細度も同じなので、クラスを 1 つ足して勝つ */
+.uitkimgui-surface .unity-base-field.uitkimgui-curve-editor__field {
     flex-grow: 1;
     flex-basis: 0;
     /* 入力部の中身の幅で欄が広がり、隣のラベルへ食い込まないよう、等分の幅に収める */
@@ -508,19 +469,19 @@
 }
 
 /* USS は :last-child を解釈しないので、左の欄だけを、名前で選んで間隔を空ける */
-.uitkimgui-window .unity-base-field.uitkimgui-curve-editor__field#time {
+.uitkimgui-surface .unity-base-field.uitkimgui-curve-editor__field#time {
     margin-right: 16px;
 }
 
 /* Controls.uss が欄の入力部を行の高さにそろえるだけで幅を決めないため、ラベルの残りを入力部へ渡す */
-.uitkimgui-window .uitkimgui-curve-editor__field .unity-base-field__label {
+.uitkimgui-surface .uitkimgui-curve-editor__field .unity-base-field__label {
     width: auto;
     min-width: 0;
     margin-right: 4px;
     flex-shrink: 0;
 }
 
-.uitkimgui-window .uitkimgui-curve-editor__field .unity-base-field__input {
+.uitkimgui-surface .uitkimgui-curve-editor__field .unity-base-field__input {
     flex-grow: 1;
     flex-basis: 0;
     min-width: 24px;
