@@ -1,6 +1,7 @@
 using System;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -69,6 +70,21 @@ namespace UitkImgui.Tests
             button.Dispose();
 
             Assert.Catch<OperationCanceledException>(() => awaiter.GetResult());
+        }
+
+        [Test]
+        public void CancellingFromOtherThreadDoesNotWaitForMainThread()
+        {
+            using var cancellation = new CancellationTokenSource();
+            var button = window.AddButton("Run");
+            var awaiter = button.OnClickAsync(cancellation.Token).GetAwaiter();
+
+            var isCancelReturned = Task.Run(cancellation.Cancel).Wait(1000);
+
+            Assert.IsTrue(isCancelReturned, "取り消し元のスレッドが、メインスレッドを待っている");
+            button.Click();
+            Assert.IsTrue(awaiter.IsCompleted, "押しても終わらない");
+            awaiter.GetResult();
         }
 
         [Test]

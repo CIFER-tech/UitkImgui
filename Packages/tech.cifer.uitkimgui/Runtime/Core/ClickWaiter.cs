@@ -22,8 +22,22 @@ namespace UitkImgui
             owner.Add(this);
             if (!isFinished)
             {
-                // 別のスレッドから取り消されても、メインスレッドで終わらせる
-                cancellationRegistration = cancellationToken.Register(Dispose, true);
+                // 別のスレッドから取り消されても、メインスレッドで終わらせる。
+                // Register の useSynchronizationContext は、取り消し元がメインスレッドを待つので、
+                // Finish の cancellationRegistration.Dispose() とデッドロックする
+                var mainContext = SynchronizationContext.Current;
+                var mainThreadId = Environment.CurrentManagedThreadId;
+                cancellationRegistration = cancellationToken.Register(() =>
+                {
+                    if (Environment.CurrentManagedThreadId == mainThreadId)
+                    {
+                        Dispose();
+                    }
+                    else
+                    {
+                        mainContext.Post(_ => Dispose(), null);
+                    }
+                });
             }
             return awaitable;
         }
