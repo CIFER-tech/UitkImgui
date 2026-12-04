@@ -116,7 +116,6 @@
     min-width: 100px;
 }
 
-/* 最新の 1 行だけを見せる。末尾への自動スクロールは、スクロールバーの値を使うので、消さずに、見えず押せないようにする */
 /* フォントの行の高さがボタンの高さを超え、g や y の下が切れるので、枠のない Log は帯の高さを使う */
 .uitkimgui-status-bar .uitkimgui-part.uitkimgui-log {
     width: 200px;
@@ -128,6 +127,7 @@
     height: var(--uitkimgui-band-size);
 }
 
+/* 最新の 1 行だけを見せる。末尾への自動スクロールは、スクロールバーの値を使うので、消さずに、見えず押せないようにする */
 .uitkimgui-status-bar .uitkimgui-log .unity-scroller {
     width: 0;
     min-width: 0;
