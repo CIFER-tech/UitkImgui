@@ -44,7 +44,6 @@ namespace UitkImgui
         // 子窓のとき、位置は親の右上からのずれ
         public Rect Bounds => new(position, size);
 
-        // 窓が実際に見えているか。子窓は、親が隠れていれば隠れる
         private bool IsShown => IsVisible.Value && (parent == null || parent.IsShown);
 
         internal VisualElement Root { get; }
@@ -107,8 +106,7 @@ namespace UitkImgui
             NotifyBoundsChanged();
         }
 
-        // 保存した状態がないときの、窓の大きさと表示状態。窓を作った直後、保存した状態を戻す前に使う。
-        // 保存した状態があれば、あとから SetBounds と IsVisible で上書きされる
+        // 窓を作った直後、保存した状態を戻す前に呼ぶ。保存した状態があれば、あとから SetBounds と IsVisible で上書きされる
         internal void SetDefaults(Vector2 defaultSize, bool isVisible)
         {
             size = Vector2.Max(defaultSize, new Vector2(MinWidth, MinHeight));
