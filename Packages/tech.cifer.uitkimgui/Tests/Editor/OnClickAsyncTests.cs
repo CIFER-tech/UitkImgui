@@ -109,5 +109,11 @@ namespace UitkImgui.Tests
 
             Assert.DoesNotThrow(window.Dispose);
         }
+
+        [Test]
+        public void BindableFromNullIsDefault()
+        {
+            Assert.DoesNotThrow(() => window.AddLabel(Bindable<string>.From(null)));
+        }
     }
 }

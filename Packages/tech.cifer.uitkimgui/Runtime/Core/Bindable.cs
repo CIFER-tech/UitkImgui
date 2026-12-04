@@ -27,7 +27,7 @@ namespace UitkImgui
         /// <summary>利用側が実装した <see cref="IReadOnlyUiValue{T}"/> は暗黙変換できないので、これで作る。</summary>
         public static Bindable<T> From(IReadOnlyUiValue<T> source)
         {
-            return new Bindable<T>(default, source.Subscribe);
+            return source != null ? new Bindable<T>(default, source.Subscribe) : default;
         }
 
         // subscribeToSource は、今の値をすぐに流し、その後の変更も流す
