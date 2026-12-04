@@ -24,25 +24,49 @@ namespace UitkImgui
         private readonly CompositeDisposable disposables = new();
         private readonly Subject<Unit> boundsChangedSubject = new();
         private readonly List<UIPart> parts = new();
+        private readonly List<UIWindow> children = new();
+        // 子窓のとき、親。親の右上を原点にして、位置を決める
+        private readonly UIWindow parent;
+        // 子窓のとき、親の右上からのずれ。親のない窓では、画面上の位置
         private Vector2 position;
-        private Vector2 size = new(DefaultWidth, DefaultHeight);
+        private Vector2 size;
+        private bool isDisposed;
 
         public string GenreName { get; }
         public string WindowName { get; }
         public string Key { get; }
         public ReactiveProperty<bool> IsVisible { get; } = new(true);
         public Observable<Unit> BoundsChanged => boundsChangedSubject;
+
+        // 子窓のとき、位置は親の右上からのずれ
         public Rect Bounds => new(position, size);
 
         internal VisualElement Root { get; }
         internal VisualElement Content { get; }
 
+        // 破棄されたことを、窓を持つ側へ知らせる
+        internal event Action<UIWindow> Disposed;
+
         internal UIWindow(string genreName, string windowName, int index)
+            : this(genreName, windowName, MakeKey(genreName, windowName), null,
+                new Vector2(FirstWindowLeft, FirstWindowTop) + Vector2.one * (CascadeOffset * index),
+                new Vector2(DefaultWidth, DefaultHeight))
+        {
+        }
+
+        private UIWindow(UIWindow parent, string windowName, Vector2 childSize, Vector2 offset)
+            : this(parent.GenreName, windowName, MakeKey(parent.Key, windowName), parent, offset, childSize)
+        {
+        }
+
+        private UIWindow(string genreName, string windowName, string key, UIWindow parent, Vector2 initialPosition, Vector2 initialSize)
         {
             GenreName = genreName;
             WindowName = windowName;
-            Key = MakeKey(genreName, windowName);
-            position = new Vector2(FirstWindowLeft, FirstWindowTop) + Vector2.one * (CascadeOffset * index);
+            Key = key;
+            this.parent = parent;
+            position = initialPosition;
+            size = Vector2.Max(initialSize, new Vector2(MinWidth, MinHeight));
 
             Root = PackageResources.InstantiateElement("Window/Window", "window");
             var contentScroll = Root.Q<ScrollView>("content");
@@ -53,16 +77,24 @@ namespace UitkImgui
             var titleLabel = Root.Q<Label>("title");
             titleLabel.text = windowName;
 
-            Root.Q<Button>("close").clicked += Close;
+            var closeButton = Root.Q<Button>("close");
+            closeButton.clicked += Close;
+            if (parent != null)
+            {
+                // 子窓は、親と一緒に出し入れするので、自分では閉じさせない
+                closeButton.style.display = DisplayStyle.None;
+            }
             Root.RegisterCallback<PointerDownEvent>(_ => Root.BringToFront(), TrickleDown.TrickleDown);
             Root.RegisterCallback<GeometryChangedEvent>(_ => ApplyBounds());
             titleLabel.AddManipulator(new PointerDragManipulator(Move, NotifyBoundsChanged));
             Root.Q("resize-handle").AddManipulator(new PointerDragManipulator(Resize, NotifyBoundsChanged));
 
-            IsVisible.Subscribe(isVisible => Root.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None)
-                .AddTo(disposables);
+            IsVisible.Subscribe(_ => UpdateDisplay()).AddTo(disposables);
             ApplyBounds();
         }
+
+        // 窓が実際に見えているか。子窓は、親が隠れていれば隠れる
+        private bool IsShown => IsVisible.Value && (parent == null || parent.IsShown);
 
         public void SetBounds(Rect bounds)
         {
@@ -72,6 +104,15 @@ namespace UitkImgui
             NotifyBoundsChanged();
         }
 
+        // 保存した状態がないときの、窓の大きさと表示状態。窓を作った直後、保存した状態を戻す前に使う。
+        // 保存した状態があれば、あとから SetBounds と IsVisible で上書きされる
+        internal void SetDefaults(Vector2 defaultSize, bool isVisible)
+        {
+            size = Vector2.Max(defaultSize, new Vector2(MinWidth, MinHeight));
+            IsVisible.Value = isVisible;
+            ApplyBounds();
+        }
+
         public TPart Add<TPart>(TPart part) where TPart : UIPart
         {
             Content.Add(part.Root);
@@ -79,8 +120,32 @@ namespace UitkImgui
             return part;
         }
 
+        // 親の右上を原点にした窓を足す。親が動くと付いて動き、親が隠れると隠れる。
+        // 左の帯の一覧には出さず、位置と大きさは保存しない。親の窓が窓の層に置かれたあとで呼ぶ
+        public UIWindow AddChildWindow(string windowName, Vector2 childSize, Vector2 offset = default)
+        {
+            var child = new UIWindow(this, windowName, childSize, offset);
+            child.Disposed += OnChildDisposed;
+            Root.parent?.Add(child.Root);
+            children.Add(child);
+            child.ApplyBounds();
+            child.UpdateDisplay();
+            return child;
+        }
+
         public void Dispose()
         {
+            if (isDisposed)
+            {
+                return;
+            }
+            isDisposed = true;
+
+            foreach (var child in children.ToArray())
+            {
+                child.Dispose();
+            }
+            children.Clear();
             foreach (var part in parts)
             {
                 part.Dispose();
@@ -90,11 +155,17 @@ namespace UitkImgui
             IsVisible.Dispose();
             boundsChangedSubject.Dispose();
             Root.RemoveFromHierarchy();
+            Disposed?.Invoke(this);
         }
 
         internal static string MakeKey(string genreName, string windowName)
         {
             return genreName + KeySeparator + windowName;
+        }
+
+        private void OnChildDisposed(UIWindow child)
+        {
+            children.Remove(child);
         }
 
         private void NotifyBoundsChanged()
@@ -107,9 +178,31 @@ namespace UitkImgui
             IsVisible.Value = false;
         }
 
+        private void UpdateDisplay()
+        {
+            Root.style.display = IsShown ? DisplayStyle.Flex : DisplayStyle.None;
+            foreach (var child in children)
+            {
+                child.UpdateDisplay();
+            }
+        }
+
+        // 位置の原点。親のない窓では (0, 0)、子窓では親の右上
+        private Vector2 Anchor()
+        {
+            return parent == null ? Vector2.zero : parent.ShownPosition() + new Vector2(parent.size.x, 0f);
+        }
+
+        private Vector2 ShownPosition()
+        {
+            return ClampedPosition(Anchor() + position);
+        }
+
         private void Move(Vector2 delta)
         {
-            position = ClampedPosition(ClampedPosition(position) + delta);
+            var anchor = Anchor();
+            var moved = ClampedPosition(ClampedPosition(anchor + position) + delta);
+            position = moved - anchor;
             ApplyBounds();
         }
 
@@ -139,11 +232,16 @@ namespace UitkImgui
         // 一時的な縮小で、保存した位置を上書きしないため
         internal void ApplyBounds()
         {
-            var shownPosition = ClampedPosition(position);
+            var shownPosition = ShownPosition();
             Root.style.left = shownPosition.x;
             Root.style.top = shownPosition.y;
             Root.style.width = size.x;
             Root.style.height = size.y;
+            // 親が動いたり大きさが変わったりしたら、子窓も付いて動く
+            foreach (var child in children)
+            {
+                child.ApplyBounds();
+            }
         }
     }
 }

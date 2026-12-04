@@ -39,6 +39,12 @@ namespace UitkImgui
             return GetRoot().AddWindow(genreName, windowName);
         }
 
+        // 保存した位置と大きさ・表示状態がないときの、窓の既定の大きさと表示状態を指定して作る
+        public static UIWindow AddWindow(string genreName, string windowName, Vector2 defaultSize, bool isVisible = true)
+        {
+            return GetRoot().AddWindow(genreName, windowName, defaultSize, isVisible);
+        }
+
         private static UIRoot GetRoot()
         {
             if (root == null)

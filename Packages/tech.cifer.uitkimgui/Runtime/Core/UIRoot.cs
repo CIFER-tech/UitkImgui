@@ -65,7 +65,8 @@ namespace UitkImgui
         private void OnDestroy()
         {
             StopApplyingVisibility();
-            foreach (var window in windowsByKey.Values)
+            // Dispose が windowsByKey から自分を外すので、写しを回す
+            foreach (var window in new List<UIWindow>(windowsByKey.Values))
             {
                 window.Dispose();
             }
@@ -220,6 +221,12 @@ namespace UitkImgui
 
         internal UIWindow AddWindow(string genreName, string windowName)
         {
+            return AddWindow(genreName, windowName, null, true);
+        }
+
+        // defaultSize と isVisible は、保存した状態がないときだけ効く。保存した状態は、あとの Attach が戻す
+        internal UIWindow AddWindow(string genreName, string windowName, Vector2? defaultSize, bool isVisible)
+        {
             var key = UIWindow.MakeKey(genreName, windowName);
             if (windowsByKey.TryGetValue(key, out var existing))
             {
@@ -228,6 +235,16 @@ namespace UitkImgui
 
             var window = new UIWindow(genreName, windowName, windowsByKey.Count);
             windowLayer.Add(window.Root);
+            if (defaultSize.HasValue)
+            {
+                window.SetDefaults(defaultSize.Value, isVisible);
+            }
+            else if (!isVisible)
+            {
+                window.IsVisible.Value = false;
+            }
+            // 破棄された窓を、同じ名前でもう一度作れるよう、一覧から外す
+            window.Disposed += disposed => windowsByKey.Remove(disposed.Key);
             stateStore.Attach(window);
             genreTabs.Add(window);
             windowsByKey.Add(key, window);
