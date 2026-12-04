@@ -51,8 +51,6 @@ namespace UitkImgui
         private static void ResetStatics()
         {
             root = null;
-            // 前の再生で登録した購読先は、破棄されているので、通知しない
-            IsVisible.Dispose();
             IsVisible.Value = true;
         }
 

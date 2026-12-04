@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Reflection;
 using NUnit.Framework;
 
@@ -5,21 +6,18 @@ namespace UitkImgui.Tests
 {
     public sealed class UIStaticResetTests
     {
-        // domain reload を止めた Play モードでは、この処理だけが前の再生の状態を消す
+        // domain reload を止めた Play モードでは、この処理だけが前の再生の状態を戻す。
+        // 購読は、この処理より先に登録されたものがあるので、消さない
         [Test]
-        public void ResetRestoresVisibilityAndRemovesOldSubscriptions()
+        public void ResetRestoresVisibilityAndKeepsSubscriptions()
         {
-            var notifyCount = 0;
+            var received = new List<bool>();
             UI.IsVisible.Value = false;
-            UI.IsVisible.Changed += _ => notifyCount++;
+            using var subscription = UI.IsVisible.Subscribe(received.Add);
 
             typeof(UI).GetMethod("ResetStatics", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
-            var isVisibleAfterReset = UI.IsVisible.Value;
-            UI.IsVisible.Value = false;
-            UI.IsVisible.Value = true;
 
-            Assert.IsTrue(isVisibleAfterReset, "表示の状態が戻らない");
-            Assert.AreEqual(0, notifyCount, "前の再生の購読が残っている");
+            CollectionAssert.AreEqual(new[] { false, true }, received);
         }
     }
 }
