@@ -41,6 +41,9 @@ namespace UitkImgui
         // 子窓のとき、位置は親の右上からのずれ
         public Rect Bounds => new(position, size);
 
+        // 窓が実際に見えているか。子窓は、親が隠れていれば隠れる
+        private bool IsShown => IsVisible.Value && (parent == null || parent.IsShown);
+
         internal VisualElement Root { get; }
         internal VisualElement Content { get; }
 
@@ -92,9 +95,6 @@ namespace UitkImgui
             IsVisible.Subscribe(_ => UpdateDisplay()).AddTo(disposables);
             ApplyBounds();
         }
-
-        // 窓が実際に見えているか。子窓は、親が隠れていれば隠れる
-        private bool IsShown => IsVisible.Value && (parent == null || parent.IsShown);
 
         public void SetBounds(Rect bounds)
         {
