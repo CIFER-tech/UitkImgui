@@ -29,7 +29,6 @@ namespace UitkImgui
                 slider.SetValueWithoutNotify(Value.Value);
             }
 
-            // 範囲を変えると UI が値を丸めるので、範囲のあとで値を入れ直す
             Disposables.Add(Min.Subscribe(_ => ApplyRange()));
             Disposables.Add(Max.Subscribe(_ => ApplyRange()));
             // Value を直接書かれて範囲の外になったときも、UI と同じく範囲に収める
