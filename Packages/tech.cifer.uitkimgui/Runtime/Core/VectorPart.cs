@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -20,7 +19,7 @@ namespace UitkImgui
                 var axisField = axisFields[i];
                 axisField.AddManipulator(NumberDragManipulator.ForFloat(axisField));
                 var axisLabel = BindProperty(axisNames[i]);
-                axisLabel.Subscribe(text => axisField.label = text).AddTo(Disposables);
+                Disposables.Add(axisLabel.Subscribe(text => axisField.label = text));
                 axisLabels.Add(axisLabel);
             }
         }

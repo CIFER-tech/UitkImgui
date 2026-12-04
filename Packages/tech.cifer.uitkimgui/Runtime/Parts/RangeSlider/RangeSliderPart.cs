@@ -1,5 +1,4 @@
 using System;
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -23,34 +22,35 @@ namespace UitkImgui
             Min = BindProperty(min);
             Max = BindProperty(max);
 
-            Min.AsObservable().CombineLatest(Max.AsObservable(), (minValue, maxValue) => (minValue, maxValue))
-                .Subscribe(limits =>
-                {
-                    slider.lowLimit = Mathf.Min(limits.minValue, limits.maxValue);
-                    slider.highLimit = Mathf.Max(limits.minValue, limits.maxValue);
-                    // UI だけが範囲に収まり、Value が範囲の外に残らないようにする
-                    Value.Value = ClampToOrder(Value.Value.x, Value.Value.y);
-                    slider.SetValueWithoutNotify(Value.Value);
-                })
-                .AddTo(Disposables);
+            void ApplyLimits()
+            {
+                slider.lowLimit = Mathf.Min(Min.Value, Max.Value);
+                slider.highLimit = Mathf.Max(Min.Value, Max.Value);
+                // UI だけが範囲に収まり、Value が範囲の外に残らないようにする
+                Value.Value = ClampToOrder(Value.Value.x, Value.Value.y);
+                slider.SetValueWithoutNotify(Value.Value);
+            }
+
+            Disposables.Add(Min.Subscribe(_ => ApplyLimits()));
+            Disposables.Add(Max.Subscribe(_ => ApplyLimits()));
             // Value を直接書かれて範囲の外になったときも、UI と同じく範囲に収める
-            Value.Subscribe(value =>
+            Disposables.Add(Value.Subscribe(value =>
+            {
+                var clamped = ClampToOrder(value.x, value.y);
+                if (clamped != value)
                 {
-                    var clamped = ClampToOrder(value.x, value.y);
-                    if (clamped != value)
-                    {
-                        Value.Value = clamped;
-                    }
-                })
-                .AddTo(Disposables);
+                    Value.Value = clamped;
+                }
+            }));
             BindField(slider);
 
             lowerField.AddManipulator(NumberDragManipulator.ForFloat(lowerField));
             upperField.AddManipulator(NumberDragManipulator.ForFloat(upperField));
-            Value.Subscribe(_ => ShowFieldValues()).AddTo(Disposables);
+            Disposables.Add(Value.Subscribe(_ => ShowFieldValues()));
             lowerField.RegisterValueChangedCallback(changeEvent => SetValueFromField(changeEvent.newValue, Value.Value.y));
             upperField.RegisterValueChangedCallback(changeEvent => SetValueFromField(Value.Value.x, changeEvent.newValue));
-            BindCurrent(() => FormattableString.Invariant($"{Value.Value.x:0.###} - {Value.Value.y:0.###}"), Value.AsUnitObservable());
+            BindCurrent(() => FormattableString.Invariant($"{Value.Value.x:0.###} - {Value.Value.y:0.###}"));
+            RefreshCurrentOn(Value);
         }
 
         // 範囲の外の数値を入力されて Value が変わらないときは、Value が流れず、欄だけが入力のまま残る
