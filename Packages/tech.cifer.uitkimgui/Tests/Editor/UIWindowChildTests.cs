@@ -284,6 +284,28 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void ResizeIsIgnoredWhenNotResizable()
+        {
+            parent.SetBounds(new Rect(0f, 0f, 300f, 200f));
+            parent.IsResizable.Value = false;
+
+            parent.Resize(new Vector2(50f, 50f));
+
+            Assert.AreEqual(new Vector2(300f, 200f), parent.Bounds.size, "固定の窓の大きさが変わった");
+            Assert.AreEqual(DisplayStyle.None, parent.Root.Q("resize-handle").style.display.value, "つまみが隠れていない");
+        }
+
+        [Test]
+        public void ResizeWorksByDefault()
+        {
+            parent.SetBounds(new Rect(0f, 0f, 300f, 200f));
+
+            parent.Resize(new Vector2(50f, 50f));
+
+            Assert.AreEqual(new Vector2(350f, 250f), parent.Bounds.size);
+        }
+
+        [Test]
         public void DisposingParentDisposesChildren()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
