@@ -13,6 +13,8 @@ namespace UitkImgui
         private const float MinWidth = 120f;
         private const float MinHeight = 60f;
         private const float CascadeOffset = 24f;
+        // 違う名前の窓を作り続けても、画面の外へずれていかないよう、この数で元の位置に戻る
+        private const int CascadeStepCount = 10;
         // 窓の層は帯の内側から始まるので、左の窓名の一覧 (帯の右の 96px) を避ける
         private const float FirstWindowLeft = 104f;
         private const float FirstWindowTop = 8f;
@@ -51,7 +53,7 @@ namespace UitkImgui
 
         internal UIWindow(string genreName, string windowName, int index)
             : this(genreName, windowName, MakeKey(genreName, windowName), null,
-                new Vector2(FirstWindowLeft, FirstWindowTop) + Vector2.one * (CascadeOffset * index),
+                new Vector2(FirstWindowLeft, FirstWindowTop) + Vector2.one * (CascadeOffset * (index % CascadeStepCount)),
                 new Vector2(DefaultWidth, DefaultHeight))
         {
         }

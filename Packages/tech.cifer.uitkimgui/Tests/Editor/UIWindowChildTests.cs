@@ -136,6 +136,14 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void CascadeReturnsToFirstPosition()
+        {
+            using var window = new UIWindow("Camera", "Focus", 10);
+
+            Assert.AreEqual(parent.Bounds.position, window.Bounds.position, "初期位置が右下へずれ続ける");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
