@@ -54,6 +54,14 @@ UI.IsVisible.Subscribe(isVisible => Debug.Log(isVisible));    // 表示の変化
 
 隠しても、窓の位置や値は保たれる。
 
+## ホイールのスクロール量
+
+窓、ジャンルのボタンの列、Log のスクロール量は、まとめて変えられる。既定値は、Unity 2023.2 以降が 9、それより前が 90。
+
+```csharp
+UI.MouseWheelScrollSize.Value = 30f;
+```
+
 ## パーツ
 
 すべてのパーツが `Label`、`Visible`、`Interactable` を持つ。値を持つパーツはさらに `Value` と `Current` を持つ。

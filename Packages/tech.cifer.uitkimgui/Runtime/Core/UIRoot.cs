@@ -75,6 +75,7 @@ namespace UitkImgui
             windowsByKey.Clear();
             stateStore?.Dispose();
             StatusBar?.Dispose();
+            genreTabs?.Dispose();
             RemovePopupStyleSheets();
         }
 

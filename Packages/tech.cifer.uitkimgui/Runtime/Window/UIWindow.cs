@@ -81,6 +81,7 @@ namespace UitkImgui
             Content.AddToClassList("uitkimgui-window__body");
             contentScroll.verticalScroller.AddToClassList("uitkimgui-window__scroller");
             ScrollerKnob.KeepVisible(contentScroll);
+            UI.MouseWheelScrollSize.Subscribe(scrollSize => contentScroll.mouseWheelScrollSize = scrollSize).AddTo(disposables);
             var titleLabel = Root.Q<Label>("title");
             titleLabel.text = windowName;
 

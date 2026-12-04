@@ -19,6 +19,7 @@ namespace UitkImgui
         {
             scroll = Root.Q<ScrollView>("scroll");
             ScrollerKnob.KeepVisible(scroll);
+            UI.MouseWheelScrollSize.Subscribe(scrollSize => scroll.mouseWheelScrollSize = scrollSize).AddTo(Disposables);
             // 行を足したあとのレイアウトで最大値が決まるので、その時点でスクロールする
             scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToBottomIfPending());
             MaxLines = BindProperty(maxLines);

@@ -7,6 +7,13 @@ namespace UitkImgui
 {
     public static class UI
     {
+        // 2023.2 より前は、ホイール 1 目盛りで動く量が小さく、同じ値では遅い
+#if UNITY_2023_2_OR_NEWER
+        private const float DefaultMouseWheelScrollSize = 9f;
+#else
+        private const float DefaultMouseWheelScrollSize = 90f;
+#endif
+
         private static UIRoot root;
 
         static UI()
@@ -21,6 +28,9 @@ namespace UitkImgui
 
         // UIRoot を作る前に設定した値を、作ったときに反映するため、UIRoot とは別に持つ
         public static ReactiveProperty<bool> IsVisible { get; } = new(true);
+
+        // 窓、ジャンルのボタンの列、Log のすべてに効く
+        public static ReactiveProperty<float> MouseWheelScrollSize { get; } = new(DefaultMouseWheelScrollSize);
 
         // 利用側が、キーの変更やゲームパッドの追加を、Input System の割り当てとして行えるよう、InputAction のまま公開する
         public static InputAction ToggleAction { get; } = new("UitkImgui.Toggle", InputActionType.Button, "<Keyboard>/tab");
@@ -60,6 +70,7 @@ namespace UitkImgui
         {
             root = null;
             IsVisible.Value = true;
+            MouseWheelScrollSize.Value = DefaultMouseWheelScrollSize;
             ResetAction(ToggleAction);
             ResetAction(CurveZoomAction);
             ResetAction(CurvePanAction);

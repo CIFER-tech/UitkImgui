@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using R3;
 using UnityEngine;
@@ -5,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
-    internal sealed class GenreTabs
+    internal sealed class GenreTabs : IDisposable
     {
         private const string SelectedClass = "uitkimgui-tabs__genre--selected";
         private const string ShownClass = "uitkimgui-tabs__window-button--shown";
@@ -15,6 +16,7 @@ namespace UitkImgui
         private readonly VisualElement windowColumn;
         private readonly Dictionary<string, Button> genreButtons = new();
         private readonly Dictionary<string, VisualElement> windowButtonLists = new();
+        private readonly IDisposable scrollSizeSubscription;
         private string selectedGenreName;
 
         internal VisualElement Root { get; }
@@ -27,6 +29,12 @@ namespace UitkImgui
             genreColumn = Root.Q<ScrollView>("genres");
             windowColumn = Root.Q("windows");
             windowColumn.style.display = DisplayStyle.None;
+            scrollSizeSubscription = UI.MouseWheelScrollSize.Subscribe(scrollSize => genreColumn.mouseWheelScrollSize = scrollSize);
+        }
+
+        public void Dispose()
+        {
+            scrollSizeSubscription.Dispose();
         }
 
         internal void Add(UIWindow window)
