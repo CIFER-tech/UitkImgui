@@ -154,9 +154,13 @@ Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unit
 
 プロジェクトに R3 (`com.cysharp.r3`、`org.nuget.r3`) があると、アセンブリ `UitkImgui.R3` がコンパイルされる。R3 がなくても、本体は動く。
 
-R3 は OpenUPM と Unity NuGet のレジストリーにある。入れるときは、`Packages/manifest.json` に次の `scopedRegistries` を足す。
+R3 は OpenUPM と Unity NuGet のレジストリーにある。入れるときは、`Packages/manifest.json` に次の `scopedRegistries` を足し、`dependencies` に `com.cysharp.r3` と `org.nuget.r3` を足す。
 
 ```json
+"dependencies": {
+  "com.cysharp.r3": "1.3.1",
+  "org.nuget.r3": "1.3.1"
+},
 "scopedRegistries": [
   {
     "name": "OpenUPM",
@@ -195,7 +199,7 @@ exposure.Value.AsObservable().Subscribe(value => Apply(value)).AddTo(this);
 
 ## 1.x からの移行
 
-2.0.0 で、本体は R3 と UniTask に依存しなくなった。R3 を使い続けるときは、`UitkImgui.R3` の拡張を使う。
+2.0.0 で、本体は R3 と UniTask に依存しなくなった。パッケージの依存として入っていた R3 と UniTask は、プロジェクトから外れる。R3 を使い続けるときは、[R3 との連携](#r3-との連携) のとおり `dependencies` に足して、`UitkImgui.R3` の拡張を使う。自分のコードで UniTask を使っているときは、`com.cysharp.unitask` も `dependencies` に足す。
 
 | 1.x | 2.0.0 |
 |---|---|
