@@ -152,7 +152,7 @@ Package Manager の UitkImgui で Samples の Basic を Import し、`Basic.unit
 
 プロジェクトに R3 (`com.cysharp.r3`、`org.nuget.r3`) があると、アセンブリ `UitkImgui.R3` がコンパイルされる。R3 がなくても、本体は動く。
 
-R3 は OpenUPM と Unity NuGet のレジストリにある。入れるときは、`Packages/manifest.json` に次の `scopedRegistries` を足す。
+R3 は OpenUPM と Unity NuGet のレジストリーにある。入れるときは、`Packages/manifest.json` に次の `scopedRegistries` を足す。
 
 ```json
 "scopedRegistries": [
