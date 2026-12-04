@@ -301,9 +301,11 @@ namespace UitkImgui.Tests
         [Test]
         public void AddingPartToDisposedWindowThrows()
         {
+            var part = new LabelPart("text");
             parent.Dispose();
 
-            Assert.Throws<ObjectDisposedException>(() => parent.Add(new LabelPart("text")), "破棄済みの窓にパーツを足せる");
+            Assert.Throws<ObjectDisposedException>(() => parent.Add(part), "破棄済みの窓にパーツを足せる");
+            Assert.IsTrue(part.Label.IsDisposed, "渡したパーツが破棄されず、購読が残る");
         }
 
         [Test]
