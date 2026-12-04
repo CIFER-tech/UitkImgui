@@ -322,8 +322,15 @@ namespace UitkImgui
             return ClampedPosition(PositionOrigin() + position);
         }
 
-        private void Move(Vector2 delta)
+        internal void Move(Vector2 delta)
         {
+            // 子の位置は親からの相対なので、最上位の窓を動かせば、親も子も孫もまとめて動く
+            if (parent != null)
+            {
+                parent.Move(delta);
+                return;
+            }
+
             var origin = PositionOrigin();
             var moved = ClampedPosition(ClampedPosition(origin + position) + delta);
             position = moved - origin;

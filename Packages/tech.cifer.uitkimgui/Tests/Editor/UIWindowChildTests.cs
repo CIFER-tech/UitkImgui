@@ -86,6 +86,33 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MovingGrandchildMovesParentAndChildToo()
+        {
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f), new Vector2(10f, 20f));
+            var grandchild = child.AddChildWindow("Deeper", new Vector2(100f, 50f), new Vector2(5f, 5f));
+            var parentLeft = parent.Root.style.left.value.value;
+            var childLeft = child.Root.style.left.value.value;
+            var grandchildLeft = grandchild.Root.style.left.value.value;
+
+            grandchild.Move(new Vector2(30f, 0f));
+
+            Assert.AreEqual(parentLeft + 30f, parent.Root.style.left.value.value, "親が付いてこない");
+            Assert.AreEqual(childLeft + 30f, child.Root.style.left.value.value, "子が付いてこない");
+            Assert.AreEqual(grandchildLeft + 30f, grandchild.Root.style.left.value.value, "孫が動かない");
+        }
+
+        [Test]
+        public void MovingChildMovesParentToo()
+        {
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f), new Vector2(10f, 20f));
+            var parentLeft = parent.Root.style.left.value.value;
+
+            child.Move(new Vector2(30f, 0f));
+
+            Assert.AreEqual(parentLeft + 30f, parent.Root.style.left.value.value, "親が付いてこない");
+        }
+
+        [Test]
         public void BringingParentToFrontKeepsChildAboveIt()
         {
             var layer = new VisualElement();
