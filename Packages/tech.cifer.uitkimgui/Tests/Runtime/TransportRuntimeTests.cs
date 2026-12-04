@@ -207,17 +207,20 @@ namespace UitkImgui.Tests
         public IEnumerator SpeedDropdownKeepsWidthAndShowsLongestNameWhenWindowIsWidened()
         {
             var transport = CreateTransport(out _);
-            var window = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q(className: "uitkimgui-window");
+            var window = UI.AddWindow("Transport", "Window");
+            // 保存した窓の大きさが残っていても、狭い状態から始める
+            window.SetBounds(new Rect(100f, 100f, 360f, 200f));
             transport.Speed.Value = 0.25f;
             yield return null;
             yield return null;
             var speed = transport.Root.Q<DropdownField>("speed");
             var narrowWidth = speed.layout.width;
 
-            window.style.width = 600f;
+            window.SetBounds(new Rect(100f, 100f, 600f, 200f));
             yield return null;
             yield return null;
 
+            Assert.AreEqual(600f, window.Root.layout.width, "窓が広がっていない");
             Assert.AreEqual(narrowWidth, speed.layout.width, "窓を広げると、速度の欄の幅が変わる");
             var text = speed.Q<TextElement>(className: DropdownField.textUssClassName);
             var textWidth = text.MeasureTextSize(text.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
