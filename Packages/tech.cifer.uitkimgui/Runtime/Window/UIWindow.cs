@@ -33,7 +33,7 @@ namespace UitkImgui
         private Vector2 position;
         private Vector2 size;
         private bool isDisposed;
-        private int openOverlayCount;
+        private AnchoredOverlay openOverlay;
 
         public string GenreName { get; }
         public string WindowName { get; }
@@ -229,7 +229,7 @@ namespace UitkImgui
 
             foreach (var child in children)
             {
-                if (openOverlayCount > 0)
+                if (openOverlay != null)
                 {
                     child.Root.PlaceBehind(BackmostElement());
                     child.ArrangeChildren();
@@ -255,15 +255,17 @@ namespace UitkImgui
             return layer[index];
         }
 
-        internal void OnOverlayOpened()
+        internal void OnOverlayOpened(AnchoredOverlay overlay)
         {
-            openOverlayCount++;
+            // 親子の窓で 2 つ開くと、片方が板から離れて崩れる。ポインタでは先に閉じるので、キー操作でもそろえる
+            TopWindow().CloseOverlays();
+            openOverlay = overlay;
             BringToFront();
         }
 
         internal void OnOverlayClosed()
         {
-            openOverlayCount--;
+            openOverlay = null;
             TopWindow().ArrangeChildren();
         }
 
@@ -272,9 +274,18 @@ namespace UitkImgui
             return parent == null ? this : parent.TopWindow();
         }
 
+        private void CloseOverlays()
+        {
+            openOverlay?.Close();
+            foreach (var child in children)
+            {
+                child.CloseOverlays();
+            }
+        }
+
         private bool HasOpenOverlay()
         {
-            if (openOverlayCount > 0)
+            if (openOverlay != null)
             {
                 return true;
             }

@@ -152,20 +152,19 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void ClosingOneOfTwoOverlaysKeepsParentAboveChild()
+        public void OpeningOverlayClosesOtherOverlayInFamily()
         {
             var layer = new VisualElement();
             layer.Add(parent.Root);
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
-            var first = AddOverlayTo(parent);
-            var second = AddOverlayTo(parent);
+            var parentOverlay = AddOverlayTo(parent);
+            var childOverlay = AddOverlayTo(child);
 
-            first.Open();
-            second.Open();
-            first.Close();
-            parent.BringToFront();
+            parentOverlay.Open();
+            childOverlay.Open();
 
-            Assert.Less(layer.IndexOf(child.Root), layer.IndexOf(parent.Root), "残った重なりが子窓に隠れる");
+            Assert.IsFalse(parentOverlay.IsOpen, "親の重なりが開いたまま");
+            Assert.AreEqual(1, layer.Query(className: AnchoredOverlay.BackdropClass).ToList().Count, "板が 1 枚ではない");
         }
 
         [Test]

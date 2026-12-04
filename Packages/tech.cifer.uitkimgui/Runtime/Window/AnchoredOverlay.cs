@@ -61,7 +61,7 @@ namespace UitkImgui
             // 窓の外へ広がる重なりが、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
             if (host.userData is UIWindow window)
             {
-                window.OnOverlayOpened();
+                window.OnOverlayOpened(this);
             }
             else
             {
