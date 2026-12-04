@@ -1,5 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
-    <ui:VisualElement name="window" class="uitkimgui-window">
+    <ui:VisualElement name="window" class="uitkimgui-window uitkimgui-surface">
         <ui:VisualElement class="uitkimgui-window__titlebar">
             <ui:Label name="title" class="uitkimgui-window__title" />
             <ui:Button name="close" text="x" class="uitkimgui-window__close" />
