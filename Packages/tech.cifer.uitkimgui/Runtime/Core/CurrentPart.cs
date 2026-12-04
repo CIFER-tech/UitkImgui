@@ -25,6 +25,17 @@ namespace UitkImgui
             Disposables.Add(source.Subscribe(SetCurrent));
         }
 
+        // 整形で確保するものは、読まれるまで format を呼ばない。結果が変わるかもしれない値は、RefreshCurrentOn で伝える
+        private protected void BindCurrent(Func<TCurrent> format)
+        {
+            current.BindFormat(format);
+        }
+
+        private protected void RefreshCurrentOn<TTrigger>(ReadOnlyUiValue<TTrigger> trigger)
+        {
+            Disposables.Add(trigger.Subscribe(_ => current.MarkStale()));
+        }
+
         private protected void BindCurrent(Observable<TCurrent> source)
         {
             source.Subscribe(SetCurrent).AddTo(Disposables);
