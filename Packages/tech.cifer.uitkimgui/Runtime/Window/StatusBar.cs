@@ -23,6 +23,9 @@ namespace UitkImgui
         internal StatusBar()
         {
             Root = PackageResources.InstantiateElement("Window/StatusBar", "status-bar");
+            // 1 行の Log がホイールやドラッグで末尾から外れると、追従が止まり、最新の行が出なくなる。帯には、ほかにホイールで動かすものがない
+            Root.RegisterCallback<WheelEvent>(evt => evt.StopPropagation(), TrickleDown.TrickleDown);
+            Root.RegisterCallback<PointerDownEvent>(StopLogDrag, TrickleDown.TrickleDown);
             // 組み込みの要素を先に足し、ユーザの要素をその右へ並べる
             Clock = Add(new LabelPart(string.Empty));
             Uptime = Add(new LabelPart(string.Empty));
@@ -52,6 +55,18 @@ namespace UitkImgui
             }
             parts.Clear();
             Root.RemoveFromHierarchy();
+        }
+
+        private static void StopLogDrag(PointerDownEvent evt)
+        {
+            for (var element = evt.target as VisualElement; element != null; element = element.parent)
+            {
+                if (element.ClassListContains("uitkimgui-log"))
+                {
+                    evt.StopPropagation();
+                    return;
+                }
+            }
         }
 
         // 文字列を作るのは、表示が変わるときだけ。毎フレームは、数を数えるだけにする

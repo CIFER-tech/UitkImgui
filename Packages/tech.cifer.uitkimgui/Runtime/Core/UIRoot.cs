@@ -14,6 +14,8 @@ namespace UitkImgui
 
         private readonly Dictionary<string, UIWindow> windowsByKey = new();
         private VisualElement windowLayer;
+        // 破棄した窓を同じ名前で作り直したとき、元の位置に出すため、破棄しても残す
+        private readonly Dictionary<string, int> cascadeIndexesByKey = new();
         private GenreTabs genreTabs;
         private WindowStateStore stateStore;
         private VisualElement documentRoot;
@@ -70,7 +72,8 @@ namespace UitkImgui
         private void OnDestroy()
         {
             StopApplyingVisibility();
-            foreach (var window in windowsByKey.Values)
+            // Dispose が windowsByKey から自分を外すので、写しを回す
+            foreach (var window in new List<UIWindow>(windowsByKey.Values))
             {
                 window.Dispose();
             }
@@ -91,6 +94,8 @@ namespace UitkImgui
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Tokens"));
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Window"));
             documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.Controls"));
+            documentRoot.styleSheets.Add(PackageResources.Load<StyleSheet>("UitkImgui.StatusBar"));
+            documentRoot.AddToClassList(AnchoredOverlay.DocumentClass);
 
             AddPopupStyleSheets();
 
@@ -231,14 +236,32 @@ namespace UitkImgui
 
         internal UIWindow AddWindow(string genreName, string windowName)
         {
+            return AddWindow(genreName, windowName, null, true);
+        }
+
+        // defaultSize と isVisible は、保存した状態がないときだけ効く。保存した状態は、あとの Attach が戻す
+        internal UIWindow AddWindow(string genreName, string windowName, Vector2? defaultSize, bool isVisible)
+        {
             var key = UIWindow.MakeKey(genreName, windowName);
             if (windowsByKey.TryGetValue(key, out var existing))
             {
                 return existing;
             }
 
-            var window = new UIWindow(genreName, windowName, windowsByKey.Count);
+            if (!cascadeIndexesByKey.TryGetValue(key, out var cascadeIndex))
+            {
+                cascadeIndex = cascadeIndexesByKey.Count;
+                cascadeIndexesByKey.Add(key, cascadeIndex);
+            }
+
+            var window = new UIWindow(genreName, windowName, cascadeIndex);
             windowLayer.Add(window.Root);
+            if (defaultSize.HasValue)
+            {
+                window.SetDefaults(defaultSize.Value, isVisible);
+            }
+            // 破棄された窓を、同じ名前でもう一度作れるよう、一覧から外す
+            window.Disposed += disposed => windowsByKey.Remove(disposed.Key);
             stateStore.Attach(window);
             genreTabs.Add(window);
             windowsByKey.Add(key, window);

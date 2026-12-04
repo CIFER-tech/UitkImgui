@@ -286,6 +286,299 @@ namespace UitkImgui.Tests
         }
 #endif
 
+        [UnityTest]
+        public IEnumerator StatusBarPartsFitInOneRow()
+        {
+            var statusBar = UI.StatusBar;
+            var names = new[] { "A", "B" };
+            var curve = statusBar.AddAnimationCurve("Curve", AnimationCurve.Linear(0f, 0f, 1f, 1f));
+            var image = statusBar.AddImage("Image", Texture2D.whiteTexture);
+            var range = statusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+            var color = statusBar.AddColor("Color", Color.cyan);
+            var transport = statusBar.AddTransport(10f, 30f);
+            var vector = statusBar.AddVector3("Vector3", Vector3.one);
+            var foldout = statusBar.AddFoldout("Foldout");
+            foldout.AddLabel("Inside");
+            var parts = new UIPart[]
+            {
+                curve, image, range, color, transport, vector, foldout,
+                statusBar.AddTextField("Text", "Camera"),
+                statusBar.AddIntField("Int", 1),
+                statusBar.AddSlider("Slider", 0f, 100f, 40f),
+                statusBar.AddDropdown("Dropdown", names),
+                statusBar.AddMultiDropdown("Multi Dropdown", names),
+                statusBar.AddButtonRow(names),
+                statusBar.AddRadio("Radio", names),
+                statusBar.AddMultiToggle("Toggles", names),
+                statusBar.AddSpace(),
+                statusBar.AddSeparator(),
+            };
+            var log = statusBar.AddLog(10);
+            log.Add("line");
+            yield return null;
+            yield return null;
+
+            foreach (var part in parts)
+            {
+                AssertInsideVertically(statusBar.Root, part.Root, part.GetType().Name);
+            }
+            Assert.LessOrEqual(log.Root.layout.height, statusBar.Root.layout.height, "Log が帯より高い");
+            Assert.Greater(log.Root.Q("scroll").layout.width, 100f, "Log の表示領域の幅がつぶれている");
+            AssertHasWidth(curve.Root.Q("canvas"), "Curve のプレビュー");
+            AssertHasWidth(image.Root.Q("input"), "Image");
+            AssertHasWidth(range.Root.Q(className: "unity-min-max-slider__tracker"), "RangeSlider のバー");
+            AssertHasWidth(color.Root.Q("r"), "Color の欄");
+            AssertHasWidth(transport.Root.Q("seek").Q(className: "unity-base-slider__tracker"), "Transport のシークバ");
+            AssertHasWidth(vector.Root.Q(className: "unity-composite-field__field"), "Vector3 の欄");
+        }
+
+        [UnityTest]
+        public IEnumerator StatusBarControlsShareVerticalPosition()
+        {
+            var names = new[] { "A", "B" };
+            var button = UI.StatusBar.AddButton("Button");
+            var row = UI.StatusBar.AddButtonRow(names);
+            var select = UI.StatusBar.AddSelectButtons("Single", names);
+            var multiSelect = UI.StatusBar.AddMultiSelectButtons("Multi", names);
+            var toggle = UI.StatusBar.AddToggle("Toggle");
+            var dropdown = UI.StatusBar.AddDropdown("Dropdown", names);
+            var multiDropdown = UI.StatusBar.AddMultiDropdown("Multi Dropdown", names);
+            var text = UI.StatusBar.AddTextField("Text", "Camera");
+            var slider = UI.StatusBar.AddSlider("Slider", 0f, 10f, 5f);
+            var transport = UI.StatusBar.AddTransport(10f, 30f);
+            yield return null;
+            yield return null;
+
+            var expected = button.Root.Q<Button>().worldBound;
+            Assert.AreEqual(14f, expected.height, 0.5f, "ボタンの高さ");
+            var controls = new (string Name, VisualElement Element)[]
+            {
+                ("ButtonRow", row.Root.Q<Button>()),
+                ("SelectButtons", select.Root.Q<Button>()),
+                ("MultiSelectButtons", multiSelect.Root.Q<Button>()),
+                ("Toggle", toggle.Root.Q(className: "unity-toggle__input")),
+                ("Dropdown", dropdown.Root.Q(className: "unity-base-popup-field__input")),
+                ("MultiDropdown", multiDropdown.Root.Q<Button>("header")),
+                ("TextField", text.Root.Q(className: "unity-base-text-field__input")),
+                ("Slider", slider.Root.Q(className: "unity-base-slider__input")),
+                ("Transport のボタン", transport.Root.Q<Button>("play")),
+                ("Transport の速度", transport.Root.Q(className: "unity-base-popup-field__input")),
+            };
+            foreach (var (name, element) in controls)
+            {
+                Assert.AreEqual(expected.y, element.worldBound.y, 0.5f, name + " の上の余白が違う");
+                Assert.AreEqual(expected.height, element.worldBound.height, 0.5f, name + " の高さが違う");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StatusBarSliderKnobsLeaveVerticalSpace()
+        {
+            var slider = UI.StatusBar.AddSlider("Slider", 0f, 10f, 5f);
+            var transport = UI.StatusBar.AddTransport(10f, 30f);
+            var range = UI.StatusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+            yield return null;
+            yield return null;
+
+            var frame = slider.Root.Q(className: "unity-base-slider__input").worldBound;
+            var knobs = new (string Name, VisualElement Element)[]
+            {
+                ("Slider", slider.Root.Q(className: "unity-base-slider__dragger")),
+                ("Transport", transport.Root.Q("seek").Q(className: "unity-base-slider__dragger")),
+                ("RangeSlider の下限", range.Root.Q(className: "unity-min-max-slider__min-thumb")),
+                ("RangeSlider の上限", range.Root.Q(className: "unity-min-max-slider__max-thumb")),
+            };
+            foreach (var (name, knob) in knobs)
+            {
+                // 枠の 1px と、その内側の 2px を空ける
+                Assert.AreEqual(frame.yMin + 3f, knob.worldBound.yMin, 0.5f, name + " のつまみの上の空きがない");
+                Assert.AreEqual(frame.yMax - 3f, knob.worldBound.yMax, 0.5f, name + " のつまみの下の空きがない");
+                Assert.AreEqual(5f, knob.worldBound.width, 0.5f, name + " のつまみの幅");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StatusBarRangeSliderThumbsTouchBar()
+        {
+            var range = UI.StatusBar.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
+            yield return null;
+            yield return null;
+
+            var bar = range.Root.Q(className: "unity-min-max-slider__dragger").worldBound;
+            Assert.AreEqual(bar.xMin, range.Root.Q(className: "unity-min-max-slider__min-thumb").worldBound.xMax, 0.5f, "下限のつまみが帯から離れた");
+            Assert.AreEqual(bar.xMax, range.Root.Q(className: "unity-min-max-slider__max-thumb").worldBound.xMin, 0.5f, "上限のつまみが帯から離れた");
+        }
+
+        [UnityTest]
+        public IEnumerator StatusBarToggleHasSameFrameGapAsWindow()
+        {
+            var toggle = UI.StatusBar.AddToggle("Toggle");
+            yield return null;
+            yield return null;
+
+            var frame = toggle.Root.Q(className: "unity-toggle__input").worldBound;
+            var checkmark = toggle.Root.Q(className: "unity-toggle__checkmark").worldBound;
+            Assert.AreEqual(3f, checkmark.xMin - frame.xMin, 0.5f, "Toggle の枠と欄の間隔が、窓と違う");
+        }
+
+        [UnityTest]
+        public IEnumerator TransportSeekBarHasSameSpaceOnBothSides()
+        {
+            var transport = UI.StatusBar.AddTransport(10f, 30f);
+            yield return null;
+            yield return null;
+
+            var frame = transport.Root.Q("seek").Q(className: "unity-base-slider__input").worldBound;
+            var tracker = transport.Root.Q("seek").Q(className: "unity-base-slider__tracker").worldBound;
+            Assert.AreEqual(tracker.xMin - frame.xMin, frame.xMax - tracker.xMax, 0.5f, "シークバの線の左右の余白が違う");
+        }
+
+        [UnityTest]
+        public IEnumerator TransportSpeedKeepsGapFromLoopButton()
+        {
+            var transport = UI.StatusBar.AddTransport(10f, 30f);
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(2f, transport.Root.Q("loop").worldBound.xMin - transport.Root.Q("speed").worldBound.xMax, 0.5f, "速度の欄とループのボタンの間隔");
+        }
+
+        [UnityTest]
+        public IEnumerator StatusBarInputTextBoxIsNotShorterThanItsText()
+        {
+            var textField = UI.StatusBar.AddTextField("Text", "gyp");
+            var dropdown = UI.StatusBar.AddDropdown("Dropdown", new[] { "gyp" });
+            yield return null;
+            yield return null;
+
+            var texts = new (string Name, TextElement Element)[]
+            {
+                ("TextField", textField.Root.Q(className: "unity-base-text-field__input").Q<TextElement>()),
+                ("Dropdown", dropdown.Root.Q<TextElement>(className: "unity-base-popup-field__text")),
+            };
+            foreach (var (name, text) in texts)
+            {
+                var textHeight = text.MeasureTextSize("gyp", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+                Assert.GreaterOrEqual(text.layout.height, textHeight, name + " の g や y の下が切れる");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StatusBarLogLineIsNotShorterThanItsText()
+        {
+            var log = UI.StatusBar.AddLog(10);
+            log.Add("gyp");
+            yield return null;
+            yield return null;
+
+            var line = log.Root.Q<Label>(className: "uitkimgui-log__line");
+            var textHeight = line.MeasureTextSize("gyp", 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).y;
+            Assert.GreaterOrEqual(line.layout.height, textHeight, "g や y の下が切れる");
+        }
+
+        [UnityTest]
+        public IEnumerator MultiDropdownListOpenedFromStatusBarFitsLongOption()
+        {
+            var part = UI.StatusBar.AddMultiDropdown("Multi", new[] { "Directional Light Shadows And Reflections" });
+            var list = part.Root.Q(className: "uitkimgui-multidropdown__list");
+            yield return null;
+            yield return null;
+
+            var header = part.Root.Q<Button>("header");
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = header;
+                header.SendEvent(submit);
+            }
+            yield return null;
+            yield return null;
+
+            var optionLabel = list.Q<Toggle>().Q<Label>();
+            Assert.Greater(list.layout.width, 100f, "一覧が、長い選択肢に合わせて広がらない");
+            Assert.LessOrEqual(optionLabel.worldBound.xMax, list.worldBound.xMax + 0.5f, "選択肢の文字が、一覧からはみ出した");
+        }
+
+        [UnityTest]
+        public IEnumerator SpaceInStatusBarBecomesHorizontalSpace()
+        {
+            var space = UI.StatusBar.AddSpace(40f);
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(40f, space.Root.layout.width, 0.5f, "Space の値が、帯の横の余白になっていない");
+        }
+
+        [UnityTest]
+        public IEnumerator WheelOnStatusBarLogKeepsLatestLine()
+        {
+            var log = UI.StatusBar.AddLog(10);
+            yield return null;
+            for (var i = 0; i < 5; i++)
+            {
+                log.Add("line " + i);
+                yield return null;
+            }
+            yield return null;
+            var scroll = log.Root.Q<ScrollView>("scroll");
+            var latestOffset = scroll.scrollOffset.y;
+            Assert.Greater(latestOffset, 0f, "行が 1 行に収まっていて、ホイールの検証にならない");
+            Assert.AreEqual(Visibility.Hidden, scroll.verticalScroller.resolvedStyle.visibility, "隠れたスクロールバーを押せる");
+            Assert.AreEqual(0f, scroll.verticalScroller.resolvedStyle.opacity, "隠れたスクロールバーのつまみが見える");
+
+            var line = scroll.contentContainer[4];
+            var systemEvent = new Event { type = EventType.ScrollWheel, mousePosition = line.worldBound.center, delta = new Vector2(0f, -3f) };
+            using (var wheel = WheelEvent.GetPooled(systemEvent))
+            {
+                line.SendEvent(wheel);
+            }
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(latestOffset, scroll.scrollOffset.y, 0.5f, "ホイールで、最新の行から外れた");
+        }
+
+        [UnityTest]
+        public IEnumerator CurveEditorOpenedFromStatusBarIsWideAndStyled()
+        {
+            var curve = UI.StatusBar.AddAnimationCurve("Curve", AnimationCurve.Linear(0f, 0f, 1f, 1f));
+            var editor = curve.Root.Q("editor");
+            yield return null;
+            yield return null;
+
+            Send(curve.Root.Q("canvas"), EventType.MouseDown, curve.Root.Q("canvas").worldBound.center, 0);
+            yield return null;
+            yield return null;
+
+            Assert.GreaterOrEqual(editor.layout.width, 240f, "編集パネルが狭い");
+            var fieldInput = editor.Q<FloatField>("time").Q(className: "unity-base-field__input");
+            Assert.AreEqual(18f, fieldInput.layout.height, 0.5f, "編集パネルに、パーツの USS が届いていない");
+        }
+
+        // パーツのルートは max-height で抑えられるので、中の要素まで調べる。ScrollView の中身は切られるので、調べない
+        private static void AssertInsideVertically(VisualElement bar, VisualElement element, string partName)
+        {
+            if (element.resolvedStyle.display == DisplayStyle.None)
+            {
+                return;
+            }
+            var name = partName + " の " + element.name + " (" + string.Join(" ", element.GetClasses()) + ") が帯からはみ出した";
+            Assert.GreaterOrEqual(element.worldBound.yMin, bar.worldBound.yMin - 0.5f, name);
+            Assert.LessOrEqual(element.worldBound.yMax, bar.worldBound.yMax + 0.5f, name);
+            if (element is ScrollView)
+            {
+                return;
+            }
+            foreach (var child in element.hierarchy.Children())
+            {
+                AssertInsideVertically(bar, child, partName);
+            }
+        }
+
+        private static void AssertHasWidth(VisualElement element, string name)
+        {
+            Assert.Greater(element.layout.width, 8f, name + " の幅がつぶれている");
+        }
+
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice
         {
             var device = InputSystem.AddDevice<TDevice>();
@@ -340,17 +633,21 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator RangeSliderThumbsAreCenteredOnTracker()
+        public IEnumerator RangeSliderPartsAreVerticallyCentered()
         {
             var window = UI.AddWindow("Range", "Thumb");
             var range = window.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
             yield return null;
             yield return null;
 
+            var inputCenterY = range.Root.Q(className: "unity-min-max-slider__input").worldBound.center.y;
             var trackerCenterY = range.Root.Q(className: "unity-min-max-slider__tracker").worldBound.center.y;
+            var draggerCenterY = range.Root.Q(className: "unity-min-max-slider__dragger").worldBound.center.y;
             var minThumbCenterY = range.Root.Q(className: "unity-min-max-slider__min-thumb").worldBound.center.y;
             var maxThumbCenterY = range.Root.Q(className: "unity-min-max-slider__max-thumb").worldBound.center.y;
 
+            Assert.AreEqual(inputCenterY, trackerCenterY, 0.5f, "線が、入力部の中央にない");
+            Assert.AreEqual(trackerCenterY, draggerCenterY, 0.5f, "帯が、線の中央にない");
             Assert.AreEqual(trackerCenterY, minThumbCenterY, 0.5f, "下限のつまみが、線の中央にない");
             Assert.AreEqual(trackerCenterY, maxThumbCenterY, 0.5f, "上限のつまみが、線の中央にない");
         }

@@ -4,10 +4,13 @@ using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
-    // 他のパーツを押し下げず、ScrollView にも切られないよう、窓の直下へ移して、基準の要素の下に重ねる
+    // 他のパーツを押し下げず、ScrollView にも切られないよう、窓 (窓の外ならドキュメントのルート) の直下へ移して、基準の要素の下に重ねる
     internal sealed class AnchoredOverlay
     {
         internal const string BackdropClass = "uitkimgui-backdrop";
+        internal const string DocumentClass = "uitkimgui-document";
+        private const string WindowClass = "uitkimgui-window";
+        private const string OutsideWindowClass = "uitkimgui-overlay--outside-window";
         private const long AnchorWatchIntervalMs = 50;
 
         private readonly VisualElement overlay;
@@ -17,6 +20,7 @@ namespace UitkImgui
         private VisualElement openedHost;
         private float belowAnchorTop;
         private float anchorTop;
+        private float anchorLeft;
         private VisualElement backdrop;
         private IVisualElementScheduledItem anchorWatch;
         private Rect openedAnchorBounds;
@@ -27,7 +31,7 @@ namespace UitkImgui
         internal event Action Closed;
 
         // ホイールで中身を拡大縮小する重なりは、重なりの上のホイールで閉じない。
-        // 重なりは窓の直下にあり、ScrollView の中ではないので、重なりの上のホイールが、取り残される側を動かすことはない
+        // 重なりは ScrollView の中ではないので、重なりの上のホイールが、取り残される側を動かすことはない
         internal bool CanStayOpenOnWheelInside { get; set; }
 
         // home は、閉じたときに overlay を戻す親
@@ -59,15 +63,26 @@ namespace UitkImgui
             }
 
             // 窓の外へ広がる重なりが、あとから置かれた別の窓に隠れないよう、窓ごと前へ出す
-            host.BringToFront();
+            var isInWindow = host.ClassListContains(WindowClass);
+            if (host.userData is UIWindow window)
+            {
+                window.OnOverlayOpened(this);
+            }
+            else if (isInWindow)
+            {
+                host.BringToFront();
+            }
+            overlay.EnableInClassList(OutsideWindowClass, !isInWindow);
             var anchorBounds = host.WorldToLocal(anchor.worldBound);
             // 絶対配置の座標は、枠の内側から測るので、枠の太さのぶんを引く
-            overlay.style.left = anchorBounds.x - host.resolvedStyle.borderLeftWidth;
+            anchorLeft = anchorBounds.x - host.resolvedStyle.borderLeftWidth;
+            overlay.style.left = anchorLeft;
             belowAnchorTop = anchorBounds.yMax - host.resolvedStyle.borderTopWidth;
             anchorTop = anchorBounds.y - host.resolvedStyle.borderTopWidth;
             overlay.style.top = belowAnchorTop;
             openedHost = host;
-            overlay.style.width = anchorBounds.width;
+            // 窓の外 (上の帯) の基準は狭いので、幅は中身に合わせ、下限は USS で決める
+            overlay.style.width = isInWindow ? new StyleLength(anchorBounds.width) : new StyleLength(StyleKeyword.Auto);
             overlay.RemoveFromHierarchy();
             host.Add(overlay);
             overlay.style.display = DisplayStyle.Flex;
@@ -93,6 +108,7 @@ namespace UitkImgui
             }
 
             IsOpen = false;
+            var closedHost = openedHost;
             openedHost = null;
             anchorWatch?.Pause();
             anchorWatch = null;
@@ -104,6 +120,7 @@ namespace UitkImgui
             overlay.style.display = DisplayStyle.None;
             overlay.RemoveFromHierarchy();
             home.Add(overlay);
+            (closedHost.userData as UIWindow)?.OnOverlayClosed();
             Closed?.Invoke();
         }
 
@@ -124,6 +141,24 @@ namespace UitkImgui
             {
                 overlay.style.top = top;
             }
+
+            // 窓の中では、窓が画面の端にあっても、基準からずらさない
+            if (openedHost.ClassListContains(WindowClass))
+            {
+                return;
+            }
+            var borderLeft = openedHost.resolvedStyle.borderLeftWidth;
+            var left = PlaceLeft(anchorLeft, overlay.layout.width, panelBounds.xMin - borderLeft, panelBounds.xMax - borderLeft);
+            if (!Mathf.Approximately(overlay.style.left.value.value, left))
+            {
+                overlay.style.left = left;
+            }
+        }
+
+        // 右へはみ出すときは左へ寄せ、画面より広いときは、左端を合わせる
+        internal static float PlaceLeft(float anchorLeft, float width, float minLeft, float maxRight)
+        {
+            return Mathf.Max(minLeft, Mathf.Min(anchorLeft, maxRight - width));
         }
 
         // 下に収まるときは、基準の下。収まらず、上に収まるときは、基準を覆わないよう、基準の上。
@@ -162,8 +197,8 @@ namespace UitkImgui
             backdrop.style.right = 0;
             backdrop.style.bottom = 0;
 
-            // 窓がないときは、host が最上位で親を持たないので、host の中で重ねる要素の直前に敷く
-            if (host.parent == null)
+            // 窓がないときは、host がドキュメントのルートや最上位なので、host の中で重ねる要素の直前に敷く
+            if (!host.ClassListContains(WindowClass) || host.parent == null)
             {
                 host.Insert(host.IndexOf(overlay), backdrop);
                 return;
@@ -171,13 +206,14 @@ namespace UitkImgui
             host.parent.Insert(host.parent.IndexOf(host), backdrop);
         }
 
-        // 窓の外 (上の帯など) にあるパーツでも開けるよう、窓がなければ、いちばん上の親へ重ねる
+        // 窓の外 (上の帯など) にあるパーツでも開けるよう、窓がなければ、ドキュメントのルートへ重ねる。
+        // それより上のパネルのルートには、パーツの USS が届かない
         private VisualElement FindHost()
         {
             VisualElement topmost = null;
             for (var ancestor = home.parent; ancestor != null; ancestor = ancestor.parent)
             {
-                if (ancestor.ClassListContains("uitkimgui-window"))
+                if (ancestor.ClassListContains(WindowClass) || ancestor.ClassListContains(DocumentClass))
                 {
                     return ancestor;
                 }
