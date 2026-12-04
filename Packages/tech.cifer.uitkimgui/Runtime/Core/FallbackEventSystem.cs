@@ -17,6 +17,7 @@ namespace UitkImgui
             (IList)typeof(EventSystem).GetField("m_EventSystems", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
 
         private GameObject eventSystemObject;
+        private InputSystemUIInputModule ownModule;
         private int checkedEventSystemCount;
 
         private void Awake()
@@ -32,6 +33,13 @@ namespace UitkImgui
 
         private void Update()
         {
+            // 利用側のモジュールが現れて次の Update までに消えると、数は変わらないまま、共有している既定のアクションが破棄される
+            if (eventSystemObject != null && ownModule.actionsAsset == null)
+            {
+                // 割り当て直すだけではアクションが有効にならないので、入れ直す
+                ownModule.enabled = false;
+                ownModule.enabled = true;
+            }
             if (EnabledEventSystems.Count == checkedEventSystemCount)
             {
                 return;
@@ -81,12 +89,13 @@ namespace UitkImgui
             eventSystemObject = new GameObject("EventSystem");
             eventSystemObject.transform.SetParent(transform);
             eventSystemObject.AddComponent<EventSystem>();
-            eventSystemObject.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+            ownModule = eventSystemObject.AddComponent<InputSystemUIInputModule>();
+            ownModule.AssignDefaultActions();
         }
 
         private void RemoveOwnEventSystem()
         {
-            var defaultActions = eventSystemObject.GetComponent<InputSystemUIInputModule>().actionsAsset;
+            var defaultActions = ownModule.actionsAsset;
             // Destroy はフレームの終わりまで効かないので、同じフレームの次の確認で、利用側のものと数えないようにする
             eventSystemObject.SetActive(false);
             Destroy(eventSystemObject);

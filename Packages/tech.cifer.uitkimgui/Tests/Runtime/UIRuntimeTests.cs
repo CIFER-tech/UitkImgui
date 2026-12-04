@@ -274,6 +274,24 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator RestoresDefaultActionsDisposedByShortLivedModule()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "ShortLived");
+            yield return null;
+            var ownModule = Object.FindAnyObjectByType<InputSystemUIInputModule>();
+
+            var userObject = new GameObject("ShortLivedEventSystem");
+            userObject.AddComponent<EventSystem>();
+            userObject.AddComponent<InputSystemUIInputModule>();
+            Object.DestroyImmediate(userObject);
+            yield return null;
+            yield return null;
+
+            Assert.IsTrue(ownModule.actionsAsset != null && ownModule.point.action.enabled, "UitkImgui の入力モジュールの既定のアクションが破棄されたまま");
+        }
+
+        [UnityTest]
         public IEnumerator RemovesOwnEventSystemWhenAnotherAppearsLater()
         {
             yield return null;
