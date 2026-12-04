@@ -183,6 +183,7 @@ namespace UitkImgui
             parts.Clear();
             disposables.Dispose();
             IsVisible.Dispose();
+            IsResizable.Dispose();
             boundsChangedSubject.Dispose();
             Root.RemoveFromHierarchy();
             Disposed?.Invoke(this);
