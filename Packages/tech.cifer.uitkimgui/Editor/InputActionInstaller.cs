@@ -27,9 +27,9 @@ namespace UitkImgui.Editor
             }
 
             var projectActions = InputSystem.actions;
-            var assetPath = projectActions != null ? AssetDatabase.GetAssetPath(projectActions) : NewAssetPath;
+            var assetPath = projectActions != null ? AssetDatabase.GetAssetPath(projectActions) : ChooseUnassignedAssetPath();
             var editedActions = ScriptableObject.CreateInstance<InputActionAsset>();
-            editedActions.name = Path.GetFileNameWithoutExtension(NewAssetPath);
+            editedActions.name = Path.GetFileNameWithoutExtension(assetPath);
             if (projectActions != null)
             {
                 editedActions.LoadFromJson(projectActions.ToJson());
@@ -41,9 +41,10 @@ namespace UitkImgui.Editor
 
             if (AddMissingActions(editedActions))
             {
-                // Packages/ の下などは、書き換えられない
+                // Packages/ の下などは、書き換えられない。バージョン管理がチェックアウトするまで、読み取り専用のこともある
                 var isWritableAsset = assetPath.StartsWith("Assets/", StringComparison.Ordinal)
-                    && assetPath.EndsWith("." + InputActionAsset.Extension, StringComparison.Ordinal);
+                    && assetPath.EndsWith("." + InputActionAsset.Extension, StringComparison.Ordinal)
+                    && !(File.Exists(assetPath) && new FileInfo(assetPath).IsReadOnly);
                 if (isWritableAsset)
                 {
                     File.WriteAllText(assetPath, editedActions.ToJson());
@@ -60,6 +61,26 @@ namespace UitkImgui.Editor
             {
                 InputSystem.actions = AssetDatabase.LoadAssetAtPath<InputActionAsset>(assetPath);
             }
+        }
+
+        // 利用側が別の用途で持つアセットを project-wide にすると、その map まで起動時に有効になるので、
+        // 同じ名前のファイルは、UitkImgui の map があるときだけ使う
+        private static string ChooseUnassignedAssetPath()
+        {
+            if (!File.Exists(NewAssetPath) || HasUitkImguiMap(File.ReadAllText(NewAssetPath)))
+            {
+                return NewAssetPath;
+            }
+            return AssetDatabase.GenerateUniqueAssetPath(NewAssetPath);
+        }
+
+        internal static bool HasUitkImguiMap(string actionsJson)
+        {
+            var actions = ScriptableObject.CreateInstance<InputActionAsset>();
+            actions.LoadFromJson(actionsJson);
+            var hasMap = actions.FindActionMap(InputActionNames.ActionMap) != null;
+            UnityEngine.Object.DestroyImmediate(actions);
+            return hasMap;
         }
 
         // 利用側が変えた割り当てを戻さないよう、ないアクションと、割り当てが 1 つもないアクションにだけ足す

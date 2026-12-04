@@ -61,6 +61,22 @@ namespace UitkImgui.Tests
             Assert.IsFalse(InputActionInstaller.AddMissingActions(actions));
         }
 
+        [Test]
+        public void ActionsWithoutUitkImguiMapAreNotAdoptable()
+        {
+            actions.AddActionMap("Player").AddAction("Jump", InputActionType.Button, "<Keyboard>/space");
+
+            Assert.IsFalse(InputActionInstaller.HasUitkImguiMap(actions.ToJson()), "別用途のアセットを使ってしまう");
+        }
+
+        [Test]
+        public void ActionsWithUitkImguiMapAreAdoptable()
+        {
+            InputActionInstaller.AddMissingActions(actions);
+
+            Assert.IsTrue(InputActionInstaller.HasUitkImguiMap(actions.ToJson()), "UitkImgui のアセットを使わない");
+        }
+
         private string BindingPath(string actionPath)
         {
             return actions.FindAction(actionPath, throwIfNotFound: true).bindings[0].path;

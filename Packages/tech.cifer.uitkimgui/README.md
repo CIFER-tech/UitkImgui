@@ -65,7 +65,7 @@ UitkImgui のキーとマウスの操作は、Input System の project-wide acti
 | `CurveZoom` | AnimationCurve の編集パネルの拡大縮小 | マウスのホイール |
 | `CurvePan` | AnimationCurve の編集パネルの移動 | マウスの中ボタン |
 
-Editor は足りないアクションを自動で足し、割り当てが 1 つもないアクションには既定の割り当てを足す。project-wide actions が未設定のプロジェクトでは、`Assets/InputSystem_Actions.inputactions` を作って設定する。この自動の処理は `Project Settings > UitkImgui` で止められる。この設定は `ProjectSettings/` に保存されるので、チームで共有できる。
+Editor は足りないアクションを自動で足し、割り当てが 1 つもないアクションには既定の割り当てを足す。project-wide actions が未設定のプロジェクトでは、`Assets/InputSystem_Actions.inputactions` を作って設定する。その名前に `UitkImgui` map のない別のアセットがあるときは、番号を付けた名前で作る。この自動の処理は `Project Settings > UitkImgui` で止められる。この設定は `ProjectSettings/` に保存されるので、チームで共有できる。
 
 `UI.ToggleAction`、`UI.CurveZoomAction`、`UI.CurvePanAction` は、アクションがないと `null` を返す。
 
