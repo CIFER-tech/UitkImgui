@@ -86,23 +86,28 @@ Editor は足りないアクションを自動で足し、割り当てが 1 つ�
 - Transport は、先頭へ戻る・コマ送り・再生と一時停止・シークバ・タイムコード (`hh:mm:ss:ff`)・速度・ループを 1 つにしたパーツ。`Value` が現在時刻 (秒)。時刻を進めるのは利用側で、部品は進めない。`Speed` と `IsLooping` も、部品は値を持つだけで、速度やループを適用するのは利用側。UI の操作で時刻が変わったときだけ `Seeked` が出るので、毎フレーム `Value` へ書き込んでも、自分の書き込みと区別できる。コマ送りの 1 フレームは `1 / FrameRate` 秒。
 
 ```csharp
-var transport = window.AddTransport((float)director.duration, 30f);
-transport.Seeked += time =>
+private TransportPart transport;
+
+private void Start()
 {
-    director.time = time;
-    director.Evaluate();
-};
-transport.IsPlaying.Changed += isPlaying =>
-{
-    if (isPlaying)
+    transport = window.AddTransport((float)director.duration, 30f);
+    transport.Seeked += time =>
     {
-        director.Play();
-    }
-    else
+        director.time = time;
+        director.Evaluate();
+    };
+    transport.IsPlaying.Changed += isPlaying =>
     {
-        director.Pause();
-    }
-};
+        if (isPlaying)
+        {
+            director.Play();
+        }
+        else
+        {
+            director.Pause();
+        }
+    };
+}
 
 private void Update()
 {
