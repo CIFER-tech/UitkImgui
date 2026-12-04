@@ -1,6 +1,6 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
-using Cysharp.Threading.Tasks;
-using R3;
 using UitkImgui;
 using UnityEngine;
 
@@ -16,6 +16,15 @@ public sealed class UitkImguiSample : MonoBehaviour
         "Streaming Center Virtual Camera Device",
     };
 
+    private const float ProgressIntervalSeconds = 1f;
+
+    private readonly List<TransportPart> transports = new();
+    private LabelPart frameLabel;
+    private ProgressBarPart frameProgress;
+    private ProgressBarPart progress;
+    private LogPart log;
+    private float progressElapsedSeconds;
+
     private void Start()
     {
         BuildStatusBar();
@@ -27,32 +36,45 @@ public sealed class UitkImguiSample : MonoBehaviour
         BuildInteractableWindow();
     }
 
+    private void Update()
+    {
+        // 隠れているあいだは、毎フレームの文字列を作らない
+        if (frameLabel.Visible.Value)
+        {
+            frameLabel.Label.Value = $"Sample {Time.frameCount}";
+        }
+        frameProgress.Value.Value = Time.frameCount % 100;
+
+        foreach (var transport in transports)
+        {
+            if (transport.IsPlaying.Value)
+            {
+                AdvancePlayback(transport);
+            }
+        }
+
+        progressElapsedSeconds += Time.deltaTime;
+        if (progressElapsedSeconds >= ProgressIntervalSeconds)
+        {
+            progressElapsedSeconds -= ProgressIntervalSeconds;
+            progress.Value.Value = Mathf.Repeat(progress.Value.Value + 0.1f, 1f);
+            log.Add($"progress {progress.Current.Value}");
+        }
+    }
+
     private void BuildStatusBar()
     {
         // 時刻、稼働時間、FPS は組み込み。要らないものは Visible で消せる
         var statusBar = UI.StatusBar;
         var button = statusBar.AddButton("Button");
-        button.OnClick
-            .Subscribe(_ => Debug.Log("Status bar button clicked"))
-            .AddTo(this);
+        button.Clicked += () => Debug.Log("Status bar button clicked");
         var toggle = statusBar.AddToggle("Toggle");
         var multiDropdown = statusBar.AddMultiDropdown("Multi Dropdown", Modes);
         var transport = statusBar.AddTransport(10f, 30f);
-        DrivePlayback(transport);
+        transports.Add(transport);
 
-        var frameLabel = statusBar.AddLabel("Sample 0");
-        var frameProgress = statusBar.AddProgressBar(string.Empty, 0f, 100f);
-        Observable.EveryUpdate()
-            .Subscribe(_ =>
-            {
-                // 隠れているあいだは、毎フレームの文字列を作らない
-                if (frameLabel.Visible.Value)
-                {
-                    frameLabel.Label.Value = $"Sample {Time.frameCount}";
-                }
-                frameProgress.Value.Value = Time.frameCount % 100;
-            })
-            .AddTo(this);
+        frameLabel = statusBar.AddLabel("Sample 0");
+        frameProgress = statusBar.AddProgressBar(string.Empty, 0f, 100f);
 
         var buttonRow = statusBar.AddButtonRow(Modes);
         var selectButtons = statusBar.AddSelectButtons("Single", Modes);
@@ -78,8 +100,8 @@ public sealed class UitkImguiSample : MonoBehaviour
         var space = statusBar.AddSpace();
         var foldout = statusBar.AddFoldout("Foldout", isExpanded: false);
         foldout.AddLabel("Inside");
-        var log = statusBar.AddLog(10);
-        log.Add("log");
+        var statusLog = statusBar.AddLog(10);
+        statusLog.Add("log");
 
         BuildStatusBarSelector(new (string Name, UIPart Part)[]
         {
@@ -112,7 +134,7 @@ public sealed class UitkImguiSample : MonoBehaviour
             ("Header", header),
             ("Space", space),
             ("Foldout", foldout),
-            ("Log", log),
+            ("Log", statusLog),
         });
     }
 
@@ -136,14 +158,14 @@ public sealed class UitkImguiSample : MonoBehaviour
     {
         var window = UI.AddWindow("Basic", "Controls");
 
-        var title = new ReactiveProperty<string>("Exposure");
+        var title = new UiValue<string>("Exposure");
         window.AddLabel(title);
 
         var exposure = window.AddSlider("Value", 0f, 100f, 50f);
         exposure.Value.Subscribe(value => Debug.Log($"Exposure: {value}")).AddTo(this);
 
         var reset = window.AddButton("Reset");
-        reset.OnClick.Subscribe(_ => exposure.Value.Value = 50f).AddTo(this);
+        reset.Clicked += () => exposure.Value.Value = 50f;
 
         window.AddToggle("Auto").Value
             .Subscribe(isOn => title.Value = isOn ? "Exposure (auto)" : "Exposure")
@@ -154,7 +176,7 @@ public sealed class UitkImguiSample : MonoBehaviour
         window.AddTextField("Name", "Camera");
 
         var wait = window.AddButton("Wait for click");
-        WaitForClickAsync(wait).Forget();
+        WaitForClickAsync(wait);
     }
 
     private void BuildSelectWindow()
@@ -162,7 +184,7 @@ public sealed class UitkImguiSample : MonoBehaviour
         var window = UI.AddWindow("Basic", "Select");
 
         var buttonRow = window.AddButtonRow(Modes);
-        buttonRow.OnClick.Subscribe(index => Debug.Log($"Clicked: {Modes[index]}")).AddTo(this);
+        buttonRow.Clicked += index => Debug.Log($"Clicked: {Modes[index]}");
 
         window.AddSelectButtons("Single", Modes);
         window.AddMultiSelectButtons("Multi", Modes);
@@ -242,47 +264,39 @@ public sealed class UitkImguiSample : MonoBehaviour
     {
         var window = UI.AddWindow("Value", "Display");
 
-        var progress = window.AddProgressBar("Progress", 0f, 1f);
+        progress = window.AddProgressBar("Progress", 0f, 1f);
         window.AddAnimationCurve("Curve", AnimationCurve.EaseInOut(0f, 0f, 1f, 1f));
-        var log = window.AddLog(50);
+        log = window.AddLog(50);
         window.AddImage("Image", Texture2D.whiteTexture);
-
-        Observable.Interval(System.TimeSpan.FromSeconds(1))
-            .Subscribe(_ =>
-            {
-                progress.Value.Value = Mathf.Repeat(progress.Value.Value + 0.1f, 1f);
-                log.Add($"progress {progress.Current.CurrentValue}");
-            })
-            .AddTo(this);
     }
 
     private void BuildTransportWindow()
     {
         var window = UI.AddWindow("Value", "Transport");
 
-        DrivePlayback(window.AddTransport(10f, 30f));
+        transports.Add(window.AddTransport(10f, 30f));
     }
 
-    // 時刻を進めるのは利用側。Timeline なら、ここで director.time を Value へ写し、OnSeek で director.time へ戻す
-    private void DrivePlayback(TransportPart transport)
+    // 時刻を進めるのは利用側。Timeline なら、ここで director.time を Value へ写し、Seeked で director.time へ戻す
+    private static void AdvancePlayback(TransportPart transport)
     {
-        Observable.EveryUpdate()
-            .Where(_ => transport.IsPlaying.Value)
-            .Subscribe(_ =>
-            {
-                // 終端で止まったあとに再生を押したときは、先頭からやり直す
-                var start = transport.Value.Value >= transport.Duration.Value ? 0f : transport.Value.Value;
-                var time = start + Time.deltaTime * transport.Speed.Value;
-                var isEnded = time >= transport.Duration.Value;
-                transport.Value.Value = transport.IsLooping.Value ? Mathf.Repeat(time, transport.Duration.Value) : time;
-                transport.IsPlaying.Value = !isEnded || transport.IsLooping.Value;
-            })
-            .AddTo(this);
+        // 終端で止まったあとに再生を押したときは、先頭からやり直す
+        var start = transport.Value.Value >= transport.Duration.Value ? 0f : transport.Value.Value;
+        var time = start + Time.deltaTime * transport.Speed.Value;
+        var isEnded = time >= transport.Duration.Value;
+        transport.Value.Value = transport.IsLooping.Value ? Mathf.Repeat(time, transport.Duration.Value) : time;
+        transport.IsPlaying.Value = !isEnded || transport.IsLooping.Value;
     }
 
-    private async UniTaskVoid WaitForClickAsync(ButtonPart button)
+    private async void WaitForClickAsync(ButtonPart button)
     {
-        await button.OnClickAsync(destroyCancellationToken);
-        Debug.Log("Clicked once");
+        try
+        {
+            await button.OnClickAsync(destroyCancellationToken);
+            Debug.Log("Clicked once");
+        }
+        catch (OperationCanceledException)
+        {
+        }
     }
 }

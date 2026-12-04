@@ -18,6 +18,11 @@
       "displayName": "Basic",
       "description": "全パーツを並べたサンプル",
       "path": "Samples~/Basic"
+    },
+    {
+      "displayName": "R3",
+      "description": "R3 と連携するサンプル (R3 が必要)",
+      "path": "Samples~/R3"
     }
   ]
 }
