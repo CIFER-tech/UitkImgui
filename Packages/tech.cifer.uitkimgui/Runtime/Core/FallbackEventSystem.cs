@@ -50,9 +50,10 @@ namespace UitkImgui
             CreateOrRemove();
         }
 
+        // Single の読み込みでは、新しいシーンの EventSystem が現れる前に呼ばれるので、すぐには作らず、次の Update で確認する
         private void OnSceneUnloaded(Scene scene)
         {
-            CreateOrRemove();
+            checkedEventSystemCount = -1;
         }
 
         // 利用側の EventSystem があるあいだは、2 つにならないよう、自分のものをなくす
