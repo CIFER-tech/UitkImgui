@@ -47,12 +47,19 @@ namespace UitkImgui
         {
             root = null;
             IsVisible.Value = true;
+            // 上書きした割り当ては、project-wide actions のアセットに残り、Play を終えても読み直されない
+            FindActionMap()?.RemoveAllBindingOverrides();
         }
 
         private static InputAction FindAction(string actionName)
         {
+            return FindActionMap()?.FindAction(actionName);
+        }
+
+        private static InputActionMap FindActionMap()
+        {
             var projectActions = InputSystem.actions;
-            return projectActions != null ? projectActions.FindActionMap(InputActionNames.ActionMap)?.FindAction(actionName) : null;
+            return projectActions != null ? projectActions.FindActionMap(InputActionNames.ActionMap) : null;
         }
 
         private static UIRoot CreateRoot()
