@@ -1,4 +1,3 @@
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -10,7 +9,8 @@ namespace UitkImgui
             var field = Root.Q<IntegerField>("input");
             BindField(field);
             field.AddManipulator(NumberDragManipulator.ForInt(field));
-            BindCurrent(() => Value.Value.ToString(), Value.AsUnitObservable());
+            BindCurrent(() => Value.Value.ToString());
+            RefreshCurrentOn(Value);
         }
     }
 }

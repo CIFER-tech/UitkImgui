@@ -1,8 +1,6 @@
-using System;
 using System.Collections.Generic;
 using System.Threading;
-using Cysharp.Threading.Tasks;
-using R3;
+using System.Threading.Tasks;
 
 namespace UitkImgui
 {
@@ -13,17 +11,10 @@ namespace UitkImgui
             return container.Add(new ButtonRowPart(names));
         }
 
-        public static async UniTask<int> OnClickAsync(this ButtonRowPart buttonRow, CancellationToken cancellationToken = default)
+        /// <summary>次に押されるまで待ち、押した番号を返す。押される前にパーツが破棄されたときも、キャンセルになる。</summary>
+        public static Task<int> OnClickAsync(this ButtonRowPart buttonRow, CancellationToken cancellationToken = default)
         {
-            try
-            {
-                return await buttonRow.OnClick.FirstAsync(cancellationToken);
-            }
-            catch (InvalidOperationException)
-            {
-                // 押される前にパーツが破棄されたときは、エラーではなく、キャンセルとして扱う
-                throw new OperationCanceledException(cancellationToken);
-            }
+            return buttonRow.WaitForClickAsync(cancellationToken);
         }
     }
 }

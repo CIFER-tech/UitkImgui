@@ -1,24 +1,40 @@
+using System;
 using System.Collections.Generic;
-using R3;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
     public sealed class ButtonRowPart : CurrentPart<string>
     {
-        private readonly Subject<int> clickSubject = new();
+        private readonly EventListeners<Action<int>> clickedListeners = new();
+
         private readonly VisualElement row;
 
-        public ReactiveProperty<IReadOnlyList<string>> Options { get; }
-        public Observable<int> OnClick => clickSubject;
+        public UiValue<IReadOnlyList<string>> Options { get; }
+
+        public event Action<int> Clicked
+        {
+            add => clickedListeners.Add(value);
+            remove => clickedListeners.Remove(value);
+        }
 
         internal ButtonRowPart(Bindable<IReadOnlyList<string>> options) : base("ButtonRow", string.Empty)
         {
-            Disposables.Add(clickSubject);
             row = Root.Q("row");
             Options = BindProperty(options);
             SetCurrent(string.Empty);
-            Options.Subscribe(Rebuild).AddTo(Disposables);
+            Disposables.Add(Options.Subscribe(Rebuild));
+            Disposables.Add(new DisposableAction(clickedListeners.Clear));
+        }
+
+        internal Task<int> WaitForClickAsync(CancellationToken cancellationToken)
+        {
+            var waiter = new ClickWaiter<int>();
+            Action<int> onClicked = waiter.Complete;
+            Clicked += onClicked;
+            return waiter.Start(Disposables, () => Clicked -= onClicked, cancellationToken);
         }
 
         private void Rebuild(IReadOnlyList<string> names)
@@ -34,10 +50,10 @@ namespace UitkImgui
             }
         }
 
-        private void OnButtonClicked(int index, string name)
+        internal void OnButtonClicked(int index, string name)
         {
             SetCurrent(name);
-            clickSubject.OnNext(index);
+            clickedListeners.Raise(index);
         }
     }
 }

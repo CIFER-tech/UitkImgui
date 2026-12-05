@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using R3;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -24,7 +23,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator SeekSliderMovesValueAndRaisesOnSeek()
+        public IEnumerator SeekSliderMovesValueAndRaisesSeeked()
         {
             var transport = CreateTransport(out var seeks);
             yield return null;
@@ -85,13 +84,13 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator OnSeekIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
+        public IEnumerator SeekedIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
         {
-            var duration = new ReactiveProperty<float>(10f);
+            var duration = new UiValue<float>(10f);
             var window = UI.AddWindow("Transport", "Window");
             var transport = window.AddTransport(duration, 30f, 8f);
             var seeks = new List<float>();
-            transport.OnSeek.Subscribe(seeks.Add);
+            transport.Seeked += seeks.Add;
             yield return null;
 
             duration.Value = 5f;
@@ -100,7 +99,7 @@ namespace UitkImgui.Tests
             transport.Value.Value = 0f;
             Click(transport.Root.Q<Button>("stepBack"));
 
-            CollectionAssert.IsEmpty(seeks, "利用側の変更や、動かないコマ送りで OnSeek が出た");
+            CollectionAssert.IsEmpty(seeks, "利用側の変更や、動かないコマ送りで Seeked が出た");
         }
 
         [UnityTest]
@@ -164,7 +163,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator ShrinkingDurationWhileDraggingDoesNotRaiseOnSeek()
+        public IEnumerator ShrinkingDurationWhileDraggingDoesNotRaiseSeeked()
         {
             var transport = CreateTransport(out var seeks);
             yield return null;
@@ -179,16 +178,16 @@ namespace UitkImgui.Tests
             Assert.AreEqual(draggedTime, seekSlider.value, "操作中になっていない");
             transport.Duration.Value = 3f;
 
-            CollectionAssert.IsEmpty(seeks, "つまみを動かしていないのに OnSeek が出た");
+            CollectionAssert.IsEmpty(seeks, "つまみを動かしていないのに Seeked が出た");
 
             SendPointer(track, EventType.MouseUp, track.worldBound.center, LeftButton);
         }
 
         [UnityTest]
-        public IEnumerator ThumbStaysAtPressedTimeWhenHostWritesInOnSeek()
+        public IEnumerator ThumbStaysAtPressedTimeWhenHostWritesInSeeked()
         {
             var transport = CreateTransport(out var seeks);
-            transport.OnSeek.Subscribe(_ => transport.Value.Value = 9f);
+            transport.Seeked += _ => transport.Value.Value = 9f;
             yield return null;
             yield return null;
             var seekSlider = transport.Root.Q<Slider>("seek");
@@ -203,12 +202,63 @@ namespace UitkImgui.Tests
             Assert.AreEqual(9f, seekSlider.value, "離したあと、つまみが時刻に合わない");
         }
 
+        [UnityTest]
+        public IEnumerator SpeedDropdownKeepsWidthAndShowsLongestNameWhenWindowIsWidened()
+        {
+            var window = UI.AddWindow("TransportSpeed", "Window");
+            var transport = window.AddTransport(10f, 30f);
+            // 保存した窓の大きさが残っていても、狭い状態から始める
+            window.SetBounds(new Rect(100f, 100f, 360f, 200f));
+            transport.Speed.Value = 0.25f;
+            yield return null;
+            yield return null;
+            var speed = transport.Root.Q<DropdownField>("speed");
+            var narrowWidth = speed.layout.width;
+
+            window.SetBounds(new Rect(100f, 100f, 600f, 200f));
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(600f, window.Root.layout.width, "窓が広がっていない");
+            Assert.AreEqual(narrowWidth, speed.layout.width, "窓を広げると、速度の欄の幅が変わる");
+            var text = speed.Q<TextElement>(className: DropdownField.textUssClassName);
+            var textWidth = text.MeasureTextSize(text.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+            Assert.LessOrEqual(textWidth, text.contentRect.width, "一番長い速度の名前が切れる");
+        }
+
+        [UnityTest]
+        public IEnumerator SpeedDropdownWidensOnlyForNamesLongerThanChoices()
+        {
+            var window = UI.AddWindow("TransportSpeed", "Window");
+            var transport = window.AddTransport(10f, 30f);
+            window.SetBounds(new Rect(100f, 100f, 600f, 200f));
+            yield return null;
+            var speed = transport.Root.Q<DropdownField>("speed");
+            transport.Speed.Value = 1f;
+            yield return null;
+            yield return null;
+            var shortNameWidth = speed.layout.width;
+
+            transport.Speed.Value = 0.25f;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(shortNameWidth, speed.layout.width, "選択肢を切り替えると、速度の欄の幅が変わる");
+
+            transport.Speed.Value = 1f / 3f;
+            yield return null;
+            yield return null;
+            Assert.Greater(speed.layout.width, shortNameWidth, "桁の多い速度で、欄が広がらない");
+            var text = speed.Q<TextElement>(className: DropdownField.textUssClassName);
+            var textWidth = text.MeasureTextSize(text.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+            Assert.LessOrEqual(textWidth, text.contentRect.width, "桁の多い速度が切れる");
+        }
+
         private static TransportPart CreateTransport(out List<float> seeks, float initialTime = 0f)
         {
             var window = UI.AddWindow("Transport", "Window");
             var transport = window.AddTransport(10f, 30f, initialTime);
             var seekList = new List<float>();
-            transport.OnSeek.Subscribe(seekList.Add);
+            transport.Seeked += seekList.Add;
             seeks = seekList;
             return transport;
         }

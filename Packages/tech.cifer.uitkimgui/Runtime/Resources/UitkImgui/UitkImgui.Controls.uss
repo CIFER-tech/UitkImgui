@@ -401,7 +401,7 @@
     width: 6px;
 }
 
-/* Transport: 1 行目にシークバ、2 行目に操作を並べる。部品の既定 (横並び) を縦に直す */
+/* Transport: 1 行目にシークバー、2 行目に操作を並べる。部品の既定 (横並び) を縦に直す */
 
 .uitkimgui-surface .uitkimgui-transport {
     flex-direction: column;
@@ -412,7 +412,7 @@
     flex-grow: 0;
 }
 
-/* シークバには、右端に付ける数値欄がないので、線を右の枠からも離す */
+/* シークバーには、右端に付ける数値欄がないので、線を右の枠からも離す */
 .uitkimgui-surface .uitkimgui-transport .uitkimgui-part__input .unity-base-slider__input {
     padding-right: 4px;
 }
@@ -462,9 +462,10 @@
 }
 
 /* 上の `.unity-base-field { margin: 0 }` に勝つため、接頭辞を付ける */
+/* 選択肢の名前は最小の幅に収まる。利用側が入れた桁の多い速度は、行に余りがあれば広げ、なければ、ほかのボタンを押し出さないよう最小の幅まで縮める */
 .uitkimgui-surface .uitkimgui-transport__speed {
-    flex-grow: 1;
+    flex-grow: 0;
     flex-shrink: 1;
-    min-width: 48px;
+    min-width: 56px;
     margin: 0 2px 0 4px;
 }
