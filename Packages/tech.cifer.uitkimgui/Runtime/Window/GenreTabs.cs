@@ -43,12 +43,18 @@ namespace UitkImgui
             windowButtonList.Add(windowButton);
 
             window.IsVisible.Subscribe(isVisible => windowButton.EnableInClassList(ShownClass, isVisible));
-            window.Disposed += _ => windowButton.RemoveFromHierarchy();
+            window.Disposed += _ =>
+            {
+                windowButton.RemoveFromHierarchy();
+                if (windowButtonList.childCount == 0)
+                {
+                    RemoveGenre(window.GenreName);
+                }
+            };
         }
 
         private VisualElement AddGenre(string genreName)
         {
-            var isFirstGenre = genreButtons.Count == 0;
             var genreButton = CreateGenreButton(genreName);
             genreColumn.Add(genreButton);
             genreButtons.Add(genreName, genreButton);
@@ -58,18 +64,25 @@ namespace UitkImgui
             windowButtonList.style.display = DisplayStyle.None;
             windowColumn.Add(windowButtonList);
             windowButtonLists.Add(genreName, windowButtonList);
-
-            if (isFirstGenre)
-            {
-                Select(genreName);
-            }
             return windowButtonList;
+        }
+
+        private void RemoveGenre(string genreName)
+        {
+            if (genreName == selectedGenreName)
+            {
+                ToggleSelection(genreName);
+            }
+            genreButtons[genreName].RemoveFromHierarchy();
+            genreButtons.Remove(genreName);
+            windowButtonLists[genreName].RemoveFromHierarchy();
+            windowButtonLists.Remove(genreName);
         }
 
         // UI Toolkit には縦書きがないので、横書きのラベルを 90 度回し、ボタンの高さを文字の長さに合わせる
         private Button CreateGenreButton(string genreName)
         {
-            var button = new Button(() => Select(genreName));
+            var button = new Button(() => ToggleSelection(genreName));
             button.AddToClassList("uitkimgui-tabs__genre");
             var label = new Label(genreName);
             label.AddToClassList("uitkimgui-tabs__genre-label");
@@ -97,7 +110,7 @@ namespace UitkImgui
             label.style.top = (buttonHeight - labelSize.y) / 2f;
         }
 
-        private void Select(string genreName)
+        internal void ToggleSelection(string genreName)
         {
             selectedGenreName = genreName == selectedGenreName ? null : genreName;
             foreach (var pair in genreButtons)

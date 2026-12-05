@@ -148,17 +148,19 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void PartAddedInCancelledContinuationIsDisposed()
+        public void AddingPartInCancelledContinuationThrowsAndDisposesPart()
         {
             var title = new UiValue<string>("before");
-            LabelPart added = null;
+            var added = new LabelPart(title);
+            Exception thrown = null;
             var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
-            awaiter.OnCompleted(() => added = window.AddLabel(title));
+            awaiter.OnCompleted(() => thrown = Assert.Catch(() => window.Add(added)));
             window.AddLabel("last");
 
             window.Dispose();
             title.Value = "after";
 
+            Assert.IsInstanceOf<ObjectDisposedException>(thrown, "破棄中の窓にパーツを足せる");
             Assert.AreEqual("before", added.Label.Value, "破棄中に足したパーツの購読が残っている");
         }
 
