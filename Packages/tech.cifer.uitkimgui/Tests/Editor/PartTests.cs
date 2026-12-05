@@ -169,6 +169,17 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void DropdownCurrentIsReadableAfterDispose()
+        {
+            var dropdown = window.AddDropdown("Mode", new[] { "A", "B" });
+            dropdown.Value.Value = 1;
+
+            dropdown.Dispose();
+
+            Assert.AreEqual("B", dropdown.Current.CurrentValue);
+        }
+
+        [Test]
         public void DropdownReplaceOptionsWithSameListSelectsIndex()
         {
             var options = new[] { "A", "B" };

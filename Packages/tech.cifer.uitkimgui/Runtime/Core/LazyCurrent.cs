@@ -59,6 +59,8 @@ namespace UitkImgui
 
         public override void Dispose()
         {
+            // 破棄したあとに読むと整形の結果を書き込めないので、最後の値を先に作っておく
+            Refresh();
             published.Dispose();
         }
 
