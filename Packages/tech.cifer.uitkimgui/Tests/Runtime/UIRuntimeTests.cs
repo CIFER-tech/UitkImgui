@@ -549,6 +549,20 @@ namespace UitkImgui.Tests
             Assert.AreEqual(shortToggle.Root.layout.height, longToggle.Root.layout.height, "長いラベルで行が高くなる");
         }
 
+        [UnityTest]
+        public IEnumerator RowButtonsHaveEqualWidthRegardlessOfNames()
+        {
+            var window = UI.AddWindow("Row", "Window");
+            var row = window.AddButtonRow(new[] { "A", "Medium name", "とても長いとても長いボタンの名前" });
+            yield return null;
+            yield return null;
+
+            var buttons = row.Root.Query<Button>().ToList();
+            Assert.AreEqual(buttons[0].layout.width, buttons[1].layout.width, 1f, "名前の長さで、ボタンの幅が変わる");
+            Assert.AreEqual(buttons[0].layout.width, buttons[2].layout.width, 1f, "長い名前のボタンが広がる");
+            Assert.AreEqual(buttons[0].layout.y, buttons[2].layout.y, "ボタンが折り返した");
+        }
+
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice
         {
             var device = InputSystem.AddDevice<TDevice>();
