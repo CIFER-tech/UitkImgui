@@ -250,7 +250,19 @@ namespace UitkImgui.Tests
             Assert.AreEqual(5, part.Value.Value, "クリックだけで値が変わった");
         }
 
-#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI
+#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI && UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM
+        [UnityTest]
+        public IEnumerator CreatesNoEventSystemWhenDisabled()
+        {
+            UI.AddWindow("Camera", "Exposure");
+            yield return null;
+            yield return null;
+
+            Assert.IsEmpty(Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None), "止めたのに、EventSystem が作られた");
+        }
+#endif
+
+#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI && !UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM
         [UnityTest]
         public IEnumerator CreatesEventSystemWhenSceneHasNone()
         {

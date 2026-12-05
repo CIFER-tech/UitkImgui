@@ -95,10 +95,12 @@ namespace UitkImgui
                 var document = rootObject.AddComponent<UIDocument>();
                 document.panelSettings = PanelSettings != null ? PanelSettings : PackageResources.Load<PanelSettings>("PanelSettings");
                 newRoot = rootObject.AddComponent<UIRoot>();
-#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI
+#if !UNITY_2023_2_OR_NEWER && !UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM
+#if UITKIMGUI_UGUI
                 rootObject.AddComponent<FallbackEventSystem>();
-#elif !UNITY_2023_2_OR_NEWER && !ENABLE_LEGACY_INPUT_MANAGER
+#elif !ENABLE_LEGACY_INPUT_MANAGER
                 Debug.LogWarning("UitkImgui: Unity 2023.2 より前で UI を操作するには、com.unity.ugui が必要です。");
+#endif
 #endif
                 rootObject.SetActive(true);
                 newRoot.Initialize(document.rootVisualElement);
