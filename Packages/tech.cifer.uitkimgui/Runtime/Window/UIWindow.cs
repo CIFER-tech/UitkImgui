@@ -26,6 +26,7 @@ namespace UitkImgui
 
         private readonly List<UIPart> parts = new();
         private readonly List<UIWindow> children = new();
+        private readonly IDisposable scrollSizeSubscription;
         // 子窓のとき、親。親の右上を原点にして、位置を決める
         private readonly UIWindow parent;
         // 子窓のとき、親の右上からのずれ。親のない窓では、画面上の位置
@@ -88,6 +89,7 @@ namespace UitkImgui
             Content.AddToClassList("uitkimgui-window__body");
             contentScroll.verticalScroller.AddToClassList("uitkimgui-window__scroller");
             ScrollerKnob.KeepVisible(contentScroll);
+            scrollSizeSubscription = UI.MouseWheelScrollSize.Subscribe(scrollSize => contentScroll.mouseWheelScrollSize = scrollSize);
             var titleLabel = Root.Q<Label>("title");
             titleLabel.text = windowName;
 
@@ -219,6 +221,7 @@ namespace UitkImgui
                 part.Dispose();
             }
             parts.Clear();
+            scrollSizeSubscription.Dispose();
             IsVisible.Dispose();
             IsResizable.Dispose();
             boundsChangedListeners.Clear();

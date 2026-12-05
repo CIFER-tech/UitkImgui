@@ -13,6 +13,7 @@ namespace UitkImgui.Tests
     {
         private readonly List<InputDevice> addedDevices = new();
         private InputSettings.BackgroundBehavior originalBackgroundBehavior;
+        private float originalMouseWheelScrollSize;
 #if UNITY_EDITOR
         private InputSettings.EditorInputBehaviorInPlayMode originalEditorInputBehavior;
 #endif
@@ -20,6 +21,7 @@ namespace UitkImgui.Tests
         [SetUp]
         public void SetUp()
         {
+            originalMouseWheelScrollSize = UI.MouseWheelScrollSize.Value;
             // Editor や Game ビューが前面にないとき、キーボードの入力が捨てられ、テストでキーを押せない
             originalBackgroundBehavior = InputSystem.settings.backgroundBehavior;
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
@@ -40,6 +42,7 @@ namespace UitkImgui.Tests
             addedDevices.Clear();
             UI.ToggleAction.RemoveAllBindingOverrides();
             UI.IsVisible.Value = true;
+            UI.MouseWheelScrollSize.Value = originalMouseWheelScrollSize;
             InputSystem.settings.backgroundBehavior = originalBackgroundBehavior;
 #if UNITY_EDITOR
             InputSystem.settings.editorInputBehaviorInPlayMode = originalEditorInputBehavior;
@@ -596,6 +599,22 @@ namespace UitkImgui.Tests
             Assert.AreEqual(buttons[0].layout.width, buttons[1].layout.width, 1f, "名前の長さで、ボタンの幅が変わる");
             Assert.AreEqual(buttons[0].layout.width, buttons[2].layout.width, 1f, "長い名前のボタンが広がる");
             Assert.AreEqual(buttons[0].layout.y, buttons[2].layout.y, "ボタンが折り返した");
+        }
+
+        [UnityTest]
+        public IEnumerator MouseWheelScrollSizeAppliesToExistingAndNewScrollViews()
+        {
+            var window = UI.AddWindow("Wheel", "Existing");
+            var log = window.AddLog(10);
+            UI.MouseWheelScrollSize.Value = 90f;
+            var newWindow = UI.AddWindow("Wheel", "New");
+            yield return null;
+
+            var genreColumn = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<ScrollView>("genres");
+            Assert.AreEqual(90f, window.Root.Q<ScrollView>("content").mouseWheelScrollSize, "既存の窓に反映されない");
+            Assert.AreEqual(90f, newWindow.Root.Q<ScrollView>("content").mouseWheelScrollSize, "あとから作った窓に反映されない");
+            Assert.AreEqual(90f, log.Root.Q<ScrollView>("scroll").mouseWheelScrollSize, "Log に反映されない");
+            Assert.AreEqual(90f, genreColumn.mouseWheelScrollSize, "ジャンルの列に反映されない");
         }
 
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice
