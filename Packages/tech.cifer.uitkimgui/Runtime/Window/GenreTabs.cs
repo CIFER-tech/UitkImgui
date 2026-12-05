@@ -32,11 +32,6 @@ namespace UitkImgui
             scrollSizeSubscription = UI.MouseWheelScrollSize.Subscribe(scrollSize => genreColumn.mouseWheelScrollSize = scrollSize);
         }
 
-        public void Dispose()
-        {
-            scrollSizeSubscription.Dispose();
-        }
-
         internal void Add(UIWindow window)
         {
             if (!windowButtonLists.TryGetValue(window.GenreName, out var windowButtonList))
@@ -115,6 +110,11 @@ namespace UitkImgui
                 windowButtonLists[pair.Key].style.display = isSelected ? DisplayStyle.Flex : DisplayStyle.None;
             }
             windowColumn.style.display = selectedGenreName != null ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        public void Dispose()
+        {
+            scrollSizeSubscription.Dispose();
         }
     }
 }
