@@ -80,6 +80,8 @@ public sealed class UitkImguiSample : MonoBehaviour
         foldout.AddLabel("Inside");
         var log = statusBar.AddLog(10);
         log.Add("log");
+        var startStop = statusBar.AddStartStopButton();
+        startStop.OnClick.Subscribe(_ => startStop.IsActive.Value = !startStop.IsActive.Value).AddTo(this);
 
         BuildStatusBarSelector(new (string Name, UIPart Part)[]
         {
@@ -113,6 +115,7 @@ public sealed class UitkImguiSample : MonoBehaviour
             ("Space", space),
             ("Foldout", foldout),
             ("Log", log),
+            ("Start Stop Button", startStop),
         });
     }
 
@@ -229,6 +232,7 @@ public sealed class UitkImguiSample : MonoBehaviour
             window.AddProgressBar("Progress", 0f, 1f),
             window.AddImage("Image", Texture2D.whiteTexture),
             window.AddLog(10),
+            window.AddStartStopButton(),
             foldout,
         };
 
