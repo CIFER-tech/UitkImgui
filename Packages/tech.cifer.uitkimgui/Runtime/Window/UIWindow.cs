@@ -33,7 +33,8 @@ namespace UitkImgui
         private Vector2 position;
         private Vector2 size;
         private bool isDisposed;
-        private bool hasRestoredState;
+        // 保存した状態、ユーザの操作、SetDefaultVisible のどれかで、開閉が決まった
+        private bool hasDecidedVisibility;
         private AnchoredOverlay openOverlay;
 
         public string GenreName { get; }
@@ -119,19 +120,25 @@ namespace UitkImgui
             ApplyBounds();
         }
 
-        // 保存した状態を戻した窓では何もしない。作成後に開閉を決めるとき、前回の状態を上書きしないために使う
+        // 保存した状態を戻した窓、ユーザが開閉した窓、2 回目以降の呼び出しでは何もしない。
+        // 作成後に開閉を決めるとき、前回の状態や、ユーザの開閉を上書きしないために使う
         public void SetDefaultVisible(bool isVisible)
         {
-            if (!hasRestoredState)
+            if (!hasDecidedVisibility)
             {
-                IsVisible.Value = isVisible;
+                SetDecidedVisibility(isVisible);
             }
         }
 
         internal void RestoreState(Rect bounds, bool isVisible)
         {
-            hasRestoredState = true;
             SetBounds(bounds);
+            SetDecidedVisibility(isVisible);
+        }
+
+        internal void SetDecidedVisibility(bool isVisible)
+        {
+            hasDecidedVisibility = true;
             IsVisible.Value = isVisible;
         }
 
@@ -331,7 +338,7 @@ namespace UitkImgui
 
         private void Close()
         {
-            IsVisible.Value = false;
+            SetDecidedVisibility(false);
         }
 
         private void UpdateDisplay()

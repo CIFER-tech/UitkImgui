@@ -137,7 +137,7 @@ UI.StatusBar.Fps.Visible.Value = false; // 組み込みの要素は、Visible �
 - 左の帯のジャンルから出る窓名のボタンで、ウィンドウの表示と非表示を切り替える。右上の x でも閉じる。
 - タイトルバーのドラッグで移動、右下のつまみでサイズを変える。
 - 位置・大きさ・表示状態は `Application.persistentDataPath/UitkImgui/windows.json` に保存し、次回起動時に戻す。パーツの値は保存しない。
-- 作ったあとの窓の開閉を決めるには、`window.SetDefaultVisible(false)` を使う。保存した状態がある窓では何もしないので、前回の開閉が残る (`IsVisible` への代入は、保存した状態を上書きする)。
+- 作ったあとの窓の開閉を決めるには、`window.SetDefaultVisible(false)` を使う。保存した状態がある窓、ユーザが開閉した窓、2 回目以降の呼び出しでは何もしないので、前回の開閉が残る (`IsVisible` への代入は、保存した状態を上書きする)。
 
 ## 同じパネルにほかの UI がある場合
 

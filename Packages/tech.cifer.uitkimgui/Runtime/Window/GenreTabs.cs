@@ -36,7 +36,7 @@ namespace UitkImgui
                 windowButtonList = AddGenre(window.GenreName);
             }
 
-            var windowButton = new Button(() => window.IsVisible.Value = !window.IsVisible.Value) { text = window.WindowName };
+            var windowButton = new Button(() => window.SetDecidedVisibility(!window.IsVisible.Value)) { text = window.WindowName };
             windowButton.AddToClassList("uitkimgui-tabs__window-button");
             windowButtonList.Add(windowButton);
 
