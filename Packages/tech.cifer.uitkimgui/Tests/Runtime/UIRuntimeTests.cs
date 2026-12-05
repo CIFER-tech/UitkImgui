@@ -1,6 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+#if !UNITY_2023_2_OR_NEWER
+using System.Reflection;
+#endif
 using NUnit.Framework;
 using UnityEngine;
 #if !UNITY_2023_2_OR_NEWER
@@ -761,10 +764,25 @@ namespace UitkImgui.Tests
 
             var shortLabel = shortToggle.Root.Q<Label>("label");
             var longLabel = longToggle.Root.Q<Label>("label");
+#if !UNITY_2023_2_OR_NEWER
+            RepaintRuntimePanels();
+#endif
             Assert.IsTrue(longLabel.isElided, "長いラベルが省略されない");
             Assert.IsFalse(shortLabel.isElided, "短いラベルまで省略された");
             Assert.AreEqual(shortToggle.Root.layout.height, longToggle.Root.layout.height, "長いラベルで行が高くなる");
         }
+
+#if !UNITY_2023_2_OR_NEWER
+        // 2022.3 の batch mode は実行時のパネルを描画せず、isElided は描画のときに決まるので、描画させる
+        private static void RepaintRuntimePanels()
+        {
+            var utility = typeof(VisualElement).Assembly.GetType("UnityEngine.UIElements.UIElementsRuntimeUtility");
+            foreach (var name in new[] { "UpdateRuntimePanels", "RepaintOverlayPanels" })
+            {
+                utility.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public).Invoke(null, null);
+            }
+        }
+#endif
 
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice
         {
