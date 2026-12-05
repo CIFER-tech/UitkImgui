@@ -63,6 +63,20 @@ namespace UitkImgui
             return picked;
         }
 
+        // 重複がなければ同じリストを返し、Value へ書き戻しても通知が出ないようにする
+        internal static IReadOnlyList<int> WithoutDuplicates(IReadOnlyList<int> indices)
+        {
+            var unique = new List<int>(indices.Count);
+            for (var i = 0; i < indices.Count; i++)
+            {
+                if (!unique.Contains(indices[i]))
+                {
+                    unique.Add(indices[i]);
+                }
+            }
+            return unique.Count == indices.Count ? indices : unique;
+        }
+
         internal static IReadOnlyList<int> Toggled(IReadOnlyList<int> indices, int index)
         {
             var toggled = new List<int>(indices);

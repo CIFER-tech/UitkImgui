@@ -365,6 +365,34 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdownRemovesDuplicateIndices()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            var values = new List<IReadOnlyList<int>>();
+            dropdown.Value.Changed += values.Add;
+
+            dropdown.Value.Value = new[] { 0, 0 };
+
+            Assert.AreEqual(1, values.Count, "重複した値が通知された");
+            CollectionAssert.AreEqual(new[] { 0 }, values[0], "重複が除かれない");
+            CollectionAssert.AreEqual(new[] { "A" }, dropdown.Current.Value);
+        }
+
+        [Test]
+        public void MultiSelectButtonsRemovesDuplicateIndices()
+        {
+            var buttons = window.AddMultiSelectButtons("Mode", new[] { "A", "B" });
+            var values = new List<IReadOnlyList<int>>();
+            buttons.Value.Changed += values.Add;
+
+            buttons.Value.Value = new[] { 1, 0, 1 };
+
+            Assert.AreEqual(1, values.Count, "重複した値が通知された");
+            CollectionAssert.AreEqual(new[] { 1, 0 }, values[0], "重複が除かれないか、順が変わった");
+            CollectionAssert.AreEqual(new[] { "B", "A" }, buttons.Current.Value);
+        }
+
+        [Test]
         public void MultiDropdownSelectReplacesSelection()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B", "C" });

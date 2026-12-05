@@ -17,6 +17,8 @@ namespace UitkImgui
             : base("MultiSelectButtons", label, Array.Empty<int>())
         {
             row = Root.Q("row");
+            // 重複した番号が残ると、1 回のクリックでは外れない。最初に購読して、利用側には重複のない値だけを届ける
+            Disposables.Add(Value.Subscribe(indices => Value.Value = OptionNames.WithoutDuplicates(indices)));
             Options = BindProperty(options);
             Disposables.Add(Options.Subscribe(names =>
             {
