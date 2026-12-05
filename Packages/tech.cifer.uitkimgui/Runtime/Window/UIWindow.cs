@@ -106,6 +106,7 @@ namespace UitkImgui
             IsResizable.Subscribe(isResizable => resizeHandle.style.display = isResizable ? DisplayStyle.Flex : DisplayStyle.None);
 
             IsVisible.Subscribe(_ => UpdateDisplay());
+            IsVisible.Changed += _ => hasDecidedVisibility = true;
             ApplyBounds();
         }
 
@@ -122,6 +123,7 @@ namespace UitkImgui
         {
             size = Vector2.Max(defaultSize, new Vector2(MinWidth, MinHeight));
             IsVisible.Value = isVisible;
+            hasDecidedVisibility = false;
             ApplyBounds();
         }
 
@@ -134,20 +136,18 @@ namespace UitkImgui
             }
             // 既定値まで保存すると、窓に触っていないユーザに、あとで変えた既定値が反映されない
             IsApplyingDefaultVisibility = true;
-            SetDecidedVisibility(isVisible);
+            IsVisible.Value = isVisible;
             IsApplyingDefaultVisibility = false;
+            // 今の開閉と同じ値を指定したときは、通知が出ない
+            hasDecidedVisibility = true;
         }
 
         internal void RestoreState(Rect bounds, bool isVisible)
         {
             SetBounds(bounds);
-            SetDecidedVisibility(isVisible);
-        }
-
-        internal void SetDecidedVisibility(bool isVisible)
-        {
-            hasDecidedVisibility = true;
             IsVisible.Value = isVisible;
+            // 作った直後と同じ値を戻したときは、通知が出ない
+            hasDecidedVisibility = true;
         }
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart
@@ -351,7 +351,7 @@ namespace UitkImgui
 
         private void Close()
         {
-            SetDecidedVisibility(false);
+            IsVisible.Value = false;
         }
 
         private void UpdateDisplay()

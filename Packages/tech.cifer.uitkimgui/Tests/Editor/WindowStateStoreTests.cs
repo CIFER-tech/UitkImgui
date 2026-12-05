@@ -161,23 +161,22 @@ namespace UitkImgui.Tests
         public void SetDefaultVisibleAppliesOnlyOnce()
         {
             using var window = new UIWindow("Camera", "Exposure", 0);
-            window.SetDefaultVisible(false);
-            window.IsVisible.Value = true;
+            window.SetDefaultVisible(true);
 
             window.SetDefaultVisible(false);
 
-            Assert.IsTrue(window.IsVisible.Value, "2 回目の呼び出しで、開閉が戻った");
+            Assert.IsTrue(window.IsVisible.Value, "2 回目の呼び出しで、開閉が変わった");
         }
 
         [Test]
-        public void SetDefaultVisibleKeepsVisibilityChosenByUser()
+        public void SetDefaultVisibleKeepsAssignedVisibility()
         {
             using var window = new UIWindow("Camera", "Exposure", 0);
-            window.SetDecidedVisibility(false);
+            window.IsVisible.Value = false;
 
             window.SetDefaultVisible(true);
 
-            Assert.IsFalse(window.IsVisible.Value, "ユーザが閉じた窓が、既定の開閉で開いた");
+            Assert.IsFalse(window.IsVisible.Value, "代入で閉じた窓が、既定の開閉で開いた");
         }
 
         [Test]
