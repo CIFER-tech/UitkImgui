@@ -448,6 +448,10 @@
     background-color: var(--uitkimgui-record);
 }
 
+.uitkimgui-surface .unity-button.uitkimgui-transport__button.uitkimgui-transport__button--recording:active {
+    background-color: var(--uitkimgui-bg-button-pressed);
+}
+
 .uitkimgui-icon {
     flex-grow: 1;
     color: var(--uitkimgui-text);
