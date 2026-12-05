@@ -142,6 +142,33 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void DropdownOptionChangeInsideReplaceNotificationKeepsSelection()
+        {
+            var dropdown = window.AddDropdown("Mode", new[] { "A", "B" });
+            dropdown.Value.Skip(1).Where(index => index == 2).Subscribe(_ =>
+            {
+                dropdown.Value.Value = 0;
+                dropdown.Options.Value = new[] { "F", "G", "H" };
+            });
+
+            dropdown.ReplaceOptions(new[] { "C", "D", "E" }, 2);
+
+            Assert.AreEqual(0, dropdown.Value.Value, "購読者が選んだ番号が、ReplaceOptions の番号で上書きされた");
+        }
+
+        [Test]
+        public void DropdownFailedReplaceOptionsKeepsLaterSelection()
+        {
+            var dropdown = window.AddDropdown("Mode", new[] { "A", "B", "C" });
+            Assert.Throws<System.ArgumentNullException>(() => dropdown.ReplaceOptions(null, 0));
+            dropdown.Value.Value = 2;
+
+            dropdown.Options.Value = new[] { "D", "E", "F" };
+
+            Assert.AreEqual(2, dropdown.Value.Value, "失敗した ReplaceOptions の番号が残った");
+        }
+
+        [Test]
         public void DropdownReplaceOptionsWithSameListSelectsIndex()
         {
             var options = new[] { "A", "B" };

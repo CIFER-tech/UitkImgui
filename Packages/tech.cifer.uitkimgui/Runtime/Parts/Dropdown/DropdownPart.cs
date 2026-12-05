@@ -19,8 +19,11 @@ namespace UitkImgui
             Options.Subscribe(names =>
                 {
                     dropdown.choices = new List<string>(names);
+                    var selectedIndex = replacingIndex ?? Value.Value;
+                    // Value の購読者が Options を変えても、ReplaceOptions の番号を使わないよう、通知の前に消す
+                    replacingIndex = null;
                     // 選択肢が減ったとき、なくなった番号を指したままにしない
-                    Value.Value = OptionNames.Within(replacingIndex ?? Value.Value, names.Count);
+                    Value.Value = OptionNames.Within(selectedIndex, names.Count);
                     ShowSelection(dropdown);
                 })
                 .AddTo(Disposables);
@@ -46,10 +49,10 @@ namespace UitkImgui
         // Options と Value を別々に入れると、古い番号を新しい選択肢に当てた選択が、一度通知される
         public void ReplaceOptions(IReadOnlyList<string> options, int selectedIndex)
         {
+            // 同じリストを渡されても通知されるよう、複製して入れる。複製の例外で番号が残らないよう、先に作る
+            var copiedOptions = new List<string>(options);
             replacingIndex = selectedIndex;
-            // 同じリストを渡されても通知されるよう、複製して入れる
-            Options.Value = new List<string>(options);
-            replacingIndex = null;
+            Options.Value = copiedOptions;
         }
 
         private void ShowSelection(DropdownField dropdown)
