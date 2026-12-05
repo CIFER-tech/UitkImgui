@@ -30,13 +30,19 @@ namespace UitkImgui.Editor
                 {
                     continue;
                 }
-                var target = NamedBuildTarget.FromBuildTargetGroup(group);
-                var defines = PlayerSettings.GetScriptingDefineSymbols(target);
-                var editedDefines = WithSymbol(defines, !isCreating);
-                if (editedDefines != defines)
-                {
-                    PlayerSettings.SetScriptingDefineSymbols(target, editedDefines);
-                }
+                WriteSymbol(NamedBuildTarget.FromBuildTargetGroup(group), !isCreating);
+            }
+            // Dedicated Server の define は、BuildTargetGroup からは得られない
+            WriteSymbol(NamedBuildTarget.Server, !isCreating);
+        }
+
+        private static void WriteSymbol(NamedBuildTarget target, bool hasSymbol)
+        {
+            var defines = PlayerSettings.GetScriptingDefineSymbols(target);
+            var editedDefines = WithSymbol(defines, hasSymbol);
+            if (editedDefines != defines)
+            {
+                PlayerSettings.SetScriptingDefineSymbols(target, editedDefines);
             }
         }
 
