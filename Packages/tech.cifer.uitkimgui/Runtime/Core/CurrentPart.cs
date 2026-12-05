@@ -25,7 +25,7 @@ namespace UitkImgui
             source.Subscribe(SetCurrent).AddTo(Disposables);
         }
 
-        // triggers は、format の結果が変わるかもしれない合図。購読と読み取りがないあいだは、format を呼ばない
+        // triggers は、format の結果が変わるかもしれない合図。購読と読み取りがないあいだは、破棄のときを除いて format を呼ばない
         protected void BindCurrent(Func<TCurrent> format, params Observable<Unit>[] triggers)
         {
             current.BindFormat(format);
