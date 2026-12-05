@@ -39,24 +39,6 @@ namespace UitkImgui
             return GetOrCreateWindow(windowName, defaultSize, isVisible, order);
         }
 
-        public void Dispose()
-        {
-            if (isDisposed)
-            {
-                return;
-            }
-            isDisposed = true;
-
-            // 窓の Dispose が windowsByName から自分を外すので、写しを回す
-            foreach (var window in new List<UIWindow>(windowsByName.Values))
-            {
-                window.Dispose();
-            }
-            windowsByName.Clear();
-            Order.Dispose();
-            Disposed?.Invoke(this);
-        }
-
         private UIWindow GetOrCreateWindow(string windowName, Vector2? defaultSize, bool isVisible, sbyte order)
         {
             if (isDisposed)
@@ -82,6 +64,24 @@ namespace UitkImgui
             };
             windowsByName[windowName] = window;
             return window;
+        }
+
+        public void Dispose()
+        {
+            if (isDisposed)
+            {
+                return;
+            }
+            isDisposed = true;
+
+            // 窓の Dispose が windowsByName から自分を外すので、写しを回す
+            foreach (var window in new List<UIWindow>(windowsByName.Values))
+            {
+                window.Dispose();
+            }
+            windowsByName.Clear();
+            Order.Dispose();
+            Disposed?.Invoke(this);
         }
     }
 }
