@@ -80,6 +80,33 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddingPartToDisposedStatusBarThrowsAndDisposesPart()
+        {
+            var title = new UiValue<string>("before");
+            var part = new LabelPart(title);
+            statusBar.Dispose();
+
+            Assert.Throws<ObjectDisposedException>(() => statusBar.Add(part), "破棄済みの上部バーにパーツを足せる");
+            title.Value = "after";
+            Assert.AreEqual("before", part.Label.Value, "渡したパーツが破棄されず、購読が残る");
+        }
+
+        [Test]
+        public void AddingPlacedPartToDisposedStatusBarKeepsPart()
+        {
+            using var window = new UIWindow("Camera", "Focus", 0);
+            var title = new UiValue<string>("before");
+            var part = window.Add(new LabelPart(title));
+            var parent = part.Root.parent;
+            statusBar.Dispose();
+
+            Assert.Throws<ObjectDisposedException>(() => statusBar.Add(part), "破棄済みの上部バーにパーツを足せる");
+            title.Value = "after";
+            Assert.AreEqual("after", part.Label.Value, "ほかの窓のパーツが破棄された");
+            Assert.AreSame(parent, part.Root.parent, "ほかの窓のパーツが移された");
+        }
+
+        [Test]
         public void BuiltInElementsHaveClassesForFixedWidth()
         {
             Assert.IsTrue(statusBar.Clock.Root.ClassListContains("uitkimgui-status-bar__clock"), "Clock");
