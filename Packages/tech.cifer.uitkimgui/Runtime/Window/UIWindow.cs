@@ -124,6 +124,12 @@ namespace UitkImgui
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart
         {
+            // OnClickAsync の続きは、破棄の途中でもパーツを足せる。残すと、購読が外れない
+            if (isDisposed)
+            {
+                part.Dispose();
+                return part;
+            }
             Content.Add(part.Root);
             parts.Add(part);
             return part;
@@ -180,8 +186,7 @@ namespace UitkImgui
                 child.Dispose();
             }
             children.Clear();
-            // OnClickAsync の続きは破棄の途中で走り、パーツを足せるので、写しを回す
-            foreach (var part in parts.ToArray())
+            foreach (var part in parts)
             {
                 part.Dispose();
             }

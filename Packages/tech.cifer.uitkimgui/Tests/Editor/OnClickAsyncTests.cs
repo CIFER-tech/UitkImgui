@@ -101,13 +101,18 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void AddingPartInCancelledContinuationDoesNotBreakWindowDisposal()
+        public void PartAddedInCancelledContinuationIsDisposed()
         {
+            var title = new UiValue<string>("before");
+            LabelPart added = null;
             var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
-            awaiter.OnCompleted(() => window.AddLabel("closed"));
+            awaiter.OnCompleted(() => added = window.AddLabel(title));
             window.AddLabel("last");
 
-            Assert.DoesNotThrow(window.Dispose);
+            window.Dispose();
+            title.Value = "after";
+
+            Assert.AreEqual("before", added.Label.Value, "破棄中に足したパーツの購読が残っている");
         }
 
         [Test]
