@@ -7,7 +7,7 @@ namespace UitkImgui
 {
     public sealed class RecordButtonPart : UIPart
     {
-        private const string IdleIconClass = "uitkimgui-record__icon--idle";
+        internal const string IdleIconClass = "uitkimgui-record__icon--idle";
 
         private readonly EventListeners<Action> clickedListeners = new();
 

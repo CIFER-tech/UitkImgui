@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -11,6 +13,8 @@ namespace UitkImgui
     public sealed class TransportPart : ValuePart<float, string>
     {
         private readonly EventListeners<Action<float>> seekedListeners = new();
+
+        private readonly EventListeners<Action> recordClickedListeners = new();
 
         private static readonly float[] SpeedChoices = { 0.25f, 0.5f, 1f, 2f, 4f };
         private static readonly string[] SpeedNames = { "0.25x", "0.5x", "1x", "2x", "4x" };
@@ -26,11 +30,20 @@ namespace UitkImgui
         public UiValue<bool> IsPlaying { get; } = new(false);
         public UiValue<bool> IsLooping { get; } = new(false);
         public UiValue<float> Speed { get; } = new(1f);
+        public UiValue<bool> IsRecordButtonVisible { get; } = new(false);
+        // RecordButton と同じく、押しても部品は変えず、利用側が結果を入れる
+        public UiValue<bool> IsRecording { get; } = new(false);
 
         public event Action<float> Seeked
         {
             add => seekedListeners.Add(value);
             remove => seekedListeners.Remove(value);
+        }
+
+        public event Action RecordClicked
+        {
+            add => recordClickedListeners.Add(value);
+            remove => recordClickedListeners.Remove(value);
         }
 
         internal TransportPart(Bindable<float> duration, Bindable<float> frameRate, float initialTime)
@@ -39,6 +52,8 @@ namespace UitkImgui
             Disposables.Add(IsPlaying);
             Disposables.Add(IsLooping);
             Disposables.Add(Speed);
+            Disposables.Add(IsRecordButtonVisible);
+            Disposables.Add(IsRecording);
             Duration = BindProperty(duration);
             FrameRate = BindProperty(frameRate);
             seekSlider = Root.Q<Slider>("seek");
@@ -47,12 +62,27 @@ namespace UitkImgui
 
             BindSeekSlider();
             BindButtons();
+            BindRecordButton();
             BindSpeed(Root.Q<DropdownField>("speed"));
             BindCurrent(() => TimecodeView.Format(Value.Value, FrameRate.Value) + " / " + TimecodeView.Format(Duration.Value, FrameRate.Value));
             RefreshCurrentOn(Value);
             RefreshCurrentOn(Duration);
             RefreshCurrentOn(FrameRate);
             Disposables.Add(new DisposableAction(seekedListeners.Clear));
+            Disposables.Add(new DisposableAction(recordClickedListeners.Clear));
+        }
+
+        internal void ClickRecord()
+        {
+            recordClickedListeners.Raise();
+        }
+
+        internal Task<bool> WaitForRecordClickAsync(CancellationToken cancellationToken)
+        {
+            var waiter = new ClickWaiter<bool>();
+            Action onClicked = () => waiter.Complete(true);
+            RecordClicked += onClicked;
+            return waiter.Start(Disposables, () => RecordClicked -= onClicked, cancellationToken);
         }
 
         private void BindSeekSlider()
@@ -143,6 +173,18 @@ namespace UitkImgui
             var loopButton = Root.Q<Button>("loop");
             AddIcon("loop", ShapeIconKind.Loop, () => IsLooping.Value = !IsLooping.Value);
             Disposables.Add(IsLooping.Subscribe(isLooping => loopButton.EnableInClassList("uitkimgui-part__row-button--selected", isLooping)));
+        }
+
+        private void BindRecordButton()
+        {
+            var recordButton = Root.Q<Button>("record");
+            var icon = AddIcon("record", ShapeIconKind.Record, ClickRecord);
+            Disposables.Add(IsRecordButtonVisible.Subscribe(isVisible => recordButton.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None));
+            Disposables.Add(IsRecording.Subscribe(isRecording =>
+            {
+                icon.Kind = isRecording ? ShapeIconKind.Stop : ShapeIconKind.Record;
+                icon.EnableInClassList(RecordButtonPart.IdleIconClass, !isRecording);
+            }));
         }
 
         private ShapeIcon AddIcon(string buttonName, ShapeIconKind kind, Action onClick)

@@ -5,6 +5,7 @@
             <ui:Button name="toStart" class="uitkimgui-transport__button" />
             <ui:Button name="stepBack" class="uitkimgui-transport__button" />
             <ui:Button name="play" class="uitkimgui-transport__button" />
+            <ui:Button name="record" class="uitkimgui-transport__button" />
             <ui:Button name="stepForward" class="uitkimgui-transport__button" />
             <ui:VisualElement name="current" class="uitkimgui-transport__time" />
             <ui:Label text="/" class="uitkimgui-transport__separator" />

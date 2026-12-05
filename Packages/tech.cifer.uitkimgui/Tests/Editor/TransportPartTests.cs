@@ -95,6 +95,34 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void RecordButtonIsShownOnlyWhenFlagIsSet()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            var recordButton = transport.Root.Q<Button>("record");
+
+            Assert.AreEqual(DisplayStyle.None, recordButton.style.display.value, "既定で表示される");
+
+            transport.IsRecordButtonVisible.Value = true;
+
+            Assert.AreEqual(DisplayStyle.Flex, recordButton.style.display.value, "フラグを立てても表示されない");
+        }
+
+        [Test]
+        public void RecordingWriteUpdatesRecordIcon()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            var icon = transport.Root.Q<Button>("record").Q<ShapeIcon>();
+
+            Assert.AreEqual(ShapeIconKind.Record, icon.Kind, "停止中が録画の図形でない");
+            Assert.IsTrue(icon.ClassListContains("uitkimgui-record__icon--idle"), "停止中が赤くない");
+
+            transport.IsRecording.Value = true;
+
+            Assert.AreEqual(ShapeIconKind.Stop, icon.Kind, "録画中が停止の図形でない");
+            Assert.IsFalse(icon.ClassListContains("uitkimgui-record__icon--idle"), "録画中も赤いまま");
+        }
+
+        [Test]
         public void LoopWriteUpdatesButtonSelection()
         {
             var transport = window.AddTransport(10f, 30f);

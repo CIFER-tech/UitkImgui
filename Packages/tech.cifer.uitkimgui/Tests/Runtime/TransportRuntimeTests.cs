@@ -84,6 +84,21 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator RecordButtonRaisesRecordClickedWithoutChangingRecording()
+        {
+            var transport = CreateTransport(out _);
+            transport.IsRecordButtonVisible.Value = true;
+            var clickCount = 0;
+            transport.RecordClicked += () => clickCount++;
+            yield return null;
+
+            Click(transport.Root.Q<Button>("record"));
+
+            Assert.AreEqual(1, clickCount, "押下が通知されない");
+            Assert.IsFalse(transport.IsRecording.Value, "部品が録画の状態を変えた");
+        }
+
+        [UnityTest]
         public IEnumerator SeekedIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
         {
             var duration = new UiValue<float>(10f);

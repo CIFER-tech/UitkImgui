@@ -62,6 +62,30 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void TransportCompletesOnNextRecordClick()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            var awaiter = transport.OnRecordClickAsync().GetAwaiter();
+            Assert.IsFalse(awaiter.IsCompleted, "押す前に終わった");
+
+            transport.ClickRecord();
+
+            Assert.IsTrue(awaiter.IsCompleted, "押しても終わらない");
+            awaiter.GetResult();
+        }
+
+        [Test]
+        public void DisposingTransportCancelsRecordClickWait()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            var awaiter = transport.OnRecordClickAsync().GetAwaiter();
+
+            transport.Dispose();
+
+            Assert.Catch<OperationCanceledException>(() => awaiter.GetResult(), "破棄してもキャンセルにならない");
+        }
+
+        [Test]
         public void ThrowingHandlerDoesNotStopLaterHandlers()
         {
             var button = window.AddButton("Run");
