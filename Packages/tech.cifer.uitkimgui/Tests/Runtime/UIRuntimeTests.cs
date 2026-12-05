@@ -59,7 +59,7 @@ namespace UitkImgui.Tests
 #if UNITY_EDITOR
             InputSystem.settings.editorInputBehaviorInPlayMode = originalEditorInputBehavior;
 #endif
-            // UI.AddWindow が作った DontDestroyOnLoad の GameObject を、次のテストへ持ち越さない
+            // UI.AddGenre が作った DontDestroyOnLoad の GameObject を、次のテストへ持ち越さない
             var document = Object.FindAnyObjectByType<UIDocument>();
             if (document != null)
             {
@@ -70,18 +70,20 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator SetDefaultVisibleKeepsVisibilityChosenByButtons()
         {
-            UI.AddWindow("Smoke", "Window");
+            UI.AddGenre("Smoke").AddWindow("Window");
             var root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
-            // UI.AddWindow の窓は開閉が保存され、次の実行では開閉が決まった状態で作られるので、保存しない窓を使う
+            // UIGenre.AddWindow の窓は開閉が保存され、次の実行では開閉が決まった状態で作られるので、保存しない窓を使う
             var toggledWindowName = "Toggled";
             using var closedWindow = new UIWindow("DefaultVisible", "Closed", 0);
             using var toggledWindow = new UIWindow("DefaultVisible", toggledWindowName, 1);
             using var tabs = new GenreTabs();
-            tabs.Add(closedWindow);
-            tabs.Add(toggledWindow);
+            using var genre = new UIGenre(null, "DefaultVisible");
+            tabs.Add(genre);
+            tabs.Add(genre, closedWindow);
+            tabs.Add(genre, toggledWindow);
             root.Add(closedWindow.Root);
             root.Add(tabs.Root);
-            tabs.ToggleSelection("DefaultVisible");
+            tabs.ToggleSelection(genre);
             yield return null;
 
             Submit(closedWindow.Root.Q<Button>("close"));
@@ -97,28 +99,51 @@ namespace UitkImgui.Tests
         [Test]
         public void AddWindowWhileSameWindowIsDisposingCreatesNewWindow()
         {
-            var window = UI.AddWindow("Smoke", "Recreated");
+            var window = UI.AddGenre("Smoke").AddWindow("Recreated");
             UIWindow recreated = null;
             var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
-            awaiter.OnCompleted(() => recreated = UI.AddWindow("Smoke", "Recreated"));
+            awaiter.OnCompleted(() => recreated = UI.AddGenre("Smoke").AddWindow("Recreated"));
 
             window.Dispose();
 
             Assert.AreNotSame(window, recreated, "破棄中の窓が返った");
-            Assert.AreSame(recreated, UI.AddWindow("Smoke", "Recreated"), "作り直した窓が、一覧から外れた");
+            Assert.AreSame(recreated, UI.AddGenre("Smoke").AddWindow("Recreated"), "作り直した窓が、一覧から外れた");
         }
 
         [Test]
         public void AddWindowWhileUIRootIsDestroyingThrows()
         {
-            var window = UI.AddWindow("Smoke", "Destroyed");
+            var window = UI.AddGenre("Smoke").AddWindow("Destroyed");
             Exception thrown = null;
             var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
-            awaiter.OnCompleted(() => thrown = Assert.Catch(() => UI.AddWindow("Smoke", "Destroyed")));
+            awaiter.OnCompleted(() => thrown = Assert.Catch(() => UI.AddGenre("Smoke")));
 
             Object.DestroyImmediate(Object.FindAnyObjectByType<UIDocument>().gameObject);
 
-            Assert.IsInstanceOf<ObjectDisposedException>(thrown, "破棄中の UIRoot に窓を足せる");
+            Assert.IsInstanceOf<ObjectDisposedException>(thrown, "破棄中の UIRoot にジャンルを足せる");
+        }
+
+        [Test]
+        public void SameNameReturnsSameGenreAndWindow()
+        {
+            var genre = UI.AddGenre("Smoke");
+            var window = genre.AddWindow("Same");
+
+            Assert.AreSame(genre, UI.AddGenre("Smoke"), "同じ名前のジャンルが別になった");
+            Assert.AreSame(window, genre.AddWindow("Same"), "同じ名前の窓が別になった");
+        }
+
+        [Test]
+        public void DisposingGenreDisposesWindowsAndAllowsRecreation()
+        {
+            var genre = UI.AddGenre("Disposed");
+            var window = genre.AddWindow("Window");
+
+            genre.Dispose();
+
+            Assert.IsTrue(window.IsDisposed, "ジャンルの窓が残る");
+            Assert.Throws<ObjectDisposedException>(() => genre.AddWindow("Window"), "破棄したジャンルに窓を足せる");
+            Assert.AreNotSame(genre, UI.AddGenre("Disposed"), "破棄したジャンルが返った");
         }
 
         private static void Submit(VisualElement target)
@@ -133,7 +158,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator AddWindowCreatesLaidOutWindow()
         {
-            var window = UI.AddWindow("Smoke", "Window");
+            var window = UI.AddGenre("Smoke").AddWindow("Window");
             window.AddLabel("日本語のラベル");
             window.AddSlider("Value", 0f, 1f, 0.5f);
 
@@ -153,7 +178,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator LogScrollsToEndWhileLinesKeepComing()
         {
-            var window = UI.AddWindow("Smoke", "Log");
+            var window = UI.AddGenre("Smoke").AddWindow("Log");
             var log = window.AddLog(100);
             yield return null;
             yield return null;
@@ -174,7 +199,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator GenreButtonHeightMatchesRotatedTextLength()
         {
-            var window = UI.AddWindow("LongGenreName", "Window");
+            var window = UI.AddGenre("LongGenreName").AddWindow("Window");
             yield return null;
             yield return null;
             yield return null;
@@ -188,7 +213,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator ToggleKeyHidesUiAndPressingAgainRestoresIt()
         {
-            UI.AddWindow("Key", "Window");
+            UI.AddGenre("Key").AddWindow("Window");
             var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
             var keyboard = AddDevice<Keyboard>();
             yield return null;
@@ -203,7 +228,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator OverridingBindingTogglesWithOtherKey()
         {
-            UI.AddWindow("Key", "Rebind");
+            UI.AddGenre("Key").AddWindow("Rebind");
             UI.ToggleAction.ApplyBindingOverride("<Keyboard>/f1");
             var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
             var keyboard = AddDevice<Keyboard>();
@@ -219,7 +244,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator CloseButtonCanBePressedWithInputSystemMouse()
         {
-            var window = UI.AddWindow("Mouse", "Window");
+            var window = UI.AddGenre("Mouse").AddWindow("Window");
             var mouse = AddDevice<Mouse>();
             yield return null;
             yield return null;
@@ -242,7 +267,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator AfterHidingKeyRestoresEvenIfInputFieldKeepsFocus()
         {
-            var window = UI.AddWindow("Key", "Hidden");
+            var window = UI.AddGenre("Key").AddWindow("Hidden");
             var textField = window.AddTextField("Name", "Camera");
             var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
             var keyboard = AddDevice<Keyboard>();
@@ -260,7 +285,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator HidingBlursFocusedInputField()
         {
-            var window = UI.AddWindow("Key", "Blur");
+            var window = UI.AddGenre("Key").AddWindow("Blur");
             var textField = window.AddTextField("Name", "Camera");
             yield return null;
             yield return null;
@@ -275,7 +300,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator ToggleKeyDoesNotHideWhileTypingText()
         {
-            var window = UI.AddWindow("Key", "Typing");
+            var window = UI.AddGenre("Key").AddWindow("Typing");
             var textField = window.AddTextField("Name", "Camera");
             var documentRoot = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
             var keyboard = AddDevice<Keyboard>();
@@ -292,7 +317,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator NumberFieldIncreasesWithLeftButtonDragAndByOneTenthWithRightButtonDrag()
         {
-            var window = UI.AddWindow("Drag", "Window");
+            var window = UI.AddGenre("Drag").AddWindow("Window");
             var leftPart = window.AddFloatField("Left", 0f);
             var rightPart = window.AddFloatField("Right", 0f);
             yield return null;
@@ -308,7 +333,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator ReleasingWithoutMovingKeepsValue()
         {
-            var window = UI.AddWindow("Drag", "Click");
+            var window = UI.AddGenre("Drag").AddWindow("Click");
             var part = window.AddIntField("Count", 5);
             yield return null;
             yield return null;
@@ -322,7 +347,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator CreatesNoEventSystemWhenDisabled()
         {
-            UI.AddWindow("Camera", "Exposure");
+            UI.AddGenre("Camera").AddWindow("Exposure");
             yield return null;
             yield return null;
 
@@ -336,7 +361,7 @@ namespace UitkImgui.Tests
         {
             yield return null;
 
-            UI.AddWindow("EventSystem", "Created");
+            UI.AddGenre("EventSystem").AddWindow("Created");
             yield return null;
 
             Assert.AreEqual(1, Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length, "EventSystem が作られていない");
@@ -348,7 +373,7 @@ namespace UitkImgui.Tests
             yield return null;
             var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
 
-            UI.AddWindow("EventSystem", "Existing");
+            UI.AddGenre("EventSystem").AddWindow("Existing");
             yield return null;
 
             var eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
@@ -360,7 +385,7 @@ namespace UitkImgui.Tests
         public IEnumerator RestoresDefaultActionsDisposedByShortLivedModule()
         {
             yield return null;
-            UI.AddWindow("EventSystem", "ShortLived");
+            UI.AddGenre("EventSystem").AddWindow("ShortLived");
             yield return null;
             var ownModule = Object.FindAnyObjectByType<InputSystemUIInputModule>();
 
@@ -378,7 +403,7 @@ namespace UitkImgui.Tests
         public IEnumerator KeepsCustomActionsSharedWithOwnModule()
         {
             yield return null;
-            UI.AddWindow("EventSystem", "CustomActions");
+            UI.AddGenre("EventSystem").AddWindow("CustomActions");
             yield return null;
             var customActions = ScriptableObject.CreateInstance<InputActionAsset>();
             Object.FindAnyObjectByType<InputSystemUIInputModule>().actionsAsset = customActions;
@@ -400,7 +425,7 @@ namespace UitkImgui.Tests
         public IEnumerator KeepsIndividualActionsSetOnOwnModule()
         {
             yield return null;
-            UI.AddWindow("EventSystem", "IndividualActions");
+            UI.AddGenre("EventSystem").AddWindow("IndividualActions");
             yield return null;
             var customActions = ScriptableObject.CreateInstance<InputActionAsset>();
             var customPoint = InputActionReference.Create(
@@ -421,7 +446,7 @@ namespace UitkImgui.Tests
         public IEnumerator RestoresUserModuleWhenOwnEventSystemIsDestroyed()
         {
             yield return null;
-            UI.AddWindow("EventSystem", "DestroyedByUser");
+            UI.AddGenre("EventSystem").AddWindow("DestroyedByUser");
             yield return null;
             var ownObject = Object.FindAnyObjectByType<InputSystemUIInputModule>().gameObject;
 
@@ -445,7 +470,7 @@ namespace UitkImgui.Tests
             userObject.SetActive(false);
             userObject.AddComponent<PanelRaycaster>();
 
-            UI.AddWindow("EventSystem", "UserRaycaster");
+            UI.AddGenre("EventSystem").AddWindow("UserRaycaster");
             yield return null;
 
             var isKept = userObject != null;
@@ -457,7 +482,7 @@ namespace UitkImgui.Tests
         public IEnumerator KeepsClickableWhenUserEventSystemIsDeactivated()
         {
             yield return null;
-            UI.AddWindow("EventSystem", "Deactivated");
+            UI.AddGenre("EventSystem").AddWindow("Deactivated");
             yield return null;
             var userObject = new GameObject("UserEventSystem");
             userObject.AddComponent<EventSystem>();
@@ -477,7 +502,7 @@ namespace UitkImgui.Tests
         public IEnumerator KeepsOwnInputModuleDisabledByUser()
         {
             yield return null;
-            UI.AddWindow("EventSystem", "Disabled");
+            UI.AddGenre("EventSystem").AddWindow("Disabled");
             yield return null;
             var ownModule = Object.FindAnyObjectByType<InputSystemUIInputModule>();
 
@@ -494,7 +519,7 @@ namespace UitkImgui.Tests
         public IEnumerator SwitchesToUserEventSystemAfterOwnInputModuleIsRemoved()
         {
             yield return null;
-            UI.AddWindow("EventSystem", "ModuleRemoved");
+            UI.AddGenre("EventSystem").AddWindow("ModuleRemoved");
             yield return null;
             Object.Destroy(Object.FindAnyObjectByType<InputSystemUIInputModule>());
             yield return null;
@@ -515,7 +540,7 @@ namespace UitkImgui.Tests
             yield return null;
             var first = new GameObject("FirstUserEventSystem");
             first.AddComponent<EventSystem>();
-            UI.AddWindow("EventSystem", "TwoToOne");
+            UI.AddGenre("EventSystem").AddWindow("TwoToOne");
             yield return null;
             yield return null;
             var second = new GameObject("SecondUserEventSystem");
@@ -537,7 +562,7 @@ namespace UitkImgui.Tests
         {
             yield return null;
             var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
-            UI.AddWindow("EventSystem", "DisabledThenDestroyed");
+            UI.AddGenre("EventSystem").AddWindow("DisabledThenDestroyed");
             yield return null;
             userEventSystem.enabled = false;
             yield return null;
@@ -555,7 +580,7 @@ namespace UitkImgui.Tests
         {
             yield return null;
             var userRaycaster = new GameObject("UserRaycaster").AddComponent<PanelRaycaster>();
-            UI.AddWindow("EventSystem", "BesideRaycaster");
+            UI.AddGenre("EventSystem").AddWindow("BesideRaycaster");
             yield return null;
             yield return null;
 
@@ -573,7 +598,7 @@ namespace UitkImgui.Tests
         public IEnumerator RemovesOwnEventSystemWhenAnotherAppearsLater()
         {
             yield return null;
-            UI.AddWindow("EventSystem", "Later");
+            UI.AddGenre("EventSystem").AddWindow("Later");
             yield return null;
 
             var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
@@ -899,7 +924,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator LongPartLabelIsElidedInOneLine()
         {
-            var window = UI.AddWindow("Label", "Window");
+            var window = UI.AddGenre("Label").AddWindow("Window");
             var shortToggle = window.AddToggle("Auto");
             var longToggle = window.AddToggle("とても長いとても長いとても長いラベルの文字列");
             yield return null;
@@ -918,7 +943,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator RowButtonsHaveEqualWidthRegardlessOfNames()
         {
-            var window = UI.AddWindow("Row", "Window");
+            var window = UI.AddGenre("Row").AddWindow("Window");
             var row = window.AddButtonRow(new[] { "A", "Medium name", "とても長いとても長いボタンの名前" });
             yield return null;
             yield return null;
@@ -932,10 +957,10 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator MouseWheelScrollSizeAppliesToExistingAndNewScrollViews()
         {
-            var window = UI.AddWindow("Wheel", "Existing");
+            var window = UI.AddGenre("Wheel").AddWindow("Existing");
             var log = window.AddLog(10);
             UI.MouseWheelScrollSize.Value = 90f;
-            var newWindow = UI.AddWindow("Wheel", "New");
+            var newWindow = UI.AddGenre("Wheel").AddWindow("New");
             yield return null;
 
             var genreColumn = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<ScrollView>("genres");
@@ -948,7 +973,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator RecordButtonFillsWindowAndIsSquareInStatusBar()
         {
-            var windowPart = UI.AddWindow("Record", "Window").AddRecordButton();
+            var windowPart = UI.AddGenre("Record").AddWindow("Window").AddRecordButton();
             var barPart = UI.StatusBar.AddRecordButton();
             barPart.IsRecording.Value = true;
             yield return null;
@@ -985,7 +1010,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator RecordButtonClickDoesNotChangeIsRecording()
         {
-            var window = UI.AddWindow("Record", "Window");
+            var window = UI.AddGenre("Record").AddWindow("Window");
             var part = window.AddRecordButton();
             var clickCount = 0;
             part.Clicked += () => clickCount++;
@@ -1070,7 +1095,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator RangeSliderPartsAreVerticallyCentered()
         {
-            var window = UI.AddWindow("Range", "Thumb");
+            var window = UI.AddGenre("Range").AddWindow("Thumb");
             var range = window.AddRangeSlider("Range", 0f, 10f, new Vector2(2f, 8f));
             yield return null;
             yield return null;
@@ -1090,7 +1115,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator IntRangeSliderControlsUpdateValue()
         {
-            var window = UI.AddWindow("Range", "Window");
+            var window = UI.AddGenre("Range").AddWindow("Window");
             var range = window.AddIntRangeSlider("Range", 0, 10, new Vector2Int(2, 8));
             yield return null;
             yield return null;

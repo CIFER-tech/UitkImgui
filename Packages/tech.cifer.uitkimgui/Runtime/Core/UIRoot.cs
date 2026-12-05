@@ -11,7 +11,7 @@ namespace UitkImgui
     {
         private static readonly string[] PopupStyleSheetNames = { "UitkImgui.Tokens", "UitkImgui.Scroller", "UitkImgui.Popup" };
 
-        private readonly Dictionary<string, UIWindow> windowsByKey = new();
+        private readonly Dictionary<string, UIGenre> genresByName = new();
         private VisualElement windowLayer;
         // 破棄した窓を同じ名前で作り直したとき、元の位置に出すため、破棄しても残す
         private readonly Dictionary<string, int> cascadeIndexesByKey = new();
@@ -74,12 +74,12 @@ namespace UitkImgui
         {
             isDestroying = true;
             StopApplyingVisibility();
-            // Dispose が windowsByKey から自分を外すので、写しを回す
-            foreach (var window in new List<UIWindow>(windowsByKey.Values))
+            // ジャンルの Dispose が genresByName から自分を外すので、写しを回す
+            foreach (var genre in new List<UIGenre>(genresByName.Values))
             {
-                window.Dispose();
+                genre.Dispose();
             }
-            windowsByKey.Clear();
+            genresByName.Clear();
             stateStore?.Dispose();
             StatusBar?.Dispose();
             genreTabs?.Dispose();
@@ -179,9 +179,12 @@ namespace UitkImgui
 
         private void ApplyWindowBounds()
         {
-            foreach (var window in windowsByKey.Values)
+            foreach (var genre in genresByName.Values)
             {
-                window.ApplyBounds();
+                foreach (var window in genre.Windows)
+                {
+                    window.ApplyBounds();
+                }
             }
         }
 
@@ -241,50 +244,51 @@ namespace UitkImgui
             return false;
         }
 
-        internal UIWindow AddWindow(string genreName, string windowName)
+        internal UIGenre AddGenre(string genreName)
         {
-            return AddWindow(genreName, windowName, null, true);
-        }
-
-        // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く。保存した状態は、あとの Attach が戻す
-        internal UIWindow AddWindow(string genreName, string windowName, Vector2? defaultSize, bool isVisible)
-        {
-            // OnClickAsync のキャンセルの続きが足した窓は、一覧を写したあとに登録され、破棄されない
+            // OnClickAsync のキャンセルの続きが足したジャンルは、一覧を写したあとに登録され、破棄されない
             if (isDestroying)
             {
                 throw new ObjectDisposedException(nameof(UIRoot));
             }
 
-            var key = UIWindow.MakeKey(genreName, windowName);
-            if (windowsByKey.TryGetValue(key, out var existing) && !existing.IsDisposed)
+            if (genresByName.TryGetValue(genreName, out var existing) && !existing.IsDisposed)
             {
                 return existing;
             }
 
+            var genre = new UIGenre(this, genreName);
+            // 破棄の途中に同じ名前で作り直すと、新しいジャンルが先に登録されているので、自分のときだけ外す
+            genre.Disposed += disposed =>
+            {
+                if (genresByName.TryGetValue(disposed.Name, out var registered) && registered == disposed)
+                {
+                    genresByName.Remove(disposed.Name);
+                }
+            };
+            genreTabs.Add(genre);
+            genresByName[genreName] = genre;
+            return genre;
+        }
+
+        // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く。保存した状態は、あとの Attach が戻す
+        internal UIWindow CreateWindow(UIGenre genre, string windowName, Vector2? defaultSize, bool isVisible)
+        {
+            var key = UIWindow.MakeKey(genre.Name, windowName);
             if (!cascadeIndexesByKey.TryGetValue(key, out var cascadeIndex))
             {
                 cascadeIndex = cascadeIndexesByKey.Count;
                 cascadeIndexesByKey.Add(key, cascadeIndex);
             }
 
-            var window = new UIWindow(genreName, windowName, cascadeIndex);
+            var window = new UIWindow(genre.Name, windowName, cascadeIndex);
             windowLayer.Add(window.Root);
             if (defaultSize.HasValue)
             {
                 window.SetDefaults(defaultSize.Value, isVisible);
             }
-            // 破棄された窓を、同じ名前でもう一度作れるよう、一覧から外す
-            // 破棄の途中に同じ名前で作り直すと、新しい窓が先に登録されているので、自分のときだけ外す
-            window.Disposed += disposed =>
-            {
-                if (windowsByKey.TryGetValue(disposed.Key, out var registered) && registered == disposed)
-                {
-                    windowsByKey.Remove(disposed.Key);
-                }
-            };
             stateStore.Attach(window);
-            genreTabs.Add(window);
-            windowsByKey[key] = window;
+            genreTabs.Add(genre, window);
             return window;
         }
     }

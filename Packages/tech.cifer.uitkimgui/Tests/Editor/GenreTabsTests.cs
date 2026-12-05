@@ -7,43 +7,60 @@ namespace UitkImgui.Tests
     {
         private const string GenreClass = "uitkimgui-tabs__genre";
 
-        [Test]
-        public void AddingFirstWindowDoesNotOpenList()
+        private GenreTabs tabs;
+        private UIGenre genre;
+
+        [SetUp]
+        public void SetUp()
         {
-            using var tabs = new GenreTabs();
+            tabs = new GenreTabs();
+            // 窓は UIRoot を通さずに作るので、ジャンルの UIRoot は要らない
+            genre = new UIGenre(null, "Camera");
+            tabs.Add(genre);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            tabs.Dispose();
+        }
+
+        [Test]
+        public void GenreWithoutWindowHasButton()
+        {
+            Assert.IsNotNull(tabs.Root.Q(className: GenreClass), "窓のないジャンルのボタンがない");
+        }
+
+        [Test]
+        public void AddingWindowDoesNotOpenList()
+        {
             using var window = new UIWindow("Camera", "Exposure", 0);
 
-            tabs.Add(window);
+            tabs.Add(genre, window);
 
             Assert.AreEqual(DisplayStyle.None, tabs.Root.Q("windows").style.display.value, "起動時に一覧が開いている");
         }
 
         [Test]
-        public void DisposingLastWindowRemovesGenre()
+        public void DisposingLastWindowKeepsGenre()
         {
-            using var tabs = new GenreTabs();
             var window = new UIWindow("Camera", "Exposure", 0);
-            tabs.Add(window);
-            tabs.ToggleSelection("Camera");
+            tabs.Add(genre, window);
 
             window.Dispose();
 
-            Assert.IsNull(tabs.Root.Q(className: GenreClass), "空のジャンルのボタンが残る");
-            Assert.AreEqual(DisplayStyle.None, tabs.Root.Q("windows").style.display.value, "空の一覧が開いたまま");
+            Assert.IsNotNull(tabs.Root.Q(className: GenreClass), "ジャンルのボタンが消えた");
         }
 
         [Test]
-        public void DisposingOneOfTwoWindowsKeepsGenre()
+        public void DisposingGenreRemovesButtonAndClosesList()
         {
-            using var tabs = new GenreTabs();
-            var first = new UIWindow("Camera", "Exposure", 0);
-            using var second = new UIWindow("Camera", "Focus", 1);
-            tabs.Add(first);
-            tabs.Add(second);
+            tabs.ToggleSelection(genre);
 
-            first.Dispose();
+            genre.Dispose();
 
-            Assert.IsNotNull(tabs.Root.Q(className: GenreClass), "窓が残るジャンルのボタンが消えた");
+            Assert.IsNull(tabs.Root.Q(className: GenreClass), "破棄したジャンルのボタンが残る");
+            Assert.AreEqual(DisplayStyle.None, tabs.Root.Q("windows").style.display.value, "破棄したジャンルの一覧が開いたまま");
         }
     }
 }

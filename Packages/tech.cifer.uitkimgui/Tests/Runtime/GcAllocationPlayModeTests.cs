@@ -29,7 +29,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator MeasureValueWrites()
         {
-            var window = UI.AddWindow("Gc", "PlayMode");
+            var window = UI.AddGenre("Gc").AddWindow("PlayMode");
             var slider = window.AddSlider("S", 0f, 100000f, 0f);
             var floatField = window.AddFloatField("F", 0f);
             var intField = window.AddIntField("I", 0);

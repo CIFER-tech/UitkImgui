@@ -101,7 +101,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator ControlsWithRecordButtonFitInDefaultWidthWindow()
         {
-            var window = UI.AddWindow("TransportWidth", "Window");
+            var window = UI.AddGenre("TransportWidth").AddWindow("Window");
             var transport = window.AddTransport(10f, 30f);
             transport.IsRecordButtonVisible.Value = true;
             // 保存した窓の大きさが残っていても、既定の幅で確かめる
@@ -118,7 +118,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator TimecodesWrapTogetherInNarrowWindow()
         {
-            var window = UI.AddWindow("TransportWidth", "Window");
+            var window = UI.AddGenre("TransportWidth").AddWindow("Window");
             var transport = window.AddTransport(10f, 30f);
             transport.IsRecordButtonVisible.Value = true;
             window.SetBounds(new Rect(100f, 100f, 240f, 200f));
@@ -136,7 +136,7 @@ namespace UitkImgui.Tests
         public IEnumerator SeekedIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
         {
             var duration = new UiValue<float>(10f);
-            var window = UI.AddWindow("Transport", "Window");
+            var window = UI.AddGenre("Transport").AddWindow("Window");
             var transport = window.AddTransport(duration, 30f, 8f);
             var seeks = new List<float>();
             transport.Seeked += seeks.Add;
@@ -254,7 +254,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator SpeedDropdownKeepsWidthAndShowsLongestNameWhenWindowIsWidened()
         {
-            var window = UI.AddWindow("TransportSpeed", "Window");
+            var window = UI.AddGenre("TransportSpeed").AddWindow("Window");
             var transport = window.AddTransport(10f, 30f);
             // 保存した窓の大きさが残っていても、狭い状態から始める
             window.SetBounds(new Rect(100f, 100f, 360f, 200f));
@@ -278,7 +278,7 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator SpeedDropdownWidensOnlyForNamesLongerThanChoices()
         {
-            var window = UI.AddWindow("TransportSpeed", "Window");
+            var window = UI.AddGenre("TransportSpeed").AddWindow("Window");
             var transport = window.AddTransport(10f, 30f);
             window.SetBounds(new Rect(100f, 100f, 600f, 200f));
             yield return null;
@@ -304,7 +304,7 @@ namespace UitkImgui.Tests
 
         private static TransportPart CreateTransport(out List<float> seeks, float initialTime = 0f)
         {
-            var window = UI.AddWindow("Transport", "Window");
+            var window = UI.AddGenre("Transport").AddWindow("Window");
             var transport = window.AddTransport(10f, 30f, initialTime);
             var seekList = new List<float>();
             transport.Seeked += seekList.Add;
