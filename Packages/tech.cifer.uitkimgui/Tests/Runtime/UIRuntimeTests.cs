@@ -915,6 +915,63 @@ namespace UitkImgui.Tests
             Assert.AreEqual(90f, genreColumn.mouseWheelScrollSize, "ジャンルの列に反映されない");
         }
 
+        [UnityTest]
+        public IEnumerator RecordButtonFillsWindowAndIsSquareInStatusBar()
+        {
+            var windowPart = UI.AddWindow("Record", "Window").AddRecordButton();
+            var barPart = UI.StatusBar.AddRecordButton();
+            barPart.IsRecording.Value = true;
+            yield return null;
+            yield return null;
+
+            var windowButton = windowPart.Root.Q<Button>("button");
+            Assert.AreEqual(38f, windowButton.layout.height, 0.5f, "窓のボタンが 2 行分の高さでない");
+            Assert.AreEqual(windowPart.Root.layout.width - 4f, windowButton.layout.width, 0.5f, "窓のボタンが幅いっぱいでない");
+            var barButton = barPart.Root.Q<Button>("button");
+            Assert.Greater(barButton.layout.height, 8f, "上部バーのボタンがつぶれている");
+            Assert.AreEqual(barButton.layout.height, barButton.layout.width, 0.5f, "上部バーのボタンが正方形でない");
+            var recordColor = windowPart.Root.Q<ShapeIcon>().resolvedStyle.color;
+            var stopColor = barPart.Root.Q<ShapeIcon>().resolvedStyle.color;
+            Assert.Greater(recordColor.r, recordColor.g * 2f, "停止中の丸が赤くない");
+            Assert.Less(stopColor.r, stopColor.g * 2f, "録画中の四角が赤い");
+        }
+
+        [UnityTest]
+        public IEnumerator RecordButtonKeepsSizeInOverflowingStatusBar()
+        {
+            var part = UI.StatusBar.AddRecordButton();
+            for (var index = 0; index < 40; index++)
+            {
+                UI.StatusBar.AddLabel(new string('W', 40));
+            }
+            yield return null;
+            yield return null;
+
+            var button = part.Root.Q<Button>("button");
+            Assert.AreEqual(button.layout.height, button.layout.width, 0.5f, "帯があふれると、ボタンが正方形でない");
+            Assert.GreaterOrEqual(part.Root.layout.width, button.layout.width - 0.5f, "帯があふれると、ボタンがパーツからはみ出す");
+        }
+
+        [UnityTest]
+        public IEnumerator RecordButtonClickDoesNotChangeIsRecording()
+        {
+            var window = UI.AddWindow("Record", "Window");
+            var part = window.AddRecordButton();
+            var clickCount = 0;
+            part.Clicked += () => clickCount++;
+            yield return null;
+
+            var button = part.Root.Q<Button>("button");
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = button;
+                button.SendEvent(submit);
+            }
+
+            Assert.AreEqual(1, clickCount, "押下が通知されない");
+            Assert.IsFalse(part.IsRecording.Value, "押しただけで録画中になった");
+        }
+
 #if !UNITY_2023_2_OR_NEWER
         // 2022.3 の batch mode は実行時のパネルを描画せず、isElided は描画のときに決まるので、描画させる
         private static void RepaintRuntimePanels()

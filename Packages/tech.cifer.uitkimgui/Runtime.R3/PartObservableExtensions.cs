@@ -9,6 +9,11 @@ namespace UitkImgui.R3
             return Observable.FromEvent(handler => button.Clicked += handler, handler => button.Clicked -= handler);
         }
 
+        public static Observable<Unit> OnClickAsObservable(this RecordButtonPart button)
+        {
+            return Observable.FromEvent(handler => button.Clicked += handler, handler => button.Clicked -= handler);
+        }
+
         public static Observable<int> OnClickAsObservable(this ButtonRowPart buttonRow)
         {
             return Observable.FromEvent<int>(handler => buttonRow.Clicked += handler, handler => buttonRow.Clicked -= handler);

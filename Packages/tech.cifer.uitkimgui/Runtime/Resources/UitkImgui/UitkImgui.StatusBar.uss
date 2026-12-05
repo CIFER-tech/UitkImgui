@@ -182,6 +182,13 @@
     flex-grow: 0;
 }
 
+.uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-record__button {
+    width: var(--uitkimgui-row-height);
+    height: var(--uitkimgui-row-height);
+    margin: 0;
+    padding: 0;
+}
+
 /* 窓 (18px の枠に 12px の欄) と同じ二重の枠に見えるよう、14px の枠に合わせて欄を小さくする */
 .uitkimgui-status-bar .uitkimgui-part .unity-toggle__checkmark {
     width: 8px;

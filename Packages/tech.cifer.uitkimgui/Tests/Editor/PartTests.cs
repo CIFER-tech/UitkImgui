@@ -193,6 +193,40 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void RecordButtonShowsRecordIconWhenIdle()
+        {
+            var part = window.AddRecordButton();
+
+            var icon = part.Root.Q<ShapeIcon>();
+
+            Assert.AreEqual(ShapeIconKind.Record, icon.Kind, "停止中のアイコンが丸でない");
+            Assert.IsTrue(icon.ClassListContains("uitkimgui-record__icon--idle"), "停止中の丸が赤くならない");
+        }
+
+        [Test]
+        public void RecordButtonShowsStopIconWhenRecording()
+        {
+            var part = window.AddRecordButton();
+
+            part.IsRecording.Value = true;
+
+            var icon = part.Root.Q<ShapeIcon>();
+            Assert.AreEqual(ShapeIconKind.Stop, icon.Kind, "録画中のアイコンが四角でない");
+            Assert.IsFalse(icon.ClassListContains("uitkimgui-record__icon--idle"), "録画中の四角が赤いまま");
+        }
+
+        [Test]
+        public void RecordButtonReturnsToRecordIcon()
+        {
+            var part = window.AddRecordButton();
+            part.IsRecording.Value = true;
+
+            part.IsRecording.Value = false;
+
+            Assert.AreEqual(ShapeIconKind.Record, part.Root.Q<ShapeIcon>().Kind, "停止に戻しても、丸に戻らない");
+        }
+
+        [Test]
         public void SelectButtonsCurrentIsSelectedName()
         {
             var buttons = window.AddSelectButtons("Mode", new[] { "A", "B", "C" });

@@ -441,9 +441,13 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
-.uitkimgui-transport__icon {
+.uitkimgui-icon {
     flex-grow: 1;
     color: var(--uitkimgui-text);
+}
+
+.uitkimgui-record__icon--idle {
+    color: var(--uitkimgui-record);
 }
 
 .uitkimgui-transport__time,

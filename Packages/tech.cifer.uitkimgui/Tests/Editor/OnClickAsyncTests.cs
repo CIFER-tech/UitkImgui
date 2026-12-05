@@ -38,6 +38,30 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void RecordButtonCompletesOnNextClick()
+        {
+            var button = window.AddRecordButton();
+            var awaiter = button.OnClickAsync().GetAwaiter();
+            Assert.IsFalse(awaiter.IsCompleted, "押す前に終わった");
+
+            button.Click();
+
+            Assert.IsTrue(awaiter.IsCompleted, "押しても終わらない");
+            awaiter.GetResult();
+        }
+
+        [Test]
+        public void DisposingRecordButtonCancels()
+        {
+            var button = window.AddRecordButton();
+            var awaiter = button.OnClickAsync().GetAwaiter();
+
+            button.Dispose();
+
+            Assert.Catch<OperationCanceledException>(() => awaiter.GetResult(), "破棄してもキャンセルにならない");
+        }
+
+        [Test]
         public void ThrowingHandlerDoesNotStopLaterHandlers()
         {
             var button = window.AddButton("Run");
