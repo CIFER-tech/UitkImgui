@@ -313,6 +313,45 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdownCurrentNotifiesWhenOnlyIndexChanges()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "A" });
+            dropdown.Value.Value = new[] { 0 };
+            var changeCount = 0;
+            dropdown.Current.Changed += _ => changeCount++;
+
+            dropdown.Value.Value = new[] { 1 };
+
+            Assert.AreEqual(1, changeCount, "同じ名前の別の番号を選んでも、通知されない");
+        }
+
+        [Test]
+        public void MultiSelectButtonsSameOptionsDoNotNotifyCurrent()
+        {
+            var buttons = window.AddMultiSelectButtons("Mode", new[] { "A", "B" });
+            buttons.Value.Value = new[] { 0 };
+            var changeCount = 0;
+            buttons.Current.Changed += _ => changeCount++;
+
+            buttons.Options.Value = new[] { "A", "B" };
+
+            Assert.AreEqual(0, changeCount, "番号も名前も同じなのに、通知された");
+        }
+
+        [Test]
+        public void MultiToggleSameOptionsDoNotNotifyCurrent()
+        {
+            var toggles = window.AddMultiToggle("Flags", new[] { "A", "B" });
+            toggles.Values[0].Value = true;
+            var changeCount = 0;
+            toggles.Current.Changed += _ => changeCount++;
+
+            toggles.Options.Value = new[] { "A", "B" };
+
+            Assert.AreEqual(0, changeCount, "番号も名前も同じなのに、通知された");
+        }
+
+        [Test]
         public void MultiDropdownSelectReplacesSelection()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B", "C" });
@@ -383,12 +422,8 @@ namespace UitkImgui.Tests
 
             Assert.AreEqual(1, values.Count, "途中の選択が通知された");
             CollectionAssert.AreEqual(new[] { 2 }, values[0], "指定した番号が通知されない");
-            // Current は整形のたびに別のリストになるので、同じ中身が続けて通知される
-            Assert.IsNotEmpty(names, "名前が通知されない");
-            foreach (var notifiedNames in names)
-            {
-                CollectionAssert.AreEqual(new[] { "E" }, notifiedNames, "途中の名前が通知された");
-            }
+            Assert.AreEqual(1, names.Count, "途中の名前か、同じ名前が通知された");
+            CollectionAssert.AreEqual(new[] { "E" }, names[0], "選んだ名前が通知されない");
         }
 
         [Test]

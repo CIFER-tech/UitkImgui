@@ -7,6 +7,7 @@ namespace UitkImgui
     {
         private readonly VisualElement row;
         private readonly List<UiValue<bool>> values = new();
+        private readonly SelectedNamesCache selectedNames = new();
         // 選択肢を作り直すたびに、古い Toggle への購読だけを捨てる
         private readonly DisposableBag itemSubscriptions = new();
         private bool isRebuilding;
@@ -74,15 +75,17 @@ namespace UitkImgui
 
         private void UpdateCurrent(IReadOnlyList<string> names)
         {
+            var onIndices = new List<int>();
             var onNames = new List<string>();
             for (var i = 0; i < values.Count && i < names.Count; i++)
             {
                 if (values[i].Value)
                 {
+                    onIndices.Add(i);
                     onNames.Add(names[i]);
                 }
             }
-            SetCurrent(onNames);
+            SetCurrent(selectedNames.KeepIfUnchanged(onIndices, onNames));
         }
     }
 }
