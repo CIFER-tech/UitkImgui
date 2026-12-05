@@ -48,10 +48,15 @@ namespace UitkImgui
 
         public void Select(params string[] names)
         {
-            var selectedIndices = new List<int>(names.Length);
+            Select((IReadOnlyList<string>)names);
+        }
+
+        public void Select(IReadOnlyList<string> names)
+        {
+            var selectedIndices = new List<int>(names.Count);
             for (var i = 0; i < Options.Value.Count; i++)
             {
-                if (Array.IndexOf(names, Options.Value[i]) >= 0)
+                if (names.Contains(Options.Value[i]))
                 {
                     selectedIndices.Add(i);
                 }

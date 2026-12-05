@@ -264,6 +264,16 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdownSelectAcceptsList()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+
+            dropdown.Select(new List<string> { "B" });
+
+            CollectionAssert.AreEqual(new[] { 1 }, dropdown.Value.Value, "List で渡した名前が選ばれない");
+        }
+
+        [Test]
         public void MultiDropdownSelectIgnoresUnknownNames()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
