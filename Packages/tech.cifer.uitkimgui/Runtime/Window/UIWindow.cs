@@ -185,7 +185,7 @@ namespace UitkImgui
 
             foreach (var existing in children)
             {
-                if (existing.WindowName == windowName)
+                if (existing.WindowName == windowName && !existing.IsDisposed)
                 {
                     return existing;
                 }

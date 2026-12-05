@@ -323,6 +323,20 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddChildWindowWhileSameChildIsDisposingCreatesNewChild()
+        {
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
+            UIWindow recreated = null;
+            var awaiter = child.AddButton("Run").OnClickAsync().GetAwaiter();
+            awaiter.OnCompleted(() => recreated = parent.AddChildWindow("Detail", new Vector2(200f, 100f)));
+
+            child.Dispose();
+
+            Assert.AreNotSame(child, recreated, "破棄中の子窓が返った");
+            Assert.AreSame(recreated, parent.AddChildWindow("Detail", new Vector2(200f, 100f)), "作り直した子窓が、一覧から外れた");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
