@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -8,7 +7,7 @@ namespace UitkImgui
     {
         private int? replacingIndex;
 
-        public ReactiveProperty<IReadOnlyList<string>> Options { get; }
+        public UiValue<IReadOnlyList<string>> Options { get; }
 
         internal DropdownPart(Bindable<string> label, Bindable<IReadOnlyList<string>> options, int initialIndex)
             : base("Dropdown", label, initialIndex)
@@ -16,21 +15,20 @@ namespace UitkImgui
             var dropdown = Root.Q<DropdownField>("input");
             Options = BindProperty(options);
 
-            Options.Subscribe(names =>
-                {
-                    dropdown.choices = new List<string>(names);
-                    var selectedIndex = replacingIndex ?? Value.Value;
-                    // Value の購読者が Options を変えても、ReplaceOptions の番号を使わないよう、通知の前に消す
-                    replacingIndex = null;
-                    // 選択肢が減ったとき、なくなった番号を指したままにしない
-                    Value.Value = OptionNames.Within(selectedIndex, names.Count);
-                    ShowSelection(dropdown);
-                })
-                .AddTo(Disposables);
-            Value.Subscribe(_ => ShowSelection(dropdown)).AddTo(Disposables);
+            Disposables.Add(Options.Subscribe(names =>
+            {
+                dropdown.choices = new List<string>(names);
+                var selectedIndex = replacingIndex ?? Value.Value;
+                // Value の購読者が Options を変えても、ReplaceOptions の番号を使わないよう、通知の前に消す
+                replacingIndex = null;
+                // 選択肢が減ったとき、なくなった番号を指したままにしない
+                Value.Value = OptionNames.Within(selectedIndex, names.Count);
+                ShowSelection(dropdown);
+            }));
+            Disposables.Add(Value.Subscribe(_ => ShowSelection(dropdown)));
             dropdown.RegisterValueChangedCallback(_ => Value.Value = dropdown.index);
-            // Options の変更で Value を直す途中の、古い選択肢の名前を流さないよう、両方の今の値から作る
-            BindCurrent(() => OptionNames.At(Options.Value, Value.Value), Value.AsUnitObservable(), Options.AsUnitObservable());
+            Disposables.Add(Value.Subscribe(_ => ShowCurrent()));
+            Disposables.Add(Options.Subscribe(_ => ShowCurrent()));
         }
 
         public void Select(string name)
@@ -52,6 +50,11 @@ namespace UitkImgui
             var copiedOptions = new List<string>(options);
             replacingIndex = selectedIndex;
             Options.Value = copiedOptions;
+        }
+
+        private void ShowCurrent()
+        {
+            SetCurrent(OptionNames.At(Options.Value, Value.Value));
         }
 
         private void ShowSelection(DropdownField dropdown)

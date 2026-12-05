@@ -1,5 +1,4 @@
 using System;
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -19,8 +18,8 @@ namespace UitkImgui
             BindField(Root.Q<Vector4Field>("input"));
             BindCurrent(
                 () => FormattableString.Invariant(
-                    $"({Value.Value.x:0.###}, {Value.Value.y:0.###}, {Value.Value.z:0.###}, {Value.Value.w:0.###})"),
-                Value.AsUnitObservable());
+                    $"({Value.Value.x:0.###}, {Value.Value.y:0.###}, {Value.Value.z:0.###}, {Value.Value.w:0.###})"));
+            RefreshCurrentOn(Value);
         }
     }
 }

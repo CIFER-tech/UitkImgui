@@ -1,29 +1,19 @@
 using System;
-using R3;
+using System.Collections.Generic;
 
 namespace UitkImgui
 {
     // ドラッグ中の Value の変更ごとに、誰も読まない文字列を作って確保しないよう、読まれるまで整形を遅らせる
-    internal sealed class LazyCurrent<T> : ReadOnlyReactiveProperty<T>
+    internal sealed class LazyCurrent<T> : ReadOnlyUiValue<T>
     {
-        private readonly ReactiveProperty<T> published = new();
+        private T published;
         private Func<T> format;
         private bool isStale;
-        private int observerCount;
-
-        public override T CurrentValue
-        {
-            get
-            {
-                Refresh();
-                return published.Value;
-            }
-        }
 
         internal void Set(T value)
         {
             isStale = false;
-            published.Value = value;
+            PublishIfChanged(value);
         }
 
         internal void BindFormat(Func<T> newFormat)
@@ -35,33 +25,22 @@ namespace UitkImgui
         internal void MarkStale()
         {
             isStale = true;
-            if (observerCount > 0)
+            if (HasListeners)
             {
                 Refresh();
             }
         }
 
-        protected override IDisposable SubscribeCore(Observer<T> observer)
+        private protected override T GetValue()
         {
             Refresh();
-            observerCount++;
-            // observer は Subscribe が購読の解除を割り当て済みなので、そのまま渡さず、通知だけを中継する
-            var subscription = published.Subscribe(
-                observer.OnNext,
-                observer.OnErrorResume,
-                result => observer.OnCompleted(result));
-            return Disposable.Create(() =>
-            {
-                subscription.Dispose();
-                observerCount--;
-            });
+            return published;
         }
 
-        public override void Dispose()
+        // 足される登録先に今の値を流す前に、ほかの登録先へ古いままの値を配り終える
+        private protected override void PrepareForListener()
         {
-            // 破棄したあとに読むと整形の結果を書き込めないので、最後の値を先に作っておく
             Refresh();
-            published.Dispose();
         }
 
         private void Refresh()
@@ -71,7 +50,17 @@ namespace UitkImgui
                 return;
             }
             isStale = false;
-            published.Value = format();
+            PublishIfChanged(format());
+        }
+
+        private void PublishIfChanged(T value)
+        {
+            if (EqualityComparer<T>.Default.Equals(published, value))
+            {
+                return;
+            }
+            published = value;
+            Publish(value);
         }
     }
 }

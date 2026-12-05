@@ -9,6 +9,7 @@ namespace UitkImgui
         private const float FpsWindowSeconds = 0.5f;
 
         private readonly List<UIPart> parts = new();
+        private bool isDisposed;
         private long lastClockSecond = -1;
         private long lastUptimeSecond = -1;
         private int frameCount;
@@ -42,6 +43,12 @@ namespace UitkImgui
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart
         {
+            // OnClickAsync の続きは、破棄の途中でもパーツを足せる。残すと、購読が外れない
+            if (isDisposed)
+            {
+                part.Dispose();
+                return part;
+            }
             Root.Add(part.Root);
             parts.Add(part);
             return part;
@@ -49,6 +56,7 @@ namespace UitkImgui
 
         public void Dispose()
         {
+            isDisposed = true;
             foreach (var part in parts)
             {
                 part.Dispose();
