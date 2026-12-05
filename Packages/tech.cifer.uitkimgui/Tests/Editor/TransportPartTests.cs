@@ -148,7 +148,7 @@ namespace UitkImgui.Tests
 
             transport.IsPlaying.Value = false;
 
-            Assert.IsFalse(transport.IsRecording.Value);
+            Assert.IsFalse(transport.IsRecording.Value, "再生を止めても録画が終わらない");
         }
 
         [Test]
