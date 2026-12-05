@@ -26,6 +26,8 @@ Copy-Item (Join-Path $repositoryPath "ProjectSettings\EditorBuildSettings.asset"
 $repositoryManifest = Get-Content (Join-Path $repositoryPath "Packages\manifest.json") -Raw | ConvertFrom-Json
 $manifest = [ordered]@{
     dependencies = [ordered]@{
+        "com.cysharp.r3" = "1.3.1"
+        "org.nuget.r3" = "1.3.1"
         "com.unity.inputsystem" = "1.14.0"
         "com.unity.test-framework" = "1.1.33"
         "com.unity.modules.animation" = "1.0.0"
