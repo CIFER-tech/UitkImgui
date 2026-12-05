@@ -2,8 +2,8 @@
 param(
     [string]$EditorVersion = "2022.3.62f3",
     [string]$InputSystemVersion = "1.14.0",
-    # Project Settings で EventSystem の自動追加を止めた構成
-    [switch]$DisableAutoEventSystem
+    # Project Settings の Create EventSystem
+    [bool]$IsCreatingEventSystem = $true
 )
 
 $ErrorActionPreference = "Stop"
@@ -51,7 +51,7 @@ $projectSettings = @"
 PlayerSettings:
   activeInputHandler: 1
 "@
-if ($DisableAutoEventSystem) {
+if (-not $IsCreatingEventSystem) {
     # serializedVersion がないと、古い形式とみなされて、scriptingDefineSymbols が読まれない
     $projectSettings += "`n  serializedVersion: 26`n  scriptingDefineSymbols:`n    Standalone: UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM"
 }
