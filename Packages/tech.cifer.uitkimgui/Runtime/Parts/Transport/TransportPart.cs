@@ -31,7 +31,7 @@ namespace UitkImgui
         public UiValue<bool> IsLooping { get; } = new(false);
         public UiValue<float> Speed { get; } = new(1f);
         public UiValue<bool> IsRecordButtonVisible { get; } = new(false);
-        // RecordButton と同じく、録画ボタンを押しても部品は変えず、利用側が結果を入れる
+        // RecordButton と同じく、録画ボタンを押しても部品は変えず、利用側が結果を入れる。ただし再生が止まると、部品が false にする
         public UiValue<bool> IsRecording { get; } = new(false);
 
         public event Action<float> Seeked
