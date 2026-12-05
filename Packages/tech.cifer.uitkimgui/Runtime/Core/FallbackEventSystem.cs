@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
@@ -85,6 +86,14 @@ namespace UitkImgui
             if (eventSystemObject != null)
             {
                 return;
+            }
+            // 非アクティブになった利用側の EventSystem の下にパネル用の GameObject が残っていると、新しく作られないので、破棄する
+            foreach (var raycaster in FindObjectsByType<PanelRaycaster>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!raycaster.gameObject.activeInHierarchy)
+                {
+                    DestroyImmediate(raycaster.gameObject);
+                }
             }
             eventSystemObject = new GameObject("EventSystem");
             eventSystemObject.transform.SetParent(transform);

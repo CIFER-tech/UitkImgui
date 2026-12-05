@@ -292,6 +292,26 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator KeepsClickableWhenUserEventSystemIsDeactivated()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "Deactivated");
+            yield return null;
+            var userObject = new GameObject("UserEventSystem");
+            userObject.AddComponent<EventSystem>();
+            yield return null;
+            yield return null;
+
+            userObject.SetActive(false);
+            yield return null;
+            yield return null;
+
+            var panelRaycasterCount = Object.FindObjectsByType<PanelRaycaster>(FindObjectsSortMode.None).Length;
+            Object.Destroy(userObject);
+            Assert.AreEqual(1, panelRaycasterCount, "窓がクリックを受ける PanelRaycaster がない");
+        }
+
+        [UnityTest]
         public IEnumerator RemovesOwnEventSystemWhenAnotherAppearsLater()
         {
             yield return null;
