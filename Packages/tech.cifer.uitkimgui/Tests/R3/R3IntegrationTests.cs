@@ -130,7 +130,7 @@ namespace UitkImguiR3Tests
             subscription.Dispose();
             button.Click();
 
-            Assert.AreEqual(1, clickCount);
+            Assert.AreEqual(1, clickCount, "押下が通知されないか、購読を外したあとも通知される");
         }
 
         [Test]

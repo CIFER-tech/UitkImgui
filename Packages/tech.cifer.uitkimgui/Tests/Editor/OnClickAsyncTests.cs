@@ -58,7 +58,7 @@ namespace UitkImgui.Tests
 
             button.Dispose();
 
-            Assert.Catch<OperationCanceledException>(() => awaiter.GetResult());
+            Assert.Catch<OperationCanceledException>(() => awaiter.GetResult(), "破棄してもキャンセルにならない");
         }
 
         [Test]
