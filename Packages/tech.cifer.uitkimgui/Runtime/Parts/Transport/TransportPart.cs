@@ -31,7 +31,7 @@ namespace UitkImgui
         public UiValue<bool> IsLooping { get; } = new(false);
         public UiValue<float> Speed { get; } = new(1f);
         public UiValue<bool> IsRecordButtonVisible { get; } = new(false);
-        // RecordButton と同じく、押しても部品は変えず、利用側が結果を入れる
+        // RecordButton と同じく、録画ボタンを押しても部品は変えず、利用側が結果を入れる
         public UiValue<bool> IsRecording { get; } = new(false);
 
         public event Action<float> Seeked
@@ -182,8 +182,17 @@ namespace UitkImgui
             Disposables.Add(IsRecordButtonVisible.Subscribe(isVisible => recordButton.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None));
             Disposables.Add(IsRecording.Subscribe(isRecording =>
             {
-                icon.Kind = isRecording ? ShapeIconKind.Stop : ShapeIconKind.Record;
+                recordButton.EnableInClassList("uitkimgui-transport__button--recording", isRecording);
                 icon.EnableInClassList(RecordButtonPart.IdleIconClass, !isRecording);
+                IsPlaying.Value = isRecording;
+            }));
+            // 録画中は必ず再生中にするので、一時停止やコマ送りで再生が止まったら録画も終える
+            Disposables.Add(IsPlaying.Subscribe(isPlaying =>
+            {
+                if (!isPlaying)
+                {
+                    IsRecording.Value = false;
+                }
             }));
         }
 

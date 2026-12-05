@@ -441,6 +441,11 @@
     background-color: var(--uitkimgui-bg-button-active);
 }
 
+.uitkimgui-surface .unity-button.uitkimgui-transport__button.uitkimgui-transport__button--recording,
+.uitkimgui-surface .unity-button.uitkimgui-transport__button.uitkimgui-transport__button--recording:hover {
+    background-color: var(--uitkimgui-record);
+}
+
 .uitkimgui-icon {
     flex-grow: 1;
     color: var(--uitkimgui-text);

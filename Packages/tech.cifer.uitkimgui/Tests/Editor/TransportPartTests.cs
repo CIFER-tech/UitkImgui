@@ -108,18 +108,47 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void RecordingWriteUpdatesRecordIcon()
+        public void RecordingWriteHighlightsRecordButton()
         {
             var transport = window.AddTransport(10f, 30f);
-            var icon = transport.Root.Q<Button>("record").Q<ShapeIcon>();
+            var recordButton = transport.Root.Q<Button>("record");
+            var icon = recordButton.Q<ShapeIcon>();
 
-            Assert.AreEqual(ShapeIconKind.Record, icon.Kind, "停止中が録画の図形でない");
-            Assert.IsTrue(icon.ClassListContains("uitkimgui-record__icon--idle"), "停止中が赤くない");
+            Assert.IsFalse(recordButton.ClassListContains("uitkimgui-transport__button--recording"), "停止中のボタンが赤い");
+            Assert.IsTrue(icon.ClassListContains("uitkimgui-record__icon--idle"), "停止中の丸が赤くない");
 
             transport.IsRecording.Value = true;
 
-            Assert.AreEqual(ShapeIconKind.Stop, icon.Kind, "録画中が停止の図形でない");
-            Assert.IsFalse(icon.ClassListContains("uitkimgui-record__icon--idle"), "録画中も赤いまま");
+            Assert.IsTrue(recordButton.ClassListContains("uitkimgui-transport__button--recording"), "録画中のボタンが赤くない");
+            Assert.IsFalse(icon.ClassListContains("uitkimgui-record__icon--idle"), "録画中の丸が赤いままで背景に埋もれる");
+            Assert.AreEqual(ShapeIconKind.Record, icon.Kind, "録画中に図形が置き換わった");
+        }
+
+        [Test]
+        public void RecordingStartsAndStopsPlayback()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            var playIcon = transport.Root.Q<Button>("play").Q<ShapeIcon>();
+
+            transport.IsRecording.Value = true;
+
+            Assert.IsTrue(transport.IsPlaying.Value, "録画を始めても再生しない");
+            Assert.AreEqual(ShapeIconKind.Pause, playIcon.Kind, "録画中の再生ボタンが一時停止でない");
+
+            transport.IsRecording.Value = false;
+
+            Assert.IsFalse(transport.IsPlaying.Value, "録画を終えても再生が止まらない");
+        }
+
+        [Test]
+        public void StoppingPlaybackEndsRecording()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            transport.IsRecording.Value = true;
+
+            transport.IsPlaying.Value = false;
+
+            Assert.IsFalse(transport.IsRecording.Value);
         }
 
         [Test]
