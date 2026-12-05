@@ -37,7 +37,7 @@ namespace UitkImgui.Tests
             var foldout = window.AddFoldout("Group");
             var label = foldout.AddLabel("inner");
 
-            foldout.Expanded.Value = false;
+            foldout.IsExpanded.Value = false;
 
             Assert.AreEqual(DisplayStyle.None, label.Root.parent.style.display.value);
         }

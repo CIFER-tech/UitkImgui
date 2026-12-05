@@ -66,7 +66,7 @@ Editor は足りないアクションを自動で足し、割り当てが 1 つ�
 
 ## パーツ
 
-すべてのパーツが `Label`、`Visible`、`Interactable` を持つ。値を持つパーツはさらに `Value` と `Current` を持つ。
+すべてのパーツが `Label`、`IsVisible`、`IsInteractable` を持つ。値を持つパーツはさらに `Value` と `Current` を持つ。
 
 | ジャンル | パーツ |
 |---|---|
@@ -139,7 +139,7 @@ private void SetPlaying(bool isPlaying)
 ```csharp
 UI.StatusBar.AddLabel(playerName);
 UI.StatusBar.AddButton("Pause").Clicked += Pause;
-UI.StatusBar.Fps.Visible.Value = false; // 組み込みの要素は、Visible で消せる (Clock、Uptime、Fps)
+UI.StatusBar.Fps.IsVisible.Value = false; // 組み込みの要素は、IsVisible で消せる (Clock、Uptime、Fps)
 ```
 
 帯では、どのパーツも 1 行の高さで横に並ぶ。Image と AnimationCurve は小さなプレビュー、Log は最新の 1 行になる。AnimationCurve のプレビューを押すと、編集パネルが開く。帯の幅に収まらない分は、右が切れる。
@@ -220,7 +220,9 @@ exposure.Value.AsObservable().Subscribe(value => Apply(value)).AddTo(this);
 
 | 1.x | 2.0.0 |
 |---|---|
-| `ReactiveProperty<T>` (`Value`、`Label`、`Visible` など) | `UiValue<T>` |
+| `ReactiveProperty<T>` (`Value`、`Label` など) | `UiValue<T>` |
+| パーツの `Visible`、`Interactable` | `IsVisible`、`IsInteractable` |
+| `FoldoutPart.Expanded` | `IsExpanded` |
 | `ReadOnlyReactiveProperty<T>` (`Current`) | `ReadOnlyUiValue<T>` |
 | `Current.CurrentValue` | `Current.Value` |
 | `button.OnClick`、`buttonRow.OnClick` | `event` の `Clicked` |

@@ -226,7 +226,7 @@ namespace UitkImgui.Tests
             var list = dropdown.Root.Q("list");
             dropdown.ToggleList();
 
-            dropdown.Visible.Value = false;
+            dropdown.IsVisible.Value = false;
 
             Assert.AreSame(dropdown.Root, list.parent, "非表示にしたのに、一覧が窓の直下に残っている");
         }
@@ -250,7 +250,7 @@ namespace UitkImgui.Tests
             var list = dropdown.Root.Q("list");
             dropdown.ToggleList();
 
-            dropdown.Interactable.Value = false;
+            dropdown.IsInteractable.Value = false;
 
             Assert.AreSame(dropdown.Root, list.parent, "無効にしたのに、一覧が窓の直下に残っている");
         }
@@ -298,7 +298,7 @@ namespace UitkImgui.Tests
         {
             var label = window.AddLabel("text");
 
-            label.Visible.Value = false;
+            label.IsVisible.Value = false;
 
             Assert.AreEqual(DisplayStyle.None, label.Root.style.display.value);
         }

@@ -36,9 +36,9 @@ namespace UitkImgui
             Disposables.Add(Current.Subscribe(names => header.text = names.Count > 0 ? string.Join(", ", names) : NoneText));
             Disposables.Add(new DisposableAction(listOverlay.Close));
 
-            // 開いた一覧は Root の外にあり、Visible と Interactable が掛かる対象から外れるので、閉じる
-            Disposables.Add(Visible.Subscribe(_ => CloseListIfUnavailable()));
-            Disposables.Add(Interactable.Subscribe(_ => CloseListIfUnavailable()));
+            // 開いた一覧は Root の外にあり、IsVisible と IsInteractable が掛かる対象から外れるので、閉じる
+            Disposables.Add(IsVisible.Subscribe(_ => CloseListIfUnavailable()));
+            Disposables.Add(IsInteractable.Subscribe(_ => CloseListIfUnavailable()));
         }
 
         internal void ToggleList()
@@ -48,7 +48,7 @@ namespace UitkImgui
 
         private void CloseListIfUnavailable()
         {
-            if (!Visible.Value || !Interactable.Value)
+            if (!IsVisible.Value || !IsInteractable.Value)
             {
                 listOverlay.Close();
             }

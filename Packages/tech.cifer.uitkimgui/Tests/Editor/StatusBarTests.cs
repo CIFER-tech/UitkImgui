@@ -90,7 +90,7 @@ namespace UitkImgui.Tests
         [Test]
         public void BuiltInElementsCanBeHiddenWithVisible()
         {
-            statusBar.Fps.Visible.Value = false;
+            statusBar.Fps.IsVisible.Value = false;
 
             Assert.AreEqual(DisplayStyle.None, statusBar.Fps.Root.style.display.value);
         }

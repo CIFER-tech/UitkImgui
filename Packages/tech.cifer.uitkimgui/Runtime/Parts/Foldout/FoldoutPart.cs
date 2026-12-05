@@ -9,21 +9,21 @@ namespace UitkImgui
 
         private readonly VisualElement content;
 
-        public UiValue<bool> Expanded { get; }
+        public UiValue<bool> IsExpanded { get; }
 
         internal FoldoutPart(Bindable<string> label, bool isExpanded) : base("Foldout", label)
         {
             content = Root.Q("content");
-            Expanded = new UiValue<bool>(isExpanded);
-            Disposables.Add(Expanded);
+            IsExpanded = new UiValue<bool>(isExpanded);
+            Disposables.Add(IsExpanded);
 
             var arrow = Root.Q<Label>("arrow");
-            Disposables.Add(Expanded.Subscribe(isOpen =>
+            Disposables.Add(IsExpanded.Subscribe(isOpen =>
             {
                 arrow.text = isOpen ? ExpandedArrow : CollapsedArrow;
                 content.style.display = isOpen ? DisplayStyle.Flex : DisplayStyle.None;
             }));
-            Root.Q("header").RegisterCallback<ClickEvent>(_ => Expanded.Value = !Expanded.Value);
+            Root.Q("header").RegisterCallback<ClickEvent>(_ => IsExpanded.Value = !IsExpanded.Value);
         }
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart

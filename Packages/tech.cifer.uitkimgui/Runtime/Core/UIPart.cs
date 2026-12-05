@@ -6,8 +6,8 @@ namespace UitkImgui
     public abstract class UIPart : IDisposable
     {
         public UiValue<string> Label { get; }
-        public UiValue<bool> Visible { get; } = new(true);
-        public UiValue<bool> Interactable { get; } = new(true);
+        public UiValue<bool> IsVisible { get; } = new(true);
+        public UiValue<bool> IsInteractable { get; } = new(true);
 
         internal VisualElement Root { get; }
 
@@ -16,8 +16,8 @@ namespace UitkImgui
         private protected UIPart(string uxmlName, Bindable<string> label)
         {
             Root = PackageResources.InstantiateElement("Parts/" + uxmlName, "part");
-            Disposables.Add(Visible);
-            Disposables.Add(Interactable);
+            Disposables.Add(IsVisible);
+            Disposables.Add(IsInteractable);
 
             Label = BindProperty(label);
             // 見出しを持たないパーツ (Separator など) は label 要素がない
@@ -26,8 +26,8 @@ namespace UitkImgui
             {
                 Disposables.Add(Label.Subscribe(text => labelElement.text = text));
             }
-            Disposables.Add(Visible.Subscribe(isVisible => Root.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None));
-            Disposables.Add(Interactable.Subscribe(Root.SetEnabled));
+            Disposables.Add(IsVisible.Subscribe(isVisible => Root.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None));
+            Disposables.Add(IsInteractable.Subscribe(Root.SetEnabled));
         }
 
         public void Dispose()

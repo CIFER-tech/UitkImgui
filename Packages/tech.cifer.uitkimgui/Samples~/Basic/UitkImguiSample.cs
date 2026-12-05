@@ -39,7 +39,7 @@ public sealed class UitkImguiSample : MonoBehaviour
     private void Update()
     {
         // 隠れているあいだは、毎フレームの文字列を作らない
-        if (frameLabel.Visible.Value)
+        if (frameLabel.IsVisible.Value)
         {
             frameLabel.Label.Value = $"Sample {Time.frameCount}";
         }
@@ -64,7 +64,7 @@ public sealed class UitkImguiSample : MonoBehaviour
 
     private void BuildStatusBar()
     {
-        // 時刻、稼働時間、FPS は組み込み。要らないものは Visible で消せる
+        // 時刻、稼働時間、FPS は組み込み。要らないものは IsVisible で消せる
         var statusBar = UI.StatusBar;
         var button = statusBar.AddButton("Button");
         button.Clicked += () => Debug.Log("Status bar button clicked");
@@ -148,7 +148,7 @@ public sealed class UitkImguiSample : MonoBehaviour
             {
                 for (var i = 0; i < entries.Length; i++)
                 {
-                    entries[i].Part.Visible.Value = selected.Contains(i);
+                    entries[i].Part.IsVisible.Value = selected.Contains(i);
                 }
             })
             .AddTo(this);
@@ -255,7 +255,7 @@ public sealed class UitkImguiSample : MonoBehaviour
         {
             foreach (var part in parts)
             {
-                part.Interactable.Value = isInteractable;
+                part.IsInteractable.Value = isInteractable;
             }
         }).AddTo(this);
     }

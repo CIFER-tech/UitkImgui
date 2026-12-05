@@ -28,14 +28,14 @@ namespace UitkImgui
             Disposables.Add(editor);
             Disposables.Add(Value.Subscribe(_ => Refresh()));
 
-            // 開いた編集パネルは Root の外にあり、Visible と Interactable が掛かる対象から外れるので、閉じる
-            Disposables.Add(Visible.Subscribe(_ => CloseEditorIfUnavailable()));
-            Disposables.Add(Interactable.Subscribe(_ => CloseEditorIfUnavailable()));
+            // 開いた編集パネルは Root の外にあり、IsVisible と IsInteractable が掛かる対象から外れるので、閉じる
+            Disposables.Add(IsVisible.Subscribe(_ => CloseEditorIfUnavailable()));
+            Disposables.Add(IsInteractable.Subscribe(_ => CloseEditorIfUnavailable()));
         }
 
         private void CloseEditorIfUnavailable()
         {
-            if (!Visible.Value || !Interactable.Value)
+            if (!IsVisible.Value || !IsInteractable.Value)
             {
                 editorOverlay.Close();
             }
