@@ -203,6 +203,11 @@
     background-color: var(--uitkimgui-bg-button-pressed);
 }
 
+/* 3 行分: 行の高さ 18px の 3 つと、行の間の 2px の 2 つ */
+.uitkimgui-surface .unity-button.uitkimgui-start-stop__button {
+    height: 58px;
+}
+
 .uitkimgui-part__row {
     flex-direction: row;
     flex-grow: 1;

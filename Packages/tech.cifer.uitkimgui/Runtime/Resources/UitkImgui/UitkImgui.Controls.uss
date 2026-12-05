@@ -416,22 +416,16 @@
 }
 
 /* 部品の共通のボタン (Window.uss) と同じく、クラスを足して `.unity-button` の規則に勝つ */
-.uitkimgui-surface .unity-button.uitkimgui-transport__button,
-.uitkimgui-surface .unity-button.uitkimgui-start-stop__button {
+.uitkimgui-surface .unity-button.uitkimgui-transport__button {
     flex-grow: 0;
     flex-shrink: 0;
     width: var(--uitkimgui-row-height);
     height: var(--uitkimgui-row-height);
-    margin: 0;
+    margin: 0 2px 0 0;
     padding: 0;
 }
 
-.uitkimgui-surface .unity-button.uitkimgui-transport__button {
-    margin-right: 2px;
-}
-
-.uitkimgui-surface .unity-button.uitkimgui-transport__button:active,
-.uitkimgui-surface .unity-button.uitkimgui-start-stop__button:active {
+.uitkimgui-surface .unity-button.uitkimgui-transport__button:active {
     background-color: var(--uitkimgui-bg-button-pressed);
 }
 

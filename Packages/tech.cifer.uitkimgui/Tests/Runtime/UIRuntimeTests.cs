@@ -618,7 +618,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator StartStopButtonIsSquareAndRedOnlyWhenInactive()
+        public IEnumerator StartStopButtonFillsWindowAndIsSquareInStatusBar()
         {
             var windowPart = UI.AddWindow("StartStop", "Window").AddStartStopButton();
             var barPart = UI.StatusBar.AddStartStopButton();
@@ -626,12 +626,12 @@ namespace UitkImgui.Tests
             yield return null;
             yield return null;
 
-            foreach (var part in new[] { windowPart, barPart })
-            {
-                var button = part.Root.Q<Button>("button");
-                Assert.Greater(button.layout.height, 8f, "ボタンがつぶれている");
-                Assert.AreEqual(button.layout.height, button.layout.width, 0.5f, "ボタンが正方形でない");
-            }
+            var windowButton = windowPart.Root.Q<Button>("button");
+            Assert.AreEqual(58f, windowButton.layout.height, 0.5f, "窓のボタンが 3 行分の高さでない");
+            Assert.AreEqual(windowPart.Root.layout.width - 4f, windowButton.layout.width, 0.5f, "窓のボタンが幅いっぱいでない");
+            var barButton = barPart.Root.Q<Button>("button");
+            Assert.Greater(barButton.layout.height, 8f, "上部バーのボタンがつぶれている");
+            Assert.AreEqual(barButton.layout.height, barButton.layout.width, 0.5f, "上部バーのボタンが正方形でない");
             var recordColor = windowPart.Root.Q<ShapeIcon>().resolvedStyle.color;
             var stopColor = barPart.Root.Q<ShapeIcon>().resolvedStyle.color;
             Assert.Greater(recordColor.r, recordColor.g * 2f, "停止中の丸が赤くない");
