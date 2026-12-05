@@ -202,6 +202,57 @@ namespace UitkImgui.Tests
             Assert.AreEqual(9f, seekSlider.value, "離したあと、つまみが時刻に合わない");
         }
 
+        [UnityTest]
+        public IEnumerator SpeedDropdownKeepsWidthAndShowsLongestNameWhenWindowIsWidened()
+        {
+            var window = UI.AddWindow("TransportSpeed", "Window");
+            var transport = window.AddTransport(10f, 30f);
+            // 保存した窓の大きさが残っていても、狭い状態から始める
+            window.SetBounds(new Rect(100f, 100f, 360f, 200f));
+            transport.Speed.Value = 0.25f;
+            yield return null;
+            yield return null;
+            var speed = transport.Root.Q<DropdownField>("speed");
+            var narrowWidth = speed.layout.width;
+
+            window.SetBounds(new Rect(100f, 100f, 600f, 200f));
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(600f, window.Root.layout.width, "窓が広がっていない");
+            Assert.AreEqual(narrowWidth, speed.layout.width, "窓を広げると、速度の欄の幅が変わる");
+            var text = speed.Q<TextElement>(className: DropdownField.textUssClassName);
+            var textWidth = text.MeasureTextSize(text.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+            Assert.LessOrEqual(textWidth, text.contentRect.width, "一番長い速度の名前が切れる");
+        }
+
+        [UnityTest]
+        public IEnumerator SpeedDropdownWidensOnlyForNamesLongerThanChoices()
+        {
+            var window = UI.AddWindow("TransportSpeed", "Window");
+            var transport = window.AddTransport(10f, 30f);
+            window.SetBounds(new Rect(100f, 100f, 600f, 200f));
+            yield return null;
+            var speed = transport.Root.Q<DropdownField>("speed");
+            transport.Speed.Value = 1f;
+            yield return null;
+            yield return null;
+            var shortNameWidth = speed.layout.width;
+
+            transport.Speed.Value = 0.25f;
+            yield return null;
+            yield return null;
+            Assert.AreEqual(shortNameWidth, speed.layout.width, "選択肢を切り替えると、速度の欄の幅が変わる");
+
+            transport.Speed.Value = 1f / 3f;
+            yield return null;
+            yield return null;
+            Assert.Greater(speed.layout.width, shortNameWidth, "桁の多い速度で、欄が広がらない");
+            var text = speed.Q<TextElement>(className: DropdownField.textUssClassName);
+            var textWidth = text.MeasureTextSize(text.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+            Assert.LessOrEqual(textWidth, text.contentRect.width, "桁の多い速度が切れる");
+        }
+
         private static TransportPart CreateTransport(out List<float> seeks, float initialTime = 0f)
         {
             var window = UI.AddWindow("Transport", "Window");
