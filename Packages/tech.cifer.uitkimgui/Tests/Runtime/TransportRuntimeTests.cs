@@ -125,7 +125,11 @@ namespace UitkImgui.Tests
             yield return null;
             yield return null;
 
-            Assert.AreEqual(transport.Root.Q("current").worldBound.y, transport.Root.Q("duration").worldBound.y, "現在時刻と長さが別の行に分かれる");
+            var current = transport.Root.Q("current").worldBound;
+            var duration = transport.Root.Q("duration").worldBound;
+            Assert.Greater(current.y, transport.Root.Q<Button>("play").worldBound.y, "タイムコードが次の行へ送られず、確かめる状況になっていない");
+            Assert.Greater(duration.width, 0f, "長さのタイムコードがレイアウトされていない");
+            Assert.AreEqual(current.y, duration.y, "現在時刻と長さが別の行に分かれる");
         }
 
         [UnityTest]
