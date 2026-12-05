@@ -10,7 +10,7 @@ namespace UitkImgui.Tests
         [Test]
         public void AddingFirstWindowDoesNotOpenList()
         {
-            var tabs = new GenreTabs();
+            using var tabs = new GenreTabs();
             using var window = new UIWindow("Camera", "Exposure", 0);
 
             tabs.Add(window);
@@ -21,7 +21,7 @@ namespace UitkImgui.Tests
         [Test]
         public void DisposingLastWindowRemovesGenre()
         {
-            var tabs = new GenreTabs();
+            using var tabs = new GenreTabs();
             var window = new UIWindow("Camera", "Exposure", 0);
             tabs.Add(window);
             tabs.ToggleSelection("Camera");
@@ -35,7 +35,7 @@ namespace UitkImgui.Tests
         [Test]
         public void DisposingOneOfTwoWindowsKeepsGenre()
         {
-            var tabs = new GenreTabs();
+            using var tabs = new GenreTabs();
             var first = new UIWindow("Camera", "Exposure", 0);
             using var second = new UIWindow("Camera", "Focus", 1);
             tabs.Add(first);
