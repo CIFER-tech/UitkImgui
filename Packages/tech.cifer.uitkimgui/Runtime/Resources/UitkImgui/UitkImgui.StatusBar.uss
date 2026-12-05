@@ -245,6 +245,7 @@
 }
 
 .uitkimgui-status-bar .uitkimgui-transport .uitkimgui-transport__controls {
+    flex-wrap: nowrap;
     height: var(--uitkimgui-row-height);
     margin-left: 4px;
 }

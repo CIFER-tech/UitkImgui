@@ -99,6 +99,23 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator ControlsWithRecordButtonFitInDefaultWidthWindow()
+        {
+            var window = UI.AddWindow("TransportWidth", "Window");
+            var transport = window.AddTransport(10f, 30f);
+            transport.IsRecordButtonVisible.Value = true;
+            // 保存した窓の大きさが残っていても、既定の幅で確かめる
+            window.SetBounds(new Rect(100f, 100f, 280f, 200f));
+            yield return null;
+            yield return null;
+
+            var loop = transport.Root.Q<Button>("loop");
+
+            Assert.LessOrEqual(loop.worldBound.xMax, transport.Root.worldBound.xMax, "右端のループボタンが横にはみ出す");
+            Assert.LessOrEqual(loop.worldBound.yMax, transport.Root.worldBound.yMax, "次の行へ送った分だけ、部品が高くならない");
+        }
+
+        [UnityTest]
         public IEnumerator SeekedIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
         {
             var duration = new UiValue<float>(10f);

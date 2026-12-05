@@ -417,8 +417,10 @@
     padding-right: 4px;
 }
 
+/* 既定の幅の窓には 1 行に収まらないので、はみ出す操作は次の行へ送る */
 .uitkimgui-transport__controls {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
 }
 
@@ -471,7 +473,7 @@
 }
 
 /* 上の `.unity-base-field { margin: 0 }` に勝つため、接頭辞を付ける */
-/* 選択肢の名前は最小の幅に収まる。利用側が入れた桁の多い速度は、行に余りがあれば広げ、なければ、ほかのボタンを押し出さないよう最小の幅まで縮める */
+/* 選択肢の名前は最小の幅に収まる。利用側が入れた桁の多い速度は、行に余りがあれば広げる */
 .uitkimgui-surface .uitkimgui-transport__speed {
     flex-grow: 0;
     flex-shrink: 1;
