@@ -225,9 +225,14 @@
 .uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb {
     width: 5px;
     min-width: 5px;
+    max-width: 5px;
     height: 8px;
     max-height: 8px;
     margin-top: -1px;
+}
+
+.uitkimgui-legacy-toolkit .uitkimgui-status-bar .uitkimgui-part .unity-min-max-slider .unity-min-max-slider__input .unity-min-max-slider__max-thumb {
+    margin-left: 5px;
 }
 
 .uitkimgui-status-bar .uitkimgui-part.uitkimgui-separator {

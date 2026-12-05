@@ -18,8 +18,13 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 
 ## 必要なもの
 
-- Unity 6 (6000.0) 以降
+- Unity 2022.3 以降
 - Input System (`com.unity.inputsystem`)。Player Settings の `Active Input Handling` は `Input System Package (New)`。旧 Input Manager は使わない
+- Unity 2023.2 より前では、uGUI (`com.unity.ugui`)。2022.3 の既定のテンプレートには入っている。依存には含めないので、ないときは Package Manager で足す
+
+Unity 2023.2 より前の UI Toolkit が Input System の入力を受けるには、`EventSystem` と `InputSystemUIInputModule` が必要になる。シーンに `EventSystem` がないときは UitkImgui が作り、利用側の `EventSystem` があるときはそれを使う。実行中に利用側の `EventSystem` を足したときは、次の `Update` で切り替わるので、`EventSystem.current` を使う操作はそのあとに行う。利用側の `EventSystem` コンポーネントを `enabled = false` にしたときは、入力を止める意図とみなして代わりを作らないので、UitkImgui の UI も操作できない。
+
+`EventSystem` を自分で用意する場合は、`Project Settings > UitkImgui` の `Create EventSystem` をオフにすると、UitkImgui は `EventSystem` を作らない。このとき Scripting Define Symbols に `UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM` が足される。このトグルは Unity 2023.2 より前の Editor にだけ出る。
 
 ## 値と通知
 
@@ -64,6 +69,8 @@ Editor は足りないアクションを自動で足し、割り当てが 1 つ�
 
 `UI.ToggleAction`、`UI.CurveZoomAction`、`UI.CurvePanAction` は、アクションがないと `null` を返す。
 
+実行中に適用した割り当ての上書き (binding override) は、Editor では Play を終えると消す。Edit モードで適用した上書きも消えるので、残す割り当ては Input Actions のアセットで変える。
+
 ## ホイールのスクロール量
 
 窓、ジャンルのボタンの列、Log のスクロール量は、まとめて変えられる。既定値は、Unity 2023.2 以降が 9、それより前が 90。
@@ -94,7 +101,7 @@ UI.MouseWheelScrollSize.Value = 30f;
 - Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
 - AnimationCurve は、プレビューを押すと編集パネルが開く (キーが 2 つ未満のカーブは、開かない)。キーはドラッグで動かし、空いた所のダブルクリックで足し、キーのダブルクリックで消す。選んだキーのタンジェントは、ハンドルで動かす (左右は連動し、Alt を押している間は片側だけ)。編集のたびに、複製した `AnimationCurve` が `Value` に入る。表示範囲は、パネルを開いたときだけカーブに合わせる。キーは、いま表示している範囲の外へはドラッグで動かせないので、外へ動かすときは、先に縮小するか、time と value の欄に入力する。そのあとは、ホイールで拡大縮小、中クリックのドラッグで移動する (割り当ては「入力の割り当て」を参照)。
-- `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる (`Awaitable`)。押される前にボタンが破棄されたときは、キャンセルになる。
+- `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる (`Task`)。押される前にボタンが破棄されたときは、キャンセルになる。
 - RecordButton は、録画の開始と停止に使うアイコンのボタン。停止中は赤い丸、`IsRecording` が true のあいだは四角になる。窓の中では幅いっぱいで 2 行分の高さ、上部バーでは 1 行の正方形になる。押すと `Clicked` が出るだけで、`IsRecording` は利用側が入れる。Button と同じく、`await recordButton.OnClickAsync(token)` で押されるまで待てる。見出しは持たないので、`Label` は表示されない。
 - Transport は、先頭へ戻る・コマ送り・再生と一時停止・シークバー・タイムコード (`hh:mm:ss:ff`)・速度・ループを 1 つにしたパーツ。`Value` が現在時刻 (秒)。時刻を進めるのは利用側で、部品は進めない。`Speed` と `IsLooping` も、部品は値を持つだけで、速度やループを適用するのは利用側。UI の操作で時刻が変わったときだけ `Seeked` が出るので、毎フレーム `Value` へ書き込んでも、自分の書き込みと区別できる。コマ送りの 1 フレームは `1 / FrameRate` 秒。
 
@@ -240,7 +247,7 @@ exposure.Value.AsObservable().Subscribe(value => Apply(value)).AddTo(this);
 | `button.OnClick`、`buttonRow.OnClick` | `event` の `Clicked` |
 | `transport.OnSeek` | `event` の `Seeked` |
 | `window.BoundsChanged` (`Observable<Unit>`) | `event Action BoundsChanged` |
-| `UniTask OnClickAsync` | `Awaitable OnClickAsync` |
+| `UniTask OnClickAsync` | `Task OnClickAsync` |
 
 ```csharp
 // 1.x
@@ -254,6 +261,15 @@ slider.Value.Subscribe(Apply).AddTo(this);
 // 2.0.0 (R3)
 button.OnClickAsObservable().Subscribe(_ => Save()).AddTo(this);
 slider.Value.AsObservable().Subscribe(Apply).AddTo(this);
+```
+
+## Unity 2022.3 での確認
+
+開発用プロジェクトは Unity 6 を使う。Unity 2022.3 のテストは、このリポジトリのスクリプトで実行する。スクリプトは一時プロジェクトを `%TEMP%\UitkImgui-Unity2022` に作り、EditMode と PlayMode のテストを流す。
+
+```powershell
+.\tools\Test-Unity2022.ps1                              # 既定は 2022.3.62f3
+.\tools\Test-Unity2022.ps1 -EditorVersion 2022.3.40f1
 ```
 
 ## パーツを足す

@@ -1,5 +1,5 @@
 using System.Threading;
-using UnityEngine;
+using System.Threading.Tasks;
 
 namespace UitkImgui
 {
@@ -11,9 +11,9 @@ namespace UitkImgui
         }
 
         /// <summary>次に押されるまで待つ。押される前にパーツが破棄されたときも、キャンセルになる。</summary>
-        public static async Awaitable OnClickAsync(this ButtonPart button, CancellationToken cancellationToken = default)
+        public static Task OnClickAsync(this ButtonPart button, CancellationToken cancellationToken = default)
         {
-            await button.WaitForClickAsync(cancellationToken);
+            return button.WaitForClickAsync(cancellationToken);
         }
     }
 }

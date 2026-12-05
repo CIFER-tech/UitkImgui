@@ -1,6 +1,6 @@
 using System;
 using System.Threading;
-using UnityEngine;
+using System.Threading.Tasks;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -27,7 +27,7 @@ namespace UitkImgui
             clickedListeners.Raise();
         }
 
-        internal Awaitable<bool> WaitForClickAsync(CancellationToken cancellationToken)
+        internal Task<bool> WaitForClickAsync(CancellationToken cancellationToken)
         {
             var waiter = new ClickWaiter<bool>();
             Action onClicked = () => waiter.Complete(true);

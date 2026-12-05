@@ -2,7 +2,8 @@
   "name": "UitkImgui.Runtime",
   "rootNamespace": "UitkImgui",
   "references": [
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
@@ -11,6 +12,12 @@
   "precompiledReferences": [],
   "autoReferenced": true,
   "defineConstraints": [],
-  "versionDefines": [],
+  "versionDefines": [
+    {
+      "name": "com.unity.ugui",
+      "expression": "1.0.0",
+      "define": "UITKIMGUI_UGUI"
+    }
+  ],
   "noEngineReferences": false
 }

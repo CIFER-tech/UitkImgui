@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using UnityEngine;
+using System.Threading.Tasks;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -29,7 +29,7 @@ namespace UitkImgui
             Disposables.Add(new DisposableAction(clickedListeners.Clear));
         }
 
-        internal Awaitable<int> WaitForClickAsync(CancellationToken cancellationToken)
+        internal Task<int> WaitForClickAsync(CancellationToken cancellationToken)
         {
             var waiter = new ClickWaiter<int>();
             Action<int> onClicked = waiter.Complete;

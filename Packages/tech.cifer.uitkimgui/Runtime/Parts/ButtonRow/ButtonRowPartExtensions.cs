@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Threading;
-using UnityEngine;
+using System.Threading.Tasks;
 
 namespace UitkImgui
 {
@@ -12,7 +12,7 @@ namespace UitkImgui
         }
 
         /// <summary>次に押されるまで待ち、押した番号を返す。押される前にパーツが破棄されたときも、キャンセルになる。</summary>
-        public static Awaitable<int> OnClickAsync(this ButtonRowPart buttonRow, CancellationToken cancellationToken = default)
+        public static Task<int> OnClickAsync(this ButtonRowPart buttonRow, CancellationToken cancellationToken = default)
         {
             return buttonRow.WaitForClickAsync(cancellationToken);
         }
