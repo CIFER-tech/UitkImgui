@@ -30,7 +30,13 @@ namespace UitkImgui
             }
 
             Action onBoundsChanged = () => OnWindowChanged(window);
-            Action<bool> onVisibilityChanged = _ => OnWindowChanged(window);
+            Action<bool> onVisibilityChanged = _ =>
+            {
+                if (!window.IsApplyingDefaultVisibility)
+                {
+                    OnWindowChanged(window);
+                }
+            };
             window.BoundsChanged += onBoundsChanged;
             window.IsVisible.Changed += onVisibilityChanged;
             subscriptionsByWindow.Add(window, new DisposableAction(() =>

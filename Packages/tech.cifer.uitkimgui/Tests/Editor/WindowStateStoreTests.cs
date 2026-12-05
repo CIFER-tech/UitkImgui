@@ -96,6 +96,45 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void SetDefaultVisibleIsNotSaved()
+        {
+            using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                firstStore.Attach(firstWindow);
+                firstWindow.SetDefaultVisible(false);
+            }
+
+            using (var secondWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var secondStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                secondStore.Attach(secondWindow);
+
+                Assert.IsTrue(secondWindow.IsVisible.Value, "既定の開閉が保存された");
+            }
+        }
+
+        [Test]
+        public void VisibilityChangedAfterDefaultIsSaved()
+        {
+            using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                firstStore.Attach(firstWindow);
+                firstWindow.SetDefaultVisible(true);
+                firstWindow.IsVisible.Value = false;
+            }
+
+            using (var secondWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var secondStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                secondStore.Attach(secondWindow);
+
+                Assert.IsFalse(secondWindow.IsVisible.Value, "既定の開閉のあとの変更が保存されない");
+            }
+        }
+
+        [Test]
         public void SetDefaultVisibleAppliesOnlyOnce()
         {
             using var window = new UIWindow("Camera", "Exposure", 0);

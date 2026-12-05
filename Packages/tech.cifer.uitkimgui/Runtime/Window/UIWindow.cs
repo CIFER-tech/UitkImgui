@@ -51,6 +51,8 @@ namespace UitkImgui
         // 子窓のとき、位置は親の右上からのずれ
         public Rect Bounds => new(position, size);
 
+        internal bool IsApplyingDefaultVisibility { get; private set; }
+
         private bool IsShown => IsVisible.Value && (parent == null || parent.IsShown);
 
         internal VisualElement Root { get; }
@@ -126,10 +128,14 @@ namespace UitkImgui
         // 作成後に開閉を決めるとき、前回の状態や、ユーザの開閉を上書きしないために使う
         public void SetDefaultVisible(bool isVisible)
         {
-            if (!hasDecidedVisibility)
+            if (hasDecidedVisibility)
             {
-                SetDecidedVisibility(isVisible);
+                return;
             }
+            // 既定値まで保存すると、窓に触っていないユーザに、あとで変えた既定値が反映されない
+            IsApplyingDefaultVisibility = true;
+            SetDecidedVisibility(isVisible);
+            IsApplyingDefaultVisibility = false;
         }
 
         internal void RestoreState(Rect bounds, bool isVisible)
