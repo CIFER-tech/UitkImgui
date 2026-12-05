@@ -19,6 +19,11 @@ namespace UitkImgui.R3
             return Observable.FromEvent<int>(handler => buttonRow.Clicked += handler, handler => buttonRow.Clicked -= handler);
         }
 
+        public static Observable<Unit> OnRecordClickAsObservable(this TransportPart transport)
+        {
+            return Observable.FromEvent(handler => transport.RecordClicked += handler, handler => transport.RecordClicked -= handler);
+        }
+
         public static Observable<float> OnSeekAsObservable(this TransportPart transport)
         {
             return Observable.FromEvent<float>(handler => transport.Seeked += handler, handler => transport.Seeked -= handler);
