@@ -5,7 +5,7 @@ namespace UitkImgui
 {
     public static class DisposableExtensions
     {
-        /// <summary><paramref name="owner"/> が破棄されるときに Dispose する。</summary>
+        /// <summary>一度もアクティブになっていない GameObject は、破棄しても Dispose されないことがある。</summary>
         public static T AddTo<T>(this T disposable, MonoBehaviour owner) where T : IDisposable
         {
             // 破棄済みの owner の destroyCancellationToken は、例外になることがある
