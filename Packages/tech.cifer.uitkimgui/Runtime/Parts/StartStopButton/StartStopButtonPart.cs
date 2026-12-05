@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -48,6 +49,14 @@ namespace UitkImgui
         internal void Click()
         {
             clickedListeners.Raise();
+        }
+
+        internal Awaitable<bool> WaitForClickAsync(CancellationToken cancellationToken)
+        {
+            var waiter = new ClickWaiter<bool>();
+            Action onClicked = () => waiter.Complete(true);
+            Clicked += onClicked;
+            return waiter.Start(Disposables, () => Clicked -= onClicked, cancellationToken);
         }
 
         private void ShowState()

@@ -120,6 +120,20 @@ namespace UitkImguiR3Tests
         }
 
         [Test]
+        public void StartStopButtonOnClickAsObservable()
+        {
+            var button = window.AddStartStopButton();
+            var clickCount = 0;
+            var subscription = button.OnClickAsObservable().Subscribe(_ => clickCount++);
+
+            button.Click();
+            subscription.Dispose();
+            button.Click();
+
+            Assert.AreEqual(1, clickCount);
+        }
+
+        [Test]
         public void ButtonRowOnClickAsObservable()
         {
             var row = window.AddButtonRow(new[] { "A", "B" });
