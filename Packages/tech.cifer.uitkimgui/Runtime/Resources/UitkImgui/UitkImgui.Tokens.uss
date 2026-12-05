@@ -11,6 +11,7 @@
     --uitkimgui-border: rgb(58, 58, 68);
     --uitkimgui-text: rgb(207, 207, 212);
     --uitkimgui-text-dim: rgb(140, 140, 150);
+    --uitkimgui-record: rgb(229, 72, 77);
     --uitkimgui-font-size: 11px;
     --uitkimgui-font-size-small: 10px;
     --uitkimgui-row-height: 18px;

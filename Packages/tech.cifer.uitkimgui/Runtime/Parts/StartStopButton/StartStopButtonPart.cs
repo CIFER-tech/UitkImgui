@@ -5,19 +5,14 @@ using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
-    public sealed class StartStopButtonPart : CurrentPart<string>
+    public sealed class StartStopButtonPart : UIPart
     {
+        private const string RecordIconClass = "uitkimgui-start-stop__icon--record";
+
         private readonly EventListeners<Action> clickedListeners = new();
-        private readonly Button button;
-        private readonly Label status;
 
         // 開始や停止は失敗することがあるので、押しても部品は変えず、利用側が結果を入れる
         public UiValue<bool> IsActive { get; } = new(false);
-        public UiValue<string> StartText { get; } = new("Record");
-        public UiValue<string> StopText { get; } = new("Stop");
-        public UiValue<string> InactiveStatusText { get; } = new("Stopped");
-        public UiValue<string> ActiveStatusText { get; } = new("Recording");
-        public UiValue<Color> ActiveStatusColor { get; } = new(Color.red);
 
         public event Action Clicked
         {
@@ -27,22 +22,17 @@ namespace UitkImgui
 
         internal StartStopButtonPart() : base("StartStopButton", string.Empty)
         {
-            button = Root.Q<Button>("button");
-            status = Root.Q<Label>("status");
+            var button = Root.Q<Button>("button");
+            var icon = new ShapeIcon(ShapeIconKind.Record);
+            button.Add(icon);
             button.clicked += Click;
 
             Disposables.Add(IsActive);
-            Disposables.Add(StartText);
-            Disposables.Add(StopText);
-            Disposables.Add(InactiveStatusText);
-            Disposables.Add(ActiveStatusText);
-            Disposables.Add(ActiveStatusColor);
-            Disposables.Add(IsActive.Subscribe(_ => ShowState()));
-            Disposables.Add(StartText.Subscribe(_ => ShowState()));
-            Disposables.Add(StopText.Subscribe(_ => ShowState()));
-            Disposables.Add(InactiveStatusText.Subscribe(_ => ShowState()));
-            Disposables.Add(ActiveStatusText.Subscribe(_ => ShowState()));
-            Disposables.Add(ActiveStatusColor.Subscribe(_ => ShowState()));
+            Disposables.Add(IsActive.Subscribe(isActive =>
+            {
+                icon.Kind = isActive ? ShapeIconKind.Stop : ShapeIconKind.Record;
+                icon.EnableInClassList(RecordIconClass, !isActive);
+            }));
             Disposables.Add(new DisposableAction(clickedListeners.Clear));
         }
 
@@ -57,15 +47,6 @@ namespace UitkImgui
             Action onClicked = () => waiter.Complete(true);
             Clicked += onClicked;
             return waiter.Start(Disposables, () => Clicked -= onClicked, cancellationToken);
-        }
-
-        private void ShowState()
-        {
-            var isActive = IsActive.Value;
-            button.text = isActive ? StopText.Value : StartText.Value;
-            status.text = isActive ? ActiveStatusText.Value : InactiveStatusText.Value;
-            status.style.color = isActive ? new StyleColor(ActiveStatusColor.Value) : new StyleColor(StyleKeyword.Null);
-            SetCurrent(status.text);
         }
     }
 }

@@ -8,5 +8,7 @@ namespace UitkImgui
         StepBack,
         StepForward,
         Loop,
+        Record,
+        Stop,
     }
 }

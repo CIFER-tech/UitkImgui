@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace UitkImgui.Tests
@@ -194,40 +193,37 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void StartStopButtonShowsActiveTexts()
+        public void StartStopButtonShowsRecordIconWhenInactive()
         {
             var part = window.AddStartStopButton();
-            var button = part.Root.Q<Button>("button");
-            var status = part.Root.Q<Label>("status");
 
-            part.IsActive.Value = true;
+            var icon = part.Root.Q<ShapeIcon>();
 
-            Assert.AreEqual("Stop", button.text, "動作中のボタンの文字が違う");
-            Assert.AreEqual("Recording", status.text, "動作中の状態の文字が違う");
-            Assert.AreEqual(Color.red, status.style.color.value, "動作中の状態の色が違う");
+            Assert.AreEqual(ShapeIconKind.Record, icon.Kind, "停止中のアイコンが丸でない");
+            Assert.IsTrue(icon.ClassListContains("uitkimgui-start-stop__icon--record"), "停止中の丸が赤くならない");
         }
 
         [Test]
-        public void StartStopButtonReflectsTextChangeWhileActive()
+        public void StartStopButtonShowsStopIconWhenActive()
         {
             var part = window.AddStartStopButton();
+
             part.IsActive.Value = true;
 
-            part.StopText.Value = "End";
-
-            Assert.AreEqual("End", part.Root.Q<Button>("button").text, "動作中に変えた StopText が、ボタンに反映されない");
+            var icon = part.Root.Q<ShapeIcon>();
+            Assert.AreEqual(ShapeIconKind.Stop, icon.Kind, "動作中のアイコンが四角でない");
+            Assert.IsFalse(icon.ClassListContains("uitkimgui-start-stop__icon--record"), "動作中の四角が赤いまま");
         }
 
         [Test]
-        public void StartStopButtonReturnsToStylesheetColorWhenInactive()
+        public void StartStopButtonReturnsToRecordIcon()
         {
             var part = window.AddStartStopButton();
             part.IsActive.Value = true;
 
             part.IsActive.Value = false;
 
-            Assert.AreEqual("Stopped", part.Current.Value, "停止に戻しても、状態の文字が戻らない");
-            Assert.AreEqual(StyleKeyword.Null, part.Root.Q<Label>("status").style.color.keyword, "停止に戻しても、動作中の色が残る");
+            Assert.AreEqual(ShapeIconKind.Record, part.Root.Q<ShapeIcon>().Kind, "停止に戻しても、丸に戻らない");
         }
 
         [Test]

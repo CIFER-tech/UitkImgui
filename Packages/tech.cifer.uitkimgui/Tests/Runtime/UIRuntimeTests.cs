@@ -618,20 +618,24 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator StartStopButtonKeepsSpacingAndStatusBarWidth()
+        public IEnumerator StartStopButtonIsSquareAndRedOnlyWhenInactive()
         {
             var windowPart = UI.AddWindow("StartStop", "Window").AddStartStopButton();
             var barPart = UI.StatusBar.AddStartStopButton();
-            yield return null;
-            yield return null;
-            var stoppedWidth = barPart.Root.layout.width;
-
             barPart.IsActive.Value = true;
             yield return null;
             yield return null;
 
-            Assert.AreEqual(4f, windowPart.Root.Q<Label>("status").resolvedStyle.marginLeft, "状態の文字の左の余白がない");
-            Assert.AreEqual(stoppedWidth, barPart.Root.layout.width, "上部バーで、開始と停止を切り替えると幅が変わる");
+            foreach (var part in new[] { windowPart, barPart })
+            {
+                var button = part.Root.Q<Button>("button");
+                Assert.Greater(button.layout.height, 8f, "ボタンがつぶれている");
+                Assert.AreEqual(button.layout.height, button.layout.width, 0.5f, "ボタンが正方形でない");
+            }
+            var recordColor = windowPart.Root.Q<ShapeIcon>().resolvedStyle.color;
+            var stopColor = barPart.Root.Q<ShapeIcon>().resolvedStyle.color;
+            Assert.Greater(recordColor.r, recordColor.g * 2f, "停止中の丸が赤くない");
+            Assert.Less(stopColor.r, stopColor.g * 2f, "動作中の四角が赤い");
         }
 
         [UnityTest]

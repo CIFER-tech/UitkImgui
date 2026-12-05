@@ -72,6 +72,12 @@ namespace UitkImgui
                 case ShapeIconKind.Loop:
                     StrokeLoop(painter, contentRect.center, size);
                     break;
+                case ShapeIconKind.Record:
+                    FillCircle(painter, contentRect.center, size / 2f);
+                    break;
+                case ShapeIconKind.Stop:
+                    FillBar(painter, left, top, size, size);
+                    break;
             }
         }
 
@@ -83,6 +89,13 @@ namespace UitkImgui
             painter.LineTo(new Vector2(left + width, top + height));
             painter.LineTo(new Vector2(left, top + height));
             painter.ClosePath();
+            painter.Fill();
+        }
+
+        private static void FillCircle(Painter2D painter, Vector2 center, float radius)
+        {
+            painter.BeginPath();
+            painter.Arc(center, radius, Angle.Degrees(0f), Angle.Degrees(360f));
             painter.Fill();
         }
 
