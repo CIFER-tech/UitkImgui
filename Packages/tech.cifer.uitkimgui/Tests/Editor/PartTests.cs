@@ -274,6 +274,18 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdownSelectWithoutNamesClearsSelectionOutsideOptions()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            dropdown.Select("B");
+            dropdown.Options.Value = new string[0];
+
+            dropdown.Select();
+
+            CollectionAssert.IsEmpty(dropdown.Value.Value, "選択肢が空のあいだに残る番号が、外れない");
+        }
+
+        [Test]
         public void MultiDropdownSelectSameSelectionDoesNotNotify()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -49,18 +50,15 @@ namespace UitkImgui
         public void Select(params string[] names)
         {
             var selectedIndices = new List<int>(names.Length);
-            var isChanged = false;
             for (var i = 0; i < Options.Value.Count; i++)
             {
-                var isSelected = Array.IndexOf(names, Options.Value[i]) >= 0;
-                isChanged |= isSelected != OptionNames.Contains(Value.Value, i);
-                if (isSelected)
+                if (Array.IndexOf(names, Options.Value[i]) >= 0)
                 {
                     selectedIndices.Add(i);
                 }
             }
             // 中身が同じでも、別のリストを入れると通知される
-            if (isChanged)
+            if (!selectedIndices.SequenceEqual(Value.Value))
             {
                 Value.Value = selectedIndices;
             }
