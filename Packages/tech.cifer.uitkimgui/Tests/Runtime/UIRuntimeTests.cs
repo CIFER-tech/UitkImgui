@@ -53,6 +53,41 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator SetDefaultVisibleKeepsVisibilityChosenByButtons()
+        {
+            UI.AddWindow("Smoke", "Window");
+            var root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            // UI.AddWindow の窓は開閉が保存され、次の実行では開閉が決まった状態で作られるので、保存しない窓を使う
+            var toggledWindowName = "Toggled";
+            using var closedWindow = new UIWindow("DefaultVisible", "Closed", 0);
+            using var toggledWindow = new UIWindow("DefaultVisible", toggledWindowName, 1);
+            var tabs = new GenreTabs();
+            tabs.Add(closedWindow);
+            tabs.Add(toggledWindow);
+            root.Add(closedWindow.Root);
+            root.Add(tabs.Root);
+            yield return null;
+
+            Submit(closedWindow.Root.Q<Button>("close"));
+            Submit(root.Query<Button>(className: "uitkimgui-tabs__window-button").Where(button => button.text == toggledWindowName).First());
+            yield return null;
+            closedWindow.SetDefaultVisible(true);
+            toggledWindow.SetDefaultVisible(true);
+
+            Assert.IsFalse(closedWindow.IsVisible.Value, "x で閉じた窓が、既定の開閉で開いた");
+            Assert.IsFalse(toggledWindow.IsVisible.Value, "帯のボタンで閉じた窓が、既定の開閉で開いた");
+        }
+
+        private static void Submit(VisualElement target)
+        {
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = target;
+                target.SendEvent(submit);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator AddWindowCreatesLaidOutWindow()
         {
             var window = UI.AddWindow("Smoke", "Window");
