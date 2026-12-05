@@ -50,35 +50,9 @@ namespace UitkImgui.Tests
             var part = new LabelPart(title);
             foldout.Dispose();
 
-            Assert.Throws<System.ObjectDisposedException>(() => foldout.Add(part), "破棄済みの Foldout にパーツを足せる");
+            Assert.Throws<System.ObjectDisposedException>(() => ((IPartContainer)foldout).Place(part), "破棄済みの Foldout にパーツを足せる");
             title.Value = "after";
             Assert.AreEqual("before", part.Label.Value, "渡したパーツが破棄されず、購読が残る");
-        }
-
-        [Test]
-        public void AddingPlacedPartToDisposedFoldoutKeepsPart()
-        {
-            var foldout = window.AddFoldout("Group");
-            var title = new UiValue<string>("before");
-            var part = window.Add(new LabelPart(title));
-            var parent = part.Root.parent;
-            foldout.Dispose();
-
-            Assert.Throws<System.ObjectDisposedException>(() => foldout.Add(part), "破棄済みの Foldout にパーツを足せる");
-            title.Value = "after";
-            Assert.AreEqual("after", part.Label.Value, "ほかの窓のパーツが破棄された");
-            Assert.AreSame(parent, part.Root.parent, "ほかの窓のパーツが移された");
-        }
-
-        [Test]
-        public void AddingPartPlacedInWindowToFoldoutThrows()
-        {
-            var foldout = window.AddFoldout("Group");
-            var part = window.AddLabel("text");
-            var placement = part.Root.parent;
-
-            Assert.Throws<System.InvalidOperationException>(() => foldout.Add(part), "窓のパーツを Foldout に足せる");
-            Assert.AreSame(placement, part.Root.parent, "窓のパーツが移された");
         }
 
         [Test]

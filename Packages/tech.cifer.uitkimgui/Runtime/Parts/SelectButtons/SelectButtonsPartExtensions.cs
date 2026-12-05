@@ -7,7 +7,7 @@ namespace UitkImgui
         public static SelectButtonsPart AddSelectButtons(
             this IPartContainer container, Bindable<string> label, Bindable<IReadOnlyList<string>> names, int initialIndex = 0)
         {
-            return container.Add(new SelectButtonsPart(label, names, initialIndex));
+            return container.Place(new SelectButtonsPart(label, names, initialIndex));
         }
     }
 }

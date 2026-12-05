@@ -4,7 +4,7 @@ namespace UitkImgui
     {
         public static IntFieldPart AddIntField(this IPartContainer container, Bindable<string> label, int initialValue = 0)
         {
-            return container.Add(new IntFieldPart(label, initialValue));
+            return container.Place(new IntFieldPart(label, initialValue));
         }
     }
 }

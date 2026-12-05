@@ -7,7 +7,7 @@ namespace UitkImgui
         public static IntRangeSliderPart AddIntRangeSlider(
             this IPartContainer container, Bindable<string> label, Bindable<int> min, Bindable<int> max, Vector2Int initialValue)
         {
-            return container.Add(new IntRangeSliderPart(label, min, max, initialValue));
+            return container.Place(new IntRangeSliderPart(label, min, max, initialValue));
         }
     }
 }

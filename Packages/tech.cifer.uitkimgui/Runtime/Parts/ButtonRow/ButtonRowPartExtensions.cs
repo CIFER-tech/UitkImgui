@@ -8,7 +8,7 @@ namespace UitkImgui
     {
         public static ButtonRowPart AddButtonRow(this IPartContainer container, Bindable<IReadOnlyList<string>> names)
         {
-            return container.Add(new ButtonRowPart(names));
+            return container.Place(new ButtonRowPart(names));
         }
 
         /// <summary>次に押されるまで待ち、押した番号を返す。押される前にパーツが破棄されたときも、キャンセルになる。</summary>

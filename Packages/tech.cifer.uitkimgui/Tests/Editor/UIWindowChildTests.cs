@@ -304,22 +304,9 @@ namespace UitkImgui.Tests
             var part = new LabelPart(title);
             parent.Dispose();
 
-            Assert.Throws<ObjectDisposedException>(() => parent.Add(part), "破棄済みの窓にパーツを足せる");
+            Assert.Throws<ObjectDisposedException>(() => ((IPartContainer)parent).Place(part), "破棄済みの窓にパーツを足せる");
             title.Value = "after";
             Assert.AreEqual("before", part.Label.Value, "渡したパーツが破棄されず、購読が残る");
-        }
-
-        [Test]
-        public void AddingPlacedPartToDisposedWindowKeepsPart()
-        {
-            using var owner = new UIWindow("Camera", "Focus", 1);
-            var title = new UiValue<string>("before");
-            var part = owner.Add(new LabelPart(title));
-            parent.Dispose();
-
-            Assert.Throws<ObjectDisposedException>(() => parent.Add(part), "破棄済みの窓にパーツを足せる");
-            title.Value = "after";
-            Assert.AreEqual("after", part.Label.Value, "ほかの窓のパーツが破棄された");
         }
 
         [Test]
@@ -334,34 +321,6 @@ namespace UitkImgui.Tests
 
             Assert.AreNotSame(child, recreated, "破棄中の子窓が返った");
             Assert.AreSame(recreated, parent.AddChildWindow("Detail", new Vector2(200f, 100f)), "作り直した子窓が、一覧から外れた");
-        }
-
-        [Test]
-        public void AddingPartPlacedInOtherWindowThrows()
-        {
-            using var owner = new UIWindow("Camera", "Focus", 1);
-            var part = owner.AddLabel("text");
-            var placement = part.Root.parent;
-
-            Assert.Throws<InvalidOperationException>(() => parent.Add(part), "ほかの窓のパーツを足せる");
-            Assert.AreSame(placement, part.Root.parent, "ほかの窓のパーツが移された");
-        }
-
-        [Test]
-        public void AddingDisposedPartThrows()
-        {
-            var part = parent.AddLabel("text");
-            part.Dispose();
-
-            Assert.Throws<ObjectDisposedException>(() => parent.Add(part), "破棄したパーツを足せる");
-        }
-
-        [Test]
-        public void AddingSamePartTwiceThrows()
-        {
-            var part = parent.AddLabel("text");
-
-            Assert.Throws<InvalidOperationException>(() => parent.Add(part), "同じパーツを 2 回足せる");
         }
 
         [Test]

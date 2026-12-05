@@ -7,7 +7,7 @@ namespace UitkImgui
         public static DropdownPart AddDropdown(
             this IPartContainer container, Bindable<string> label, Bindable<IReadOnlyList<string>> options, int initialIndex = 0)
         {
-            return container.Add(new DropdownPart(label, options, initialIndex));
+            return container.Place(new DropdownPart(label, options, initialIndex));
         }
     }
 }

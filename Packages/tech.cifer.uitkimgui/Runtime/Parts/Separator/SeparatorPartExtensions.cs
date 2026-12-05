@@ -4,7 +4,7 @@ namespace UitkImgui
     {
         public static SeparatorPart AddSeparator(this IPartContainer container)
         {
-            return container.Add(new SeparatorPart());
+            return container.Place(new SeparatorPart());
         }
     }
 }

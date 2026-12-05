@@ -11,7 +11,7 @@ namespace UitkImgui
 
         public static LogPart AddLog(this IPartContainer container, Bindable<int> maxLines)
         {
-            return container.Add(new LogPart(maxLines));
+            return container.Place(new LogPart(maxLines));
         }
     }
 }

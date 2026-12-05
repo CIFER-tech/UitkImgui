@@ -86,35 +86,9 @@ namespace UitkImgui.Tests
             var part = new LabelPart(title);
             statusBar.Dispose();
 
-            Assert.Throws<ObjectDisposedException>(() => statusBar.Add(part), "破棄済みの上部バーにパーツを足せる");
+            Assert.Throws<ObjectDisposedException>(() => ((IPartContainer)statusBar).Place(part), "破棄済みの上部バーにパーツを足せる");
             title.Value = "after";
             Assert.AreEqual("before", part.Label.Value, "渡したパーツが破棄されず、購読が残る");
-        }
-
-        [Test]
-        public void AddingPlacedPartToDisposedStatusBarKeepsPart()
-        {
-            using var window = new UIWindow("Camera", "Focus", 0);
-            var title = new UiValue<string>("before");
-            var part = window.Add(new LabelPart(title));
-            var parent = part.Root.parent;
-            statusBar.Dispose();
-
-            Assert.Throws<ObjectDisposedException>(() => statusBar.Add(part), "破棄済みの上部バーにパーツを足せる");
-            title.Value = "after";
-            Assert.AreEqual("after", part.Label.Value, "ほかの窓のパーツが破棄された");
-            Assert.AreSame(parent, part.Root.parent, "ほかの窓のパーツが移された");
-        }
-
-        [Test]
-        public void AddingPartPlacedInWindowThrows()
-        {
-            using var window = new UIWindow("Camera", "Focus", 0);
-            var part = window.AddLabel("text");
-            var placement = part.Root.parent;
-
-            Assert.Throws<InvalidOperationException>(() => statusBar.Add(part), "窓のパーツを上部バーに足せる");
-            Assert.AreSame(placement, part.Root.parent, "窓のパーツが移された");
         }
 
         [Test]

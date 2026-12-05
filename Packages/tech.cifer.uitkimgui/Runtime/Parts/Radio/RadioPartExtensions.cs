@@ -10,7 +10,7 @@ namespace UitkImgui
             Bindable<IReadOnlyList<string>> names,
             int initialIndex = 0)
         {
-            return container.Add(new RadioPart(label, names, initialIndex));
+            return container.Place(new RadioPart(label, names, initialIndex));
         }
     }
 }

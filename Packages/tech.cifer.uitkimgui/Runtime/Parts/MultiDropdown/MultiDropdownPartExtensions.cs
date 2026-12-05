@@ -7,7 +7,7 @@ namespace UitkImgui
         public static MultiDropdownPart AddMultiDropdown(
             this IPartContainer container, Bindable<string> label, Bindable<IReadOnlyList<string>> options)
         {
-            return container.Add(new MultiDropdownPart(label, options));
+            return container.Place(new MultiDropdownPart(label, options));
         }
     }
 }

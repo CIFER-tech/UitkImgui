@@ -4,7 +4,7 @@ namespace UitkImgui
     {
         public static FoldoutPart AddFoldout(this IPartContainer container, Bindable<string> label, bool isExpanded = true)
         {
-            return container.Add(new FoldoutPart(label, isExpanded));
+            return container.Place(new FoldoutPart(label, isExpanded));
         }
     }
 }

@@ -17,7 +17,7 @@ namespace UitkImgui
             Bindable<string> labelY,
             Bindable<string> labelZ)
         {
-            return container.Add(new Vector3Part(label, initialValue, labelX, labelY, labelZ));
+            return container.Place(new Vector3Part(label, initialValue, labelX, labelY, labelZ));
         }
     }
 }

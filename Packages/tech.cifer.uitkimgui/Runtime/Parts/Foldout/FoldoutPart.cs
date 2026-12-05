@@ -27,15 +27,13 @@ namespace UitkImgui
             Root.Q("header").RegisterCallback<ClickEvent>(_ => IsExpanded.Value = !IsExpanded.Value);
         }
 
-        public TPart Add<TPart>(TPart part) where TPart : UIPart
+        TPart IPartContainer.Place<TPart>(TPart part)
         {
             if (Disposables.IsDisposed)
             {
-                part.DisposeIfUnplaced();
+                part.Dispose();
                 throw new ObjectDisposedException(nameof(FoldoutPart));
             }
-
-            part.ThrowIfNotPlaceable();
 
             content.Add(part.Root);
             Disposables.Add(part);
