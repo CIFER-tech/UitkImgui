@@ -118,7 +118,7 @@ namespace UitkImgui
             NotifyBoundsChanged();
         }
 
-        // 窓を作った直後、保存した状態を戻す前に呼ぶ。保存した状態があれば、あとから SetBounds と IsVisible で上書きされる
+        // 窓を作った直後、保存した状態を戻す前に呼ぶ。保存した位置と大きさ、開閉があれば、あとから上書きされる
         internal void SetDefaults(Vector2 defaultSize, bool isVisible)
         {
             size = Vector2.Max(defaultSize, new Vector2(MinWidth, MinHeight));
