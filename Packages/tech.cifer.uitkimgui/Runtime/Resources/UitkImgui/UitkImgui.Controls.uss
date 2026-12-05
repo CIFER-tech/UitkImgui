@@ -439,7 +439,7 @@
     color: var(--uitkimgui-text);
 }
 
-.uitkimgui-start-stop__icon--record {
+.uitkimgui-record__icon--idle {
     color: var(--uitkimgui-record);
 }
 

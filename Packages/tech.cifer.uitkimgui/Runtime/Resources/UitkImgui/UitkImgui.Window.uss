@@ -204,12 +204,12 @@
 }
 
 /* 2 行分: 行の高さ 18px の 2 つと、行の間の 2px */
-.uitkimgui-surface .unity-button.uitkimgui-start-stop__button {
+.uitkimgui-surface .unity-button.uitkimgui-record__button {
     height: 38px;
 }
 
 /* 図形はアイコンの欄の大きさに比例するので、欄を縮めて、ボタンの高さに対して大きくなりすぎないようにする */
-.uitkimgui-window .uitkimgui-start-stop__button .uitkimgui-icon {
+.uitkimgui-window .uitkimgui-record__button .uitkimgui-icon {
     margin: 4px 0;
 }
 

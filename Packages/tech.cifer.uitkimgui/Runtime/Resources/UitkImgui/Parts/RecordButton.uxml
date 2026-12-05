@@ -1,0 +1,5 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:VisualElement name="part" class="uitkimgui-part uitkimgui-record">
+        <ui:Button name="button" class="uitkimgui-part__button uitkimgui-record__button" />
+    </ui:VisualElement>
+</ui:UXML>

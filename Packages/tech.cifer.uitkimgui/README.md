@@ -78,7 +78,7 @@ UI.MouseWheelScrollSize.Value = 30f;
 
 | ジャンル | パーツ |
 |---|---|
-| 基本 | Button、StartStopButton、Label、Toggle、Slider、IntSlider、Dropdown、TextField |
+| 基本 | Button、RecordButton、Label、Toggle、Slider、IntSlider、Dropdown、TextField |
 | マルチ・選択 | ButtonRow、SelectButtons、MultiSelectButtons、MultiToggle、Radio、MultiDropdown |
 | 区切り・見出し | Separator、Header、Space、Foldout |
 | 数値入力 | IntField、FloatField、Vector2、Vector3、Vector4、Color、RangeSlider、AnimationCurve |
@@ -95,7 +95,7 @@ UI.MouseWheelScrollSize.Value = 30f;
 - `AnimationClip` のカーブとキーは、ランタイムでは読めないため、パーツにしていない。
 - AnimationCurve は、プレビューを押すと編集パネルが開く (キーが 2 つ未満のカーブは、開かない)。キーはドラッグで動かし、空いた所のダブルクリックで足し、キーのダブルクリックで消す。選んだキーのタンジェントは、ハンドルで動かす (左右は連動し、Alt を押している間は片側だけ)。編集のたびに、複製した `AnimationCurve` が `Value` に入る。表示範囲は、パネルを開いたときだけカーブに合わせる。キーは、いま表示している範囲の外へはドラッグで動かせないので、外へ動かすときは、先に縮小するか、time と value の欄に入力する。そのあとは、ホイールで拡大縮小、中クリックのドラッグで移動する (割り当ては「入力の割り当て」を参照)。
 - `await button.OnClickAsync(token)` で、ボタンが押されるまで待てる (`Awaitable`)。押される前にボタンが破棄されたときは、キャンセルになる。
-- StartStopButton は、開始と停止に使うアイコンのボタン。停止中は赤い丸、`IsActive` が true のあいだは四角になる。窓の中では幅いっぱいで 2 行分の高さ、上部バーでは 1 行の正方形になる。押すと `Clicked` が出るだけで、`IsActive` は利用側が入れる。Button と同じく、`await startStop.OnClickAsync(token)` で押されるまで待てる。見出しは持たないので、`Label` は表示されない。
+- RecordButton は、録画の開始と停止に使うアイコンのボタン。停止中は赤い丸、`IsRecording` が true のあいだは四角になる。窓の中では幅いっぱいで 2 行分の高さ、上部バーでは 1 行の正方形になる。押すと `Clicked` が出るだけで、`IsRecording` は利用側が入れる。Button と同じく、`await record.OnClickAsync(token)` で押されるまで待てる。見出しは持たないので、`Label` は表示されない。
 - Transport は、先頭へ戻る・コマ送り・再生と一時停止・シークバー・タイムコード (`hh:mm:ss:ff`)・速度・ループを 1 つにしたパーツ。`Value` が現在時刻 (秒)。時刻を進めるのは利用側で、部品は進めない。`Speed` と `IsLooping` も、部品は値を持つだけで、速度やループを適用するのは利用側。UI の操作で時刻が変わったときだけ `Seeked` が出るので、毎フレーム `Value` へ書き込んでも、自分の書き込みと区別できる。コマ送りの 1 フレームは `1 / FrameRate` 秒。
 
 ```csharp
@@ -221,7 +221,7 @@ exposure.Value.AsObservable().Subscribe(value => Apply(value)).AddTo(this);
 | `UiValue<T>` | `AsObservable()`、`ToReactiveProperty()` (双方向に同期する) |
 | `IReadOnlyUiValue<T>` | `AsObservable()` |
 | `ReadOnlyReactiveProperty<T>` から `Bindable<T>` | `ToBindable()` |
-| `ButtonPart.Clicked`、`StartStopButtonPart.Clicked`、`ButtonRowPart.Clicked` | `OnClickAsObservable()` |
+| `ButtonPart.Clicked`、`RecordButtonPart.Clicked`、`ButtonRowPart.Clicked` | `OnClickAsObservable()` |
 | `TransportPart.Seeked` | `OnSeekAsObservable()` |
 
 これらの `Observable` は、パーツが破棄されても完了しない。

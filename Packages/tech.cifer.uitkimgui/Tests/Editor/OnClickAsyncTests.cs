@@ -38,9 +38,9 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void StartStopButtonCompletesOnNextClick()
+        public void RecordButtonCompletesOnNextClick()
         {
-            var button = window.AddStartStopButton();
+            var button = window.AddRecordButton();
             var awaiter = button.OnClickAsync().GetAwaiter();
             Assert.IsFalse(awaiter.IsCompleted, "押す前に終わった");
 
@@ -51,9 +51,9 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void DisposingStartStopButtonCancels()
+        public void DisposingRecordButtonCancels()
         {
-            var button = window.AddStartStopButton();
+            var button = window.AddRecordButton();
             var awaiter = button.OnClickAsync().GetAwaiter();
 
             button.Dispose();

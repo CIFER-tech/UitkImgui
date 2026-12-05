@@ -5,14 +5,14 @@ using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
-    public sealed class StartStopButtonPart : UIPart
+    public sealed class RecordButtonPart : UIPart
     {
-        private const string RecordIconClass = "uitkimgui-start-stop__icon--record";
+        private const string IdleIconClass = "uitkimgui-record__icon--idle";
 
         private readonly EventListeners<Action> clickedListeners = new();
 
         // 開始や停止は失敗することがあるので、押しても部品は変えず、利用側が結果を入れる
-        public UiValue<bool> IsActive { get; } = new(false);
+        public UiValue<bool> IsRecording { get; } = new(false);
 
         public event Action Clicked
         {
@@ -20,18 +20,18 @@ namespace UitkImgui
             remove => clickedListeners.Remove(value);
         }
 
-        internal StartStopButtonPart() : base("StartStopButton", string.Empty)
+        internal RecordButtonPart() : base("RecordButton", string.Empty)
         {
             var button = Root.Q<Button>("button");
             var icon = new ShapeIcon(ShapeIconKind.Record);
             button.Add(icon);
             button.clicked += Click;
 
-            Disposables.Add(IsActive);
-            Disposables.Add(IsActive.Subscribe(isActive =>
+            Disposables.Add(IsRecording);
+            Disposables.Add(IsRecording.Subscribe(isRecording =>
             {
-                icon.Kind = isActive ? ShapeIconKind.Stop : ShapeIconKind.Record;
-                icon.EnableInClassList(RecordIconClass, !isActive);
+                icon.Kind = isRecording ? ShapeIconKind.Stop : ShapeIconKind.Record;
+                icon.EnableInClassList(IdleIconClass, !isRecording);
             }));
             Disposables.Add(new DisposableAction(clickedListeners.Clear));
         }

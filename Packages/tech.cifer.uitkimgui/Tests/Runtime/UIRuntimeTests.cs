@@ -618,11 +618,11 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator StartStopButtonFillsWindowAndIsSquareInStatusBar()
+        public IEnumerator RecordButtonFillsWindowAndIsSquareInStatusBar()
         {
-            var windowPart = UI.AddWindow("StartStop", "Window").AddStartStopButton();
-            var barPart = UI.StatusBar.AddStartStopButton();
-            barPart.IsActive.Value = true;
+            var windowPart = UI.AddWindow("Record", "Window").AddRecordButton();
+            var barPart = UI.StatusBar.AddRecordButton();
+            barPart.IsRecording.Value = true;
             yield return null;
             yield return null;
 
@@ -635,13 +635,13 @@ namespace UitkImgui.Tests
             var recordColor = windowPart.Root.Q<ShapeIcon>().resolvedStyle.color;
             var stopColor = barPart.Root.Q<ShapeIcon>().resolvedStyle.color;
             Assert.Greater(recordColor.r, recordColor.g * 2f, "停止中の丸が赤くない");
-            Assert.Less(stopColor.r, stopColor.g * 2f, "動作中の四角が赤い");
+            Assert.Less(stopColor.r, stopColor.g * 2f, "録画中の四角が赤い");
         }
 
         [UnityTest]
-        public IEnumerator StartStopButtonKeepsSizeInOverflowingStatusBar()
+        public IEnumerator RecordButtonKeepsSizeInOverflowingStatusBar()
         {
-            var part = UI.StatusBar.AddStartStopButton();
+            var part = UI.StatusBar.AddRecordButton();
             for (var index = 0; index < 40; index++)
             {
                 UI.StatusBar.AddLabel(new string('W', 40));
@@ -655,10 +655,10 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator StartStopButtonClickDoesNotChangeIsActive()
+        public IEnumerator RecordButtonClickDoesNotChangeIsRecording()
         {
-            var window = UI.AddWindow("StartStop", "Window");
-            var part = window.AddStartStopButton();
+            var window = UI.AddWindow("Record", "Window");
+            var part = window.AddRecordButton();
             var clickCount = 0;
             part.Clicked += () => clickCount++;
             yield return null;
@@ -671,7 +671,7 @@ namespace UitkImgui.Tests
             }
 
             Assert.AreEqual(1, clickCount, "押下が通知されない");
-            Assert.IsFalse(part.IsActive.Value, "押しただけで動作中になった");
+            Assert.IsFalse(part.IsRecording.Value, "押しただけで録画中になった");
         }
 
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice

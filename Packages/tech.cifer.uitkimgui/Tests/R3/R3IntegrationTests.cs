@@ -120,9 +120,9 @@ namespace UitkImguiR3Tests
         }
 
         [Test]
-        public void StartStopButtonOnClickAsObservable()
+        public void RecordButtonOnClickAsObservable()
         {
-            var button = window.AddStartStopButton();
+            var button = window.AddRecordButton();
             var clickCount = 0;
             var subscription = button.OnClickAsObservable().Subscribe(_ => clickCount++);
 

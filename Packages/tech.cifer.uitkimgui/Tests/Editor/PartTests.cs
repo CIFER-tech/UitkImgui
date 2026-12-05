@@ -193,35 +193,35 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void StartStopButtonShowsRecordIconWhenInactive()
+        public void RecordButtonShowsRecordIconWhenIdle()
         {
-            var part = window.AddStartStopButton();
+            var part = window.AddRecordButton();
 
             var icon = part.Root.Q<ShapeIcon>();
 
             Assert.AreEqual(ShapeIconKind.Record, icon.Kind, "停止中のアイコンが丸でない");
-            Assert.IsTrue(icon.ClassListContains("uitkimgui-start-stop__icon--record"), "停止中の丸が赤くならない");
+            Assert.IsTrue(icon.ClassListContains("uitkimgui-record__icon--idle"), "停止中の丸が赤くならない");
         }
 
         [Test]
-        public void StartStopButtonShowsStopIconWhenActive()
+        public void RecordButtonShowsStopIconWhenRecording()
         {
-            var part = window.AddStartStopButton();
+            var part = window.AddRecordButton();
 
-            part.IsActive.Value = true;
+            part.IsRecording.Value = true;
 
             var icon = part.Root.Q<ShapeIcon>();
-            Assert.AreEqual(ShapeIconKind.Stop, icon.Kind, "動作中のアイコンが四角でない");
-            Assert.IsFalse(icon.ClassListContains("uitkimgui-start-stop__icon--record"), "動作中の四角が赤いまま");
+            Assert.AreEqual(ShapeIconKind.Stop, icon.Kind, "録画中のアイコンが四角でない");
+            Assert.IsFalse(icon.ClassListContains("uitkimgui-record__icon--idle"), "録画中の四角が赤いまま");
         }
 
         [Test]
-        public void StartStopButtonReturnsToRecordIcon()
+        public void RecordButtonReturnsToRecordIcon()
         {
-            var part = window.AddStartStopButton();
-            part.IsActive.Value = true;
+            var part = window.AddRecordButton();
+            part.IsRecording.Value = true;
 
-            part.IsActive.Value = false;
+            part.IsRecording.Value = false;
 
             Assert.AreEqual(ShapeIconKind.Record, part.Root.Q<ShapeIcon>().Kind, "停止に戻しても、丸に戻らない");
         }
