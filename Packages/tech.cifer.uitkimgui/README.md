@@ -88,6 +88,7 @@ UI.MouseWheelScrollSize.Value = 30f;
 - `Value` は書き込みも購読もできる。Dropdown なら選んだ番号。
 - `Current` はいま表示している文字列。読み取り専用。Dropdown なら選んだ項目の名前で、選択肢を入れ替えても追従する。
 - Dropdown は、`Select("B")` で名前を指定して選べる (その名前がなければ何もしない)。選択肢の入れ替えと選択を一度で行うには、`ReplaceOptions(options, selectedIndex)` を使う。
+- MultiDropdown は、`Select("A", "C")` で選択を指定した名前だけにする (ない名前は無視し、引数がなければ全部外す)。入れ替えは `ReplaceOptions(options, selectedIndices)`。
 - Add 系の引数は、固定値でも `UiValue<T>` でも渡せる (`Bindable<T>`)。
 - Vector2、Vector3、Vector4 は、軸のラベル (X、Y、Z、W) を、`AddVector3(label, value, "Width", "Height", "Depth")` のように渡して変えられる。`AxisLabels` で、後からも変えられる。
 - Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。

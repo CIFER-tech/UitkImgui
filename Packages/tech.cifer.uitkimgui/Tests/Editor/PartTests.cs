@@ -252,6 +252,94 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdownSelectReplacesSelection()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B", "C" });
+            dropdown.Select("B");
+
+            dropdown.Select("C", "A");
+
+            CollectionAssert.AreEqual(new[] { 0, 2 }, dropdown.Value.Value, "選択が、指定した名前だけにならない");
+            CollectionAssert.AreEqual(new[] { "A", "C" }, dropdown.Current.Value, "名前が選択肢の順にならない");
+        }
+
+        [Test]
+        public void MultiDropdownSelectIgnoresUnknownNames()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+
+            dropdown.Select("B", "Z");
+
+            CollectionAssert.AreEqual(new[] { 1 }, dropdown.Value.Value, "選択肢にない名前があると、ある名前が選ばれない");
+        }
+
+        [Test]
+        public void MultiDropdownSelectSameSelectionDoesNotNotify()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            dropdown.Select("A", "B");
+            var changeCount = 0;
+            dropdown.Value.Changed += _ => changeCount++;
+
+            dropdown.Select("B", "A");
+
+            Assert.AreEqual(0, changeCount, "同じ選択が通知された");
+        }
+
+        [Test]
+        public void MultiDropdownReplaceOptionsNotifiesOnlyFinalSelection()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            dropdown.Select("A", "B");
+            var values = new List<IReadOnlyList<int>>();
+            var names = new List<IReadOnlyList<string>>();
+            dropdown.Value.Changed += values.Add;
+            dropdown.Current.Changed += names.Add;
+
+            dropdown.ReplaceOptions(new[] { "C", "D", "E" }, new[] { 2 });
+
+            Assert.AreEqual(1, values.Count, "途中の選択が通知された");
+            CollectionAssert.AreEqual(new[] { 2 }, values[0]);
+            // Current は整形のたびに別のリストになるので、同じ中身が続けて通知される
+            Assert.IsNotEmpty(names, "名前が通知されない");
+            foreach (var notifiedNames in names)
+            {
+                CollectionAssert.AreEqual(new[] { "E" }, notifiedNames, "途中の名前が通知された");
+            }
+        }
+
+        [Test]
+        public void MultiDropdownReplaceOptionsWithSameListSelectsIndices()
+        {
+            var options = new[] { "A", "B" };
+            var dropdown = window.AddMultiDropdown("Mode", options);
+
+            dropdown.ReplaceOptions(options, new[] { 1, 5 });
+
+            CollectionAssert.AreEqual(new[] { 1 }, dropdown.Value.Value, "指定した番号が反映されないか、範囲の外の番号が残る");
+        }
+
+        [Test]
+        public void MultiDropdownOptionChangeInsideReplaceNotificationKeepsSelection()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            var isHandled = false;
+            dropdown.Value.Changed += _ =>
+            {
+                if (!isHandled)
+                {
+                    isHandled = true;
+                    dropdown.Value.Value = new[] { 0 };
+                    dropdown.Options.Value = new[] { "F", "G", "H" };
+                }
+            };
+
+            dropdown.ReplaceOptions(new[] { "C", "D", "E" }, new[] { 2 });
+
+            CollectionAssert.AreEqual(new[] { 0 }, dropdown.Value.Value, "購読者の選択が、ReplaceOptions の番号で上書きされた");
+        }
+
+        [Test]
         public void MultiDropdownListMovesUnderWindowWhenOpenedAndBackWhenClosed()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
