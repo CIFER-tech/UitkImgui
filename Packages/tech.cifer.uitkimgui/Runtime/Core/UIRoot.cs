@@ -274,6 +274,12 @@ namespace UitkImgui
         // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く。保存した状態は、あとの Attach が戻す
         internal UIWindow CreateWindow(UIGenre genre, string windowName, Vector2? defaultSize, bool isVisible, sbyte order)
         {
+            // 破棄の途中でも、まだ破棄していないジャンルからは呼べる。作っても直後に破棄されるので、AddGenre と同じく断る
+            if (isDestroying)
+            {
+                throw new ObjectDisposedException(nameof(UIRoot));
+            }
+
             var key = UIWindow.MakeKey(genre.Name, windowName);
             if (!cascadeIndexesByKey.TryGetValue(key, out var cascadeIndex))
             {
