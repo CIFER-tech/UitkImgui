@@ -11,6 +11,8 @@ namespace UitkImgui
 
         internal VisualElement Root { get; }
 
+        internal bool IsPlaced => Root.parent != null;
+
         private protected DisposableBag Disposables { get; } = new();
 
         private protected UIPart(string uxmlName, Bindable<string> label)
@@ -40,7 +42,7 @@ namespace UitkImgui
         // どこかに置かれたパーツは、置き場所の持ち物なので、残す
         internal void DisposeIfUnplaced()
         {
-            if (Root.parent == null)
+            if (!IsPlaced)
             {
                 Dispose();
             }

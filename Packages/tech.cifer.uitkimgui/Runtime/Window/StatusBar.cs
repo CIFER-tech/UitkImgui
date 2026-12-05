@@ -49,6 +49,12 @@ namespace UitkImgui
                 throw new ObjectDisposedException(nameof(StatusBar));
             }
 
+            // 元の置き場所の一覧に残ったまま移すと、元の置き場所を破棄したとき、移したパーツも破棄される
+            if (part.IsPlaced)
+            {
+                throw new InvalidOperationException("パーツは、すでに置かれている");
+            }
+
             Root.Add(part.Root);
             parts.Add(part);
             return part;
