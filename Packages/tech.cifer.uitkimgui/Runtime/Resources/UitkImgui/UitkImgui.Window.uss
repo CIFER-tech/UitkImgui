@@ -193,7 +193,8 @@
     flex-basis: 0;
 }
 
-.uitkimgui-start-stop__status {
+/* Controls.uss の `.uitkimgui-surface .unity-label { margin: 0 }` に勝つため、クラスを重ねる */
+.uitkimgui-surface .unity-label.uitkimgui-start-stop__status {
     margin-left: 4px;
 }
 

@@ -535,6 +535,23 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator StartStopButtonKeepsSpacingAndStatusBarWidth()
+        {
+            var windowPart = UI.AddWindow("StartStop", "Window").AddStartStopButton();
+            var barPart = UI.StatusBar.AddStartStopButton();
+            yield return null;
+            yield return null;
+            var stoppedWidth = barPart.Root.layout.width;
+
+            barPart.IsActive.Value = true;
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(4f, windowPart.Root.Q<Label>("status").resolvedStyle.marginLeft, "状態の文字の左の余白がない");
+            Assert.AreEqual(stoppedWidth, barPart.Root.layout.width, "上部バーで、開始と停止を切り替えると幅が変わる");
+        }
+
+        [UnityTest]
         public IEnumerator StartStopButtonClickDoesNotChangeIsActive()
         {
             var window = UI.AddWindow("StartStop", "Window");

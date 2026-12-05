@@ -48,6 +48,15 @@
     min-width: 50px;
 }
 
+/* 開始と停止で文字の幅が変わっても右の要素が動かないよう、既定の文字が収まる幅にする */
+.uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-start-stop__button {
+    min-width: 52px;
+}
+
+.uitkimgui-status-bar .uitkimgui-start-stop__status {
+    min-width: 60px;
+}
+
 /* 帯の要素は内容の幅で並べるので、窓の見出しの幅 (割合と最小幅) を打ち消す */
 .uitkimgui-status-bar .uitkimgui-part .uitkimgui-part__label {
     width: auto;
