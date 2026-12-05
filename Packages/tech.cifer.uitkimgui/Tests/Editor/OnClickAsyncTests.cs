@@ -83,8 +83,7 @@ namespace UitkImgui.Tests
 
             Assert.IsTrue(isCancelReturned, "取り消し元のスレッドが、メインスレッドを待っている");
             button.Click();
-            Assert.IsTrue(awaiter.IsCompleted, "押しても終わらない");
-            awaiter.GetResult();
+            Assert.Catch<OperationCanceledException>(() => awaiter.GetResult(), "取り消したあとの押下が、成功になる");
         }
 
         [Test]

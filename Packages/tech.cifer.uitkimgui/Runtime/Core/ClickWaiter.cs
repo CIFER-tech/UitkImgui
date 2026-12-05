@@ -46,6 +46,12 @@ namespace UitkImgui
 
         internal void Complete(TResult result)
         {
+            // 別のスレッドからの取り消しは Post で届くので、その前に押されることがある
+            if (cancellationToken.IsCancellationRequested)
+            {
+                Dispose();
+                return;
+            }
             if (Finish())
             {
                 completion.SetResult(result);
