@@ -285,7 +285,7 @@ namespace UitkImgui.Tests
             AssertHasWidth(image.Root.Q("input"), "Image");
             AssertHasWidth(range.Root.Q(className: "unity-min-max-slider__tracker"), "RangeSlider のバー");
             AssertHasWidth(color.Root.Q("r"), "Color の欄");
-            AssertHasWidth(transport.Root.Q("seek").Q(className: "unity-base-slider__tracker"), "Transport のシークバ");
+            AssertHasWidth(transport.Root.Q("seek").Q(className: "unity-base-slider__tracker"), "Transport のシークバー");
             AssertHasWidth(vector.Root.Q(className: "unity-composite-field__field"), "Vector3 の欄");
         }
 
@@ -387,7 +387,7 @@ namespace UitkImgui.Tests
 
             var frame = transport.Root.Q("seek").Q(className: "unity-base-slider__input").worldBound;
             var tracker = transport.Root.Q("seek").Q(className: "unity-base-slider__tracker").worldBound;
-            Assert.AreEqual(tracker.xMin - frame.xMin, frame.xMax - tracker.xMax, 0.5f, "シークバの線の左右の余白が違う");
+            Assert.AreEqual(tracker.xMin - frame.xMin, frame.xMax - tracker.xMax, 0.5f, "シークバーの線の左右の余白が違う");
         }
 
         [UnityTest]
@@ -534,6 +534,22 @@ namespace UitkImgui.Tests
         private static void AssertHasWidth(VisualElement element, string name)
         {
             Assert.Greater(element.layout.width, 8f, name + " の幅がつぶれている");
+        }
+
+        [UnityTest]
+        public IEnumerator LongPartLabelIsElidedInOneLine()
+        {
+            var window = UI.AddWindow("Label", "Window");
+            var shortToggle = window.AddToggle("Auto");
+            var longToggle = window.AddToggle("とても長いとても長いとても長いラベルの文字列");
+            yield return null;
+            yield return null;
+
+            var shortLabel = shortToggle.Root.Q<Label>("label");
+            var longLabel = longToggle.Root.Q<Label>("label");
+            Assert.IsTrue(longLabel.isElided, "長いラベルが省略されない");
+            Assert.IsFalse(shortLabel.isElided, "短いラベルまで省略された");
+            Assert.AreEqual(shortToggle.Root.layout.height, longToggle.Root.layout.height, "長いラベルで行が高くなる");
         }
 
         [UnityTest]

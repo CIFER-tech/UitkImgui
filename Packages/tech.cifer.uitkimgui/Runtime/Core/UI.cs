@@ -1,4 +1,3 @@
-using R3;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -22,10 +21,10 @@ namespace UitkImgui
         public static StatusBar StatusBar => GetRoot().StatusBar;
 
         // UIRoot を作る前に設定した値を、作ったときに反映するため、UIRoot とは別に持つ
-        public static ReactiveProperty<bool> IsVisible { get; } = new(true);
+        public static UiValue<bool> IsVisible { get; } = new(true);
 
         // 窓、ジャンルのボタンの列、Log のすべてに効く
-        public static ReactiveProperty<float> MouseWheelScrollSize { get; } = new(DefaultMouseWheelScrollSize);
+        public static UiValue<float> MouseWheelScrollSize { get; } = new(DefaultMouseWheelScrollSize);
 
         // 割り当てを Project Settings で変えられるよう、project-wide actions から引く。有効・無効は Input System に任せる。なければ null
         public static InputAction ToggleAction => FindAction(InputActionNames.ToggleVisibility);

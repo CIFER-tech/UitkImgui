@@ -1,4 +1,3 @@
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -8,7 +7,7 @@ namespace UitkImgui
         internal TogglePart(Bindable<string> label, bool initialValue) : base("Toggle", label, initialValue)
         {
             BindField(Root.Q<Toggle>("input"));
-            BindCurrent(Value.Select(isOn => isOn ? "ON" : "OFF"));
+            Disposables.Add(Value.Subscribe(isOn => SetCurrent(isOn ? "ON" : "OFF")));
         }
     }
 }
