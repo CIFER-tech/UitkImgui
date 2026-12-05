@@ -422,8 +422,12 @@
     flex-shrink: 0;
     width: var(--uitkimgui-row-height);
     height: var(--uitkimgui-row-height);
-    margin: 0 2px 0 0;
+    margin: 0;
     padding: 0;
+}
+
+.uitkimgui-surface .unity-button.uitkimgui-transport__button {
+    margin-right: 2px;
 }
 
 .uitkimgui-surface .unity-button.uitkimgui-transport__button:active,
