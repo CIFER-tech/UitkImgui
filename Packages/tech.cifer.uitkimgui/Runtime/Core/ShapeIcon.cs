@@ -4,14 +4,14 @@ using UnityEngine.UIElements;
 namespace UitkImgui
 {
     // フォントに字形があるか分からないので、記号は文字ではなく図形で描く
-    internal sealed class TransportIcon : VisualElement
+    internal sealed class ShapeIcon : VisualElement
     {
         private const float SizeRatio = 0.6f;
         private const float BarWidthRatio = 0.18f;
 
-        private TransportIconKind kind;
+        private ShapeIconKind kind;
 
-        internal TransportIconKind Kind
+        internal ShapeIconKind Kind
         {
             get => kind;
             set
@@ -25,11 +25,11 @@ namespace UitkImgui
             }
         }
 
-        internal TransportIcon(TransportIconKind initialKind)
+        internal ShapeIcon(ShapeIconKind initialKind)
         {
             kind = initialKind;
             pickingMode = PickingMode.Ignore;
-            AddToClassList("uitkimgui-transport__icon");
+            AddToClassList("uitkimgui-icon");
             generateVisualContent += Draw;
         }
 
@@ -50,26 +50,26 @@ namespace UitkImgui
 
             switch (kind)
             {
-                case TransportIconKind.Play:
+                case ShapeIconKind.Play:
                     FillTriangle(painter, left, top, size, size, true);
                     break;
-                case TransportIconKind.Pause:
+                case ShapeIconKind.Pause:
                     FillBar(painter, left, top, size * 0.3f, size);
                     FillBar(painter, left + size * 0.7f, top, size * 0.3f, size);
                     break;
-                case TransportIconKind.ToStart:
+                case ShapeIconKind.ToStart:
                     FillBar(painter, left, top, barWidth, size);
                     FillTriangle(painter, left + barWidth, top, size - barWidth, size, false);
                     break;
-                case TransportIconKind.StepBack:
+                case ShapeIconKind.StepBack:
                     FillTriangle(painter, left, top, size - barWidth, size, false);
                     FillBar(painter, left + size - barWidth, top, barWidth, size);
                     break;
-                case TransportIconKind.StepForward:
+                case ShapeIconKind.StepForward:
                     FillBar(painter, left, top, barWidth, size);
                     FillTriangle(painter, left + barWidth, top, size - barWidth, size, true);
                     break;
-                case TransportIconKind.Loop:
+                case ShapeIconKind.Loop:
                     StrokeLoop(painter, contentRect.center, size);
                     break;
             }

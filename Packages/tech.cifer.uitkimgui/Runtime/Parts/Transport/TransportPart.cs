@@ -133,22 +133,22 @@ namespace UitkImgui
 
         private void BindButtons()
         {
-            var playIcon = AddIcon("play", TransportIconKind.Play, () => IsPlaying.Value = !IsPlaying.Value);
-            Disposables.Add(IsPlaying.Subscribe(isPlaying => playIcon.Kind = isPlaying ? TransportIconKind.Pause : TransportIconKind.Play));
+            var playIcon = AddIcon("play", ShapeIconKind.Play, () => IsPlaying.Value = !IsPlaying.Value);
+            Disposables.Add(IsPlaying.Subscribe(isPlaying => playIcon.Kind = isPlaying ? ShapeIconKind.Pause : ShapeIconKind.Play));
 
-            AddIcon("toStart", TransportIconKind.ToStart, () => SeekTo(0f));
-            AddIcon("stepBack", TransportIconKind.StepBack, () => StepFrames(-1));
-            AddIcon("stepForward", TransportIconKind.StepForward, () => StepFrames(1));
+            AddIcon("toStart", ShapeIconKind.ToStart, () => SeekTo(0f));
+            AddIcon("stepBack", ShapeIconKind.StepBack, () => StepFrames(-1));
+            AddIcon("stepForward", ShapeIconKind.StepForward, () => StepFrames(1));
 
             var loopButton = Root.Q<Button>("loop");
-            AddIcon("loop", TransportIconKind.Loop, () => IsLooping.Value = !IsLooping.Value);
+            AddIcon("loop", ShapeIconKind.Loop, () => IsLooping.Value = !IsLooping.Value);
             Disposables.Add(IsLooping.Subscribe(isLooping => loopButton.EnableInClassList("uitkimgui-part__row-button--selected", isLooping)));
         }
 
-        private TransportIcon AddIcon(string buttonName, TransportIconKind kind, Action onClick)
+        private ShapeIcon AddIcon(string buttonName, ShapeIconKind kind, Action onClick)
         {
             var button = Root.Q<Button>(buttonName);
-            var icon = new TransportIcon(kind);
+            var icon = new ShapeIcon(kind);
             button.Add(icon);
             button.clicked += onClick;
             return icon;

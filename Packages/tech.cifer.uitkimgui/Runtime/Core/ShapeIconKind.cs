@@ -1,6 +1,6 @@
 namespace UitkImgui
 {
-    internal enum TransportIconKind
+    internal enum ShapeIconKind
     {
         Play,
         Pause,
