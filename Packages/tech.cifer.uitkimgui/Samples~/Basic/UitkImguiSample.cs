@@ -102,8 +102,8 @@ public sealed class UitkImguiSample : MonoBehaviour
         foldout.AddLabel("Inside");
         var statusLog = statusBar.AddLog(10);
         statusLog.Add("log");
-        var record = statusBar.AddRecordButton();
-        record.Clicked += () => record.IsRecording.Value = !record.IsRecording.Value;
+        var statusRecordButton = statusBar.AddRecordButton();
+        statusRecordButton.Clicked += () => statusRecordButton.IsRecording.Value = !statusRecordButton.IsRecording.Value;
 
         BuildStatusBarSelector(new (string Name, UIPart Part)[]
         {
@@ -137,7 +137,7 @@ public sealed class UitkImguiSample : MonoBehaviour
             ("Space", space),
             ("Foldout", foldout),
             ("Log", statusLog),
-            ("Record Button", record),
+            ("Record Button", statusRecordButton),
         });
     }
 
@@ -170,8 +170,8 @@ public sealed class UitkImguiSample : MonoBehaviour
         var reset = window.AddButton("Reset");
         reset.Clicked += () => exposure.Value.Value = 50f;
 
-        var recording = window.AddRecordButton();
-        recording.Clicked += () => recording.IsRecording.Value = !recording.IsRecording.Value;
+        var recordButton = window.AddRecordButton();
+        recordButton.Clicked += () => recordButton.IsRecording.Value = !recordButton.IsRecording.Value;
 
         window.AddToggle("Auto").Value
             .Subscribe(isOn => title.Value = isOn ? "Exposure (auto)" : "Exposure")
