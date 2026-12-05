@@ -183,6 +183,7 @@
 }
 
 .uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-start-stop__button {
+    flex-shrink: 0;
     width: var(--uitkimgui-row-height);
     height: var(--uitkimgui-row-height);
     margin: 0;
