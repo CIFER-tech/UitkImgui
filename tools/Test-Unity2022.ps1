@@ -1,6 +1,7 @@
 ﻿# 開発用プロジェクトは Unity 6 なので、Unity 2022.3 は一時プロジェクトを作って確かめる
 param(
     [string]$EditorVersion = "2022.3.62f3",
+    [string]$InputSystemVersion = "1.14.0",
     # Project Settings で EventSystem の自動追加を止めた構成
     [switch]$DisableAutoEventSystem
 )
@@ -30,7 +31,7 @@ $manifest = [ordered]@{
     dependencies = [ordered]@{
         "com.cysharp.r3" = "1.3.1"
         "org.nuget.r3" = "1.3.1"
-        "com.unity.inputsystem" = "1.14.0"
+        "com.unity.inputsystem" = $InputSystemVersion
         "com.unity.test-framework" = "1.1.33"
         "com.unity.ugui" = "1.0.0"
         "com.unity.modules.animation" = "1.0.0"

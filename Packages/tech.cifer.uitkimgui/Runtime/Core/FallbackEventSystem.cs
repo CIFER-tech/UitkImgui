@@ -39,8 +39,10 @@ namespace UitkImgui
             // 利用側のモジュールが現れて次の Update までに消えると、数は変わらないまま、共有している既定のアクションが破棄される
             if (ownModule != null && ownModule.enabled && ownModule.actionsAsset == null)
             {
-                // 割り当て直すだけではアクションが有効にならないので、入れ直す
+                // 割り当て直すだけではアクションが有効にならないので、入れ直す。
+                // Input System 1.14.1 以降は、入れ直すだけでは、破棄されたアクションを割り当て直さない
                 ownModule.enabled = false;
+                ownModule.AssignDefaultActions();
                 ownModule.enabled = true;
             }
             var isDisabledOneGone = !ReferenceEquals(disabledUserEventSystem, null)
@@ -125,6 +127,8 @@ namespace UitkImgui
             }
             foreach (var module in brokenModules)
             {
+                // Input System 1.14.1 以降は、無効にしても割り当てが残り、有効にするだけでは割り当て直さない
+                module.AssignDefaultActions();
                 module.enabled = true;
             }
         }
