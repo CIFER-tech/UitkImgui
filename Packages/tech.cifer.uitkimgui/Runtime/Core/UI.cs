@@ -93,7 +93,7 @@ namespace UitkImgui
             Object.DontDestroyOnLoad(rootObject);
             UIRoot newRoot;
 
-            // 失敗した状態で残すと、次の AddWindow がもう 1 つ作ってしまう
+            // 失敗した状態で残すと、次の AddGenre か StatusBar がもう 1 つ作ってしまう
             try
             {
                 // UIDocument は OnEnable で UI を組むので、panelSettings を入れてから有効にする
