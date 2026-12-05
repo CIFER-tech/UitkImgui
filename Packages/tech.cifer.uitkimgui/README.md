@@ -93,27 +93,37 @@ private TransportPart transport;
 private void Start()
 {
     transport = window.AddTransport((float)director.duration, 30f);
-    transport.Seeked += time =>
-    {
-        director.time = time;
-        director.Evaluate();
-    };
-    transport.IsPlaying.Changed += isPlaying =>
-    {
-        if (isPlaying)
-        {
-            director.Play();
-        }
-        else
-        {
-            director.Pause();
-        }
-    };
+    transport.Seeked += Seek;
+    transport.IsPlaying.Changed += SetPlaying;
 }
 
 private void Update()
 {
     transport.Value.Value = (float)director.time;
+}
+
+private void OnDestroy()
+{
+    transport.Seeked -= Seek;
+    transport.IsPlaying.Changed -= SetPlaying;
+}
+
+private void Seek(float time)
+{
+    director.time = time;
+    director.Evaluate();
+}
+
+private void SetPlaying(bool isPlaying)
+{
+    if (isPlaying)
+    {
+        director.Play();
+    }
+    else
+    {
+        director.Pause();
+    }
 }
 ```
 
