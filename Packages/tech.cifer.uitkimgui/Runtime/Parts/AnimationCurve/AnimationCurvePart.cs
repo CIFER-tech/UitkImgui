@@ -1,4 +1,3 @@
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -25,20 +24,21 @@ namespace UitkImgui
             editorOverlay = new AnchoredOverlay(Root.Q("editor"), canvas, Root) { CanStayOpenOnWheelInside = true };
             editor = new CurveEditor(
                 Root.Q("editor-canvas"), Root.Q<FloatField>("time"), Root.Q<FloatField>("value"), Value, editorOverlay);
-            Disposable.Create(editorOverlay.Close).AddTo(Disposables);
-            editor.AddTo(Disposables);
-            Value.Subscribe(_ => Refresh()).AddTo(Disposables);
+            Disposables.Add(new DisposableAction(editorOverlay.Close));
+            Disposables.Add(editor);
+            Disposables.Add(Value.Subscribe(_ => Refresh()));
 
-            // 開いた編集パネルは Root の外にあり、Visible と Interactable が掛かる対象から外れるので、閉じる
-            Visible.CombineLatest(Interactable, (isVisible, isInteractable) => isVisible && isInteractable)
-                .Subscribe(isAvailable =>
-                {
-                    if (!isAvailable)
-                    {
-                        editorOverlay.Close();
-                    }
-                })
-                .AddTo(Disposables);
+            // 開いた編集パネルは Root の外にあり、IsVisible と IsInteractable が掛かる対象から外れるので、閉じる
+            Disposables.Add(IsVisible.Subscribe(_ => CloseEditorIfUnavailable()));
+            Disposables.Add(IsInteractable.Subscribe(_ => CloseEditorIfUnavailable()));
+        }
+
+        private void CloseEditorIfUnavailable()
+        {
+            if (!IsVisible.Value || !IsInteractable.Value)
+            {
+                editorOverlay.Close();
+            }
         }
 
         // AnimationCurve を同じインスタンスのまま書き換えたときは、Value が通知されないので自分で呼ぶ

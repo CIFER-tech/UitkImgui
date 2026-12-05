@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using R3;
 
 namespace UitkImgui.Tests
 {
@@ -48,8 +47,8 @@ namespace UitkImgui.Tests
             source = 2;
             current.MarkStale();
 
-            Assert.AreEqual("v2", current.CurrentValue);
-            Assert.AreEqual("v2", current.CurrentValue);
+            Assert.AreEqual("v2", current.Value);
+            Assert.AreEqual("v2", current.Value);
             Assert.AreEqual(1, formatCount, "読むたびに整形している");
         }
 
@@ -98,7 +97,7 @@ namespace UitkImgui.Tests
             current.MarkStale();
             current.Set("manual");
 
-            Assert.AreEqual("manual", current.CurrentValue);
+            Assert.AreEqual("manual", current.Value);
             Assert.AreEqual(0, formatCount);
         }
     }

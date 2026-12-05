@@ -4,7 +4,6 @@
   "references": [
     "UitkImgui.Runtime",
     "UitkImgui.Editor",
-    "R3.Unity",
     "Unity.InputSystem",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
@@ -15,8 +14,7 @@
   "excludePlatforms": [],
   "overrideReferences": true,
   "precompiledReferences": [
-    "nunit.framework.dll",
-    "R3.dll"
+    "nunit.framework.dll"
   ],
   "autoReferenced": false,
   "defineConstraints": [

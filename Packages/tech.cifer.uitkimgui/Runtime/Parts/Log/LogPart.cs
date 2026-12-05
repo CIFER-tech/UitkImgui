@@ -1,5 +1,4 @@
 using System;
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -10,7 +9,7 @@ namespace UitkImgui
         private readonly ScrollView scroll;
         private bool isScrollPending;
 
-        public ReactiveProperty<int> MaxLines { get; }
+        public UiValue<int> MaxLines { get; }
 
         // 0 以下を指定されても、行が際限なく増えないよう 1 行は残す
         private int EffectiveMaxLines => Math.Max(MaxLines.Value, 1);
@@ -22,7 +21,7 @@ namespace UitkImgui
             // 行を足したあとのレイアウトで最大値が決まるので、その時点でスクロールする
             scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ => ScrollToBottomIfPending());
             MaxLines = BindProperty(maxLines);
-            MaxLines.Subscribe(_ => TrimOldLines()).AddTo(Disposables);
+            Disposables.Add(MaxLines.Subscribe(_ => TrimOldLines()));
             SetCurrent(string.Empty);
         }
 
