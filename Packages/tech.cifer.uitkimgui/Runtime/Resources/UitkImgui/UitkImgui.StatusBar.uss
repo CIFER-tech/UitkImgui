@@ -182,13 +182,7 @@
     flex-grow: 0;
 }
 
-/* 帯があふれても正方形を保ち、隣のパーツに重ならないようにする */
-.uitkimgui-status-bar .uitkimgui-part.uitkimgui-record {
-    flex-shrink: 0;
-}
-
 .uitkimgui-status-bar .uitkimgui-part .unity-button.uitkimgui-record__button {
-    flex-shrink: 0;
     width: var(--uitkimgui-row-height);
     height: var(--uitkimgui-row-height);
     margin: 0;
