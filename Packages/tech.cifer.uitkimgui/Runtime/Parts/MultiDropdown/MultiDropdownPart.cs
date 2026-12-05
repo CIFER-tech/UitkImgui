@@ -69,7 +69,8 @@ namespace UitkImgui
             // 同じリストを渡されても通知されるよう、複製して入れる。複製の例外で番号が残らないよう、両方を先に作る
             var copiedOptions = new List<string>(options);
             // 重複した番号が残ると、1 回のクリックでは外れない
-            var sortedIndices = selectedIndices.Distinct().OrderBy(index => index).ToList();
+            // 範囲の外の番号を残して比べると、同じ選択でも違うと判定される
+            var sortedIndices = OptionNames.Within(selectedIndices.Distinct().OrderBy(index => index).ToList(), copiedOptions.Count);
             // 同じ選択でも別のリストを入れると通知され、Value の購読から呼ぶと止まらない
             replacingIndices = sortedIndices.SequenceEqual(Value.Value) ? Value.Value : sortedIndices;
             Options.Value = copiedOptions;

@@ -334,6 +334,19 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdownReplaceOptionsWithOutOfRangeIndexDoesNotNotifySameSelection()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            dropdown.Select("B");
+            var changeCount = 0;
+            dropdown.Value.Changed += _ => changeCount++;
+
+            dropdown.ReplaceOptions(new[] { "C", "D" }, new[] { 1, 5 });
+
+            Assert.AreEqual(0, changeCount, "範囲の外の番号があると、同じ選択が通知される");
+        }
+
+        [Test]
         public void MultiDropdownReplaceOptionsWithSameListSelectsIndices()
         {
             var options = new[] { "A", "B" };
