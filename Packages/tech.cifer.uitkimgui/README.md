@@ -24,6 +24,8 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 
 Unity 2023.2 より前の UI Toolkit が Input System の入力を受けるには、`EventSystem` と `InputSystemUIInputModule` が必要になる。シーンに `EventSystem` がないときは UitkImgui が作り、利用側の `EventSystem` があるときはそれを使う。実行中に利用側の `EventSystem` を足したときは、次の `Update` で切り替わるので、`EventSystem.current` を使う操作はそのあとに行う。利用側の `EventSystem` コンポーネントを `enabled = false` にしたときは、入力を止める意図とみなして代わりを作らないので、UitkImgui の UI も操作できない。
 
+`EventSystem` を自分で用意する場合は、`Project Settings > UitkImgui` の `Create EventSystem` をオフにすると、UitkImgui は作らない。オフにすると、Scripting Define Symbols に `UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM` を足す。このトグルは Unity 2023.2 より前だけに出る。
+
 ## 値と通知
 
 `UiValue<T>` は、値と変更の通知を持つ。
