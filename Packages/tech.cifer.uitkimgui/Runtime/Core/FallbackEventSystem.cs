@@ -90,7 +90,9 @@ namespace UitkImgui
             // 非アクティブになった利用側の EventSystem の下にパネル用の GameObject が残っていると、新しく作られないので、破棄する
             foreach (var raycaster in FindObjectsByType<PanelRaycaster>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (!raycaster.gameObject.activeInHierarchy)
+                var parent = raycaster.transform.parent;
+                // 利用側が自分で置いた PanelRaycaster は消さないよう、uGUI が作る形 (EventSystem の子) に絞る
+                if (!raycaster.gameObject.activeInHierarchy && parent != null && parent.GetComponent<EventSystem>() != null)
                 {
                     DestroyImmediate(raycaster.gameObject);
                 }

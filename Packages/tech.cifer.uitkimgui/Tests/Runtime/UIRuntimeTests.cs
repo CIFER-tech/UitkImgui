@@ -292,6 +292,22 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator KeepsInactivePanelRaycasterPlacedByUser()
+        {
+            yield return null;
+            var userObject = new GameObject("UserRaycaster");
+            userObject.SetActive(false);
+            userObject.AddComponent<PanelRaycaster>();
+
+            UI.AddWindow("EventSystem", "UserRaycaster");
+            yield return null;
+
+            var isKept = userObject != null;
+            Object.Destroy(userObject);
+            Assert.IsTrue(isKept, "利用側の GameObject が破棄された");
+        }
+
+        [UnityTest]
         public IEnumerator KeepsClickableWhenUserEventSystemIsDeactivated()
         {
             yield return null;
