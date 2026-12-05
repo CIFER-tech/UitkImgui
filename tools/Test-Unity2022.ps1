@@ -1,6 +1,8 @@
 ﻿# 開発用プロジェクトは Unity 6 なので、Unity 2022.3 は一時プロジェクトを作って確かめる
 param(
-    [string]$EditorVersion = "2022.3.62f3"
+    [string]$EditorVersion = "2022.3.62f3",
+    # Project Settings で EventSystem の自動追加を止めた構成
+    [switch]$DisableAutoEventSystem
 )
 
 $ErrorActionPreference = "Stop"
@@ -48,6 +50,10 @@ $projectSettings = @"
 PlayerSettings:
   activeInputHandler: 1
 "@
+if ($DisableAutoEventSystem) {
+    # serializedVersion がないと、古い形式とみなされて、scriptingDefineSymbols が読まれない
+    $projectSettings += "`n  serializedVersion: 26`n  scriptingDefineSymbols:`n    Standalone: UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM"
+}
 # Unity は BOM 付きの manifest.json を読めないので、WriteAllText (BOM なし) で書く
 [IO.File]::WriteAllText((Join-Path $projectPath "Packages\manifest.json"), (ConvertTo-Json $manifest -Depth 5))
 [IO.File]::WriteAllText((Join-Path $projectPath "ProjectSettings\ProjectSettings.asset"), $projectSettings)
