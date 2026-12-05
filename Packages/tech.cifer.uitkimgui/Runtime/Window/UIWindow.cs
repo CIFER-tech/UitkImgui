@@ -26,12 +26,14 @@ namespace UitkImgui
 
         private readonly List<UIPart> parts = new();
         private readonly List<UIWindow> children = new();
+        private readonly IDisposable scrollSizeSubscription;
         // 子窓のとき、親。親の右上を原点にして、位置を決める
         private readonly UIWindow parent;
         // 子窓のとき、親の右上からのずれ。親のない窓では、画面上の位置
         private Vector2 position;
         private Vector2 size;
         private bool isDisposed;
+        private bool hasDecidedVisibility;
         private AnchoredOverlay openOverlay;
 
         public string GenreName { get; }
@@ -49,6 +51,8 @@ namespace UitkImgui
 
         // 子窓のとき、位置は親の右上からのずれ
         public Rect Bounds => new(position, size);
+
+        internal bool IsApplyingDefaultVisibility { get; private set; }
 
         private bool IsShown => IsVisible.Value && (parent == null || parent.IsShown);
 
@@ -85,6 +89,7 @@ namespace UitkImgui
             Content.AddToClassList("uitkimgui-window__body");
             contentScroll.verticalScroller.AddToClassList("uitkimgui-window__scroller");
             ScrollerKnob.KeepVisible(contentScroll);
+            scrollSizeSubscription = UI.MouseWheelScrollSize.Subscribe(scrollSize => contentScroll.mouseWheelScrollSize = scrollSize);
             var titleLabel = Root.Q<Label>("title");
             titleLabel.text = windowName;
 
@@ -103,6 +108,7 @@ namespace UitkImgui
             IsResizable.Subscribe(isResizable => resizeHandle.style.display = isResizable ? DisplayStyle.Flex : DisplayStyle.None);
 
             IsVisible.Subscribe(_ => UpdateDisplay());
+            IsVisible.Changed += _ => hasDecidedVisibility = true;
             ApplyBounds();
         }
 
@@ -114,12 +120,36 @@ namespace UitkImgui
             NotifyBoundsChanged();
         }
 
-        // 窓を作った直後、保存した状態を戻す前に呼ぶ。保存した状態があれば、あとから SetBounds と IsVisible で上書きされる
+        // 窓を作った直後、保存した状態を戻す前に呼ぶ。保存した位置と大きさ、開閉があれば、あとから上書きされる
         internal void SetDefaults(Vector2 defaultSize, bool isVisible)
         {
             size = Vector2.Max(defaultSize, new Vector2(MinWidth, MinHeight));
             IsVisible.Value = isVisible;
+            hasDecidedVisibility = false;
             ApplyBounds();
+        }
+
+        // 作成後に開閉を決めるとき、前回の状態や、ユーザの開閉を上書きしないために使う
+        public void SetDefaultVisible(bool isVisible)
+        {
+            if (hasDecidedVisibility)
+            {
+                return;
+            }
+            // 既定値まで保存すると、窓に触っていないユーザに、あとで変えた既定値が反映されない
+            IsApplyingDefaultVisibility = true;
+            IsVisible.Value = isVisible;
+            IsApplyingDefaultVisibility = false;
+            // 今の開閉と同じ値を指定したときは、通知が出ない
+            hasDecidedVisibility = true;
+        }
+
+        internal void RestoreState(Rect bounds, bool isVisible)
+        {
+            SetBounds(bounds);
+            IsVisible.Value = isVisible;
+            // 作った直後と同じ値を戻したときは、通知が出ない
+            hasDecidedVisibility = true;
         }
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart
@@ -191,6 +221,7 @@ namespace UitkImgui
                 part.Dispose();
             }
             parts.Clear();
+            scrollSizeSubscription.Dispose();
             IsVisible.Dispose();
             IsResizable.Dispose();
             boundsChangedListeners.Clear();

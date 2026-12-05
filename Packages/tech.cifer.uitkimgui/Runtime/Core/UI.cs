@@ -6,6 +6,13 @@ namespace UitkImgui
 {
     public static class UI
     {
+        // 2023.2 より前は、ホイール 1 目盛りで動く量が小さく、同じ値では遅い
+#if UNITY_2023_2_OR_NEWER
+        private const float DefaultMouseWheelScrollSize = 9f;
+#else
+        private const float DefaultMouseWheelScrollSize = 90f;
+#endif
+
         private static UIRoot root;
 
         // 最初の AddWindow か StatusBar より前に設定したときだけ反映される
@@ -15,6 +22,9 @@ namespace UitkImgui
 
         // UIRoot を作る前に設定した値を、作ったときに反映するため、UIRoot とは別に持つ
         public static UiValue<bool> IsVisible { get; } = new(true);
+
+        // 窓、ジャンルのボタンの列、Log のすべてに効く
+        public static UiValue<float> MouseWheelScrollSize { get; } = new(DefaultMouseWheelScrollSize);
 
         // 割り当てを Project Settings で変えられるよう、project-wide actions から引く。有効・無効は Input System に任せる。なければ null
         public static InputAction ToggleAction => FindAction(InputActionNames.ToggleVisibility);
@@ -31,7 +41,7 @@ namespace UitkImgui
             return GetRoot().AddWindow(genreName, windowName);
         }
 
-        // defaultSize と isVisible は、保存した状態がないときだけ効く
+        // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く
         public static UIWindow AddWindow(string genreName, string windowName, Vector2 defaultSize, bool isVisible = true)
         {
             return GetRoot().AddWindow(genreName, windowName, defaultSize, isVisible);
@@ -52,6 +62,7 @@ namespace UitkImgui
         {
             root = null;
             IsVisible.Value = true;
+            MouseWheelScrollSize.Value = DefaultMouseWheelScrollSize;
         }
 
 #if UNITY_EDITOR

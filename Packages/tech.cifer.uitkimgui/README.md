@@ -69,6 +69,14 @@ Editor は足りないアクションを自動で足し、割り当てが 1 つ�
 
 `UI.ToggleAction`、`UI.CurveZoomAction`、`UI.CurvePanAction` は、アクションがないと `null` を返す。
 
+## ホイールのスクロール量
+
+窓、ジャンルのボタンの列、Log のスクロール量は、まとめて変えられる。既定値は、Unity 2023.2 以降が 9、それより前が 90。
+
+```csharp
+UI.MouseWheelScrollSize.Value = 30f;
+```
+
 ## パーツ
 
 すべてのパーツが `Label`、`IsVisible`、`IsInteractable` を持つ。値を持つパーツはさらに `Value` と `Current` を持つ。
@@ -83,7 +91,9 @@ Editor は足りないアクションを自動で足し、割り当てが 1 つ�
 | 再生 | Transport |
 
 - `Value` は書き込みも購読もできる。Dropdown なら選んだ番号。
-- `Current` はいま表示している文字列。読み取り専用。
+- `Current` はいま表示している文字列。読み取り専用。Dropdown なら選んだ項目の名前で、選択肢を入れ替えても追従する。
+- Dropdown は、`Select("B")` で名前を指定して選べる (その名前がなければ何もしない)。選択肢の入れ替えと選択を一度で行うには、`ReplaceOptions(options, selectedIndex)` を使う。
+- MultiDropdown は、`Select("A", "C")` で選択を指定した名前だけにする (ない名前は無視し、引数がなければ全部外す。`List<string>` などの `IReadOnlyList<string>` も渡せる)。入れ替えは `ReplaceOptions(options, selectedIndices)`。
 - Add 系の引数は、固定値でも `UiValue<T>` でも渡せる (`Bindable<T>`)。
 - Vector2、Vector3、Vector4 は、軸のラベル (X、Y、Z、W) を、`AddVector3(label, value, "Width", "Height", "Depth")` のように渡して変えられる。`AxisLabels` で、後からも変えられる。
 - Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。
@@ -162,6 +172,7 @@ UI.StatusBar.Fps.IsVisible.Value = false; // 組み込みの要素は、IsVisibl
 - 左の帯のジャンルから出る窓名のボタンで、ウィンドウの表示と非表示を切り替える。右上の x でも閉じる。
 - タイトルバーのドラッグで移動、右下のつまみでサイズを変える。
 - 位置・大きさ・表示状態は `Application.persistentDataPath/UitkImgui/windows.json` に保存し、次回起動時に戻す。パーツの値は保存しない。
+- 作ったあとの窓の開閉を決めるには、`window.SetDefaultVisible(false)` を使う。開閉を保存した窓、帯の窓名のボタン、x、`IsVisible` への代入で開閉した窓、2 回目以降の呼び出しでは何もしないので、前回の開閉が残る。指定した開閉は保存しないので、ユーザが窓を開閉するまでは、窓を動かしたあとでも、あとで変えた既定値が反映される。
 
 ## 同じパネルにほかの UI がある場合
 
