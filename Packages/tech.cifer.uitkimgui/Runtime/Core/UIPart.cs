@@ -11,8 +11,6 @@ namespace UitkImgui
 
         internal VisualElement Root { get; }
 
-        internal bool IsPlaced => Root.parent != null;
-
         private protected DisposableBag Disposables { get; } = new();
 
         private protected UIPart(string uxmlName, Bindable<string> label)
@@ -42,9 +40,23 @@ namespace UitkImgui
         // どこかに置かれたパーツは、置き場所の持ち物なので、残す
         internal void DisposeIfUnplaced()
         {
-            if (!IsPlaced)
+            if (Root.parent == null)
             {
                 Dispose();
+            }
+        }
+
+        internal void ThrowIfNotPlaceable()
+        {
+            // 破棄したパーツを置くと、反応しないまま表示される
+            if (Disposables.IsDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+            // 元の置き場所の一覧に残ったまま移すと、元の置き場所を破棄したとき、移したパーツも破棄される
+            if (Root.parent != null)
+            {
+                throw new InvalidOperationException("パーツは、すでに置かれている");
             }
         }
 

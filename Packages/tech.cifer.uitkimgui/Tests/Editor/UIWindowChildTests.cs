@@ -348,6 +348,15 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddingDisposedPartThrows()
+        {
+            var part = parent.AddLabel("text");
+            part.Dispose();
+
+            Assert.Throws<ObjectDisposedException>(() => parent.Add(part), "破棄したパーツを足せる");
+        }
+
+        [Test]
         public void AddingSamePartTwiceThrows()
         {
             var part = parent.AddLabel("text");
