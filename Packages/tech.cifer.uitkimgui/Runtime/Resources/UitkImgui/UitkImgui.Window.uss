@@ -179,6 +179,15 @@
     color: var(--uitkimgui-text);
 }
 
+/* 名前の長さで幅が変わらないよう、行を等分する。最小の幅を下回るときは折り返す */
+.uitkimgui-window .unity-button.uitkimgui-part__row-button {
+    flex-basis: 0;
+    min-width: 48px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .uitkimgui-surface .unity-button.uitkimgui-part__button:hover,
 .uitkimgui-surface .unity-button.uitkimgui-part__row-button:hover {
     background-color: var(--uitkimgui-bg-button-hover);

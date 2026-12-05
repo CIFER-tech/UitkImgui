@@ -56,6 +56,41 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator SetDefaultVisibleKeepsVisibilityChosenByButtons()
+        {
+            UI.AddWindow("Smoke", "Window");
+            var root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            // UI.AddWindow の窓は開閉が保存され、次の実行では開閉が決まった状態で作られるので、保存しない窓を使う
+            var toggledWindowName = "Toggled";
+            using var closedWindow = new UIWindow("DefaultVisible", "Closed", 0);
+            using var toggledWindow = new UIWindow("DefaultVisible", toggledWindowName, 1);
+            var tabs = new GenreTabs();
+            tabs.Add(closedWindow);
+            tabs.Add(toggledWindow);
+            root.Add(closedWindow.Root);
+            root.Add(tabs.Root);
+            yield return null;
+
+            Submit(closedWindow.Root.Q<Button>("close"));
+            Submit(root.Query<Button>(className: "uitkimgui-tabs__window-button").Where(button => button.text == toggledWindowName).First());
+            yield return null;
+            closedWindow.SetDefaultVisible(true);
+            toggledWindow.SetDefaultVisible(true);
+
+            Assert.IsFalse(closedWindow.IsVisible.Value, "x で閉じた窓が、既定の開閉で開いた");
+            Assert.IsFalse(toggledWindow.IsVisible.Value, "帯のボタンで閉じた窓が、既定の開閉で開いた");
+        }
+
+        private static void Submit(VisualElement target)
+        {
+            using (var submit = NavigationSubmitEvent.GetPooled())
+            {
+                submit.target = target;
+                target.SendEvent(submit);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator AddWindowCreatesLaidOutWindow()
         {
             var window = UI.AddWindow("Smoke", "Window");
@@ -550,6 +585,20 @@ namespace UitkImgui.Tests
             Assert.IsTrue(longLabel.isElided, "長いラベルが省略されない");
             Assert.IsFalse(shortLabel.isElided, "短いラベルまで省略された");
             Assert.AreEqual(shortToggle.Root.layout.height, longToggle.Root.layout.height, "長いラベルで行が高くなる");
+        }
+
+        [UnityTest]
+        public IEnumerator RowButtonsHaveEqualWidthRegardlessOfNames()
+        {
+            var window = UI.AddWindow("Row", "Window");
+            var row = window.AddButtonRow(new[] { "A", "Medium name", "とても長いとても長いボタンの名前" });
+            yield return null;
+            yield return null;
+
+            var buttons = row.Root.Query<Button>().ToList();
+            Assert.AreEqual(buttons[0].layout.width, buttons[1].layout.width, 1f, "名前の長さで、ボタンの幅が変わる");
+            Assert.AreEqual(buttons[0].layout.width, buttons[2].layout.width, 1f, "長い名前のボタンが広がる");
+            Assert.AreEqual(buttons[0].layout.y, buttons[2].layout.y, "ボタンが折り返した");
         }
 
         [UnityTest]

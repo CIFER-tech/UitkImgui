@@ -64,6 +64,122 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void SetDefaultVisibleKeepsRestoredVisibility()
+        {
+            using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                firstStore.Attach(firstWindow);
+                firstWindow.IsVisible.Value = false;
+            }
+
+            using (var secondWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var secondStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                secondStore.Attach(secondWindow);
+                secondWindow.SetDefaultVisible(true);
+
+                Assert.IsFalse(secondWindow.IsVisible.Value, "保存した状態が、既定の開閉で上書きされた");
+            }
+        }
+
+        [Test]
+        public void SetDefaultVisibleAppliesWithoutSavedState()
+        {
+            using var window = new UIWindow("Camera", "Exposure", 0);
+            using var store = new WindowStateStore(filePath, TimeSpan.FromSeconds(60));
+            store.Attach(window);
+
+            window.SetDefaultVisible(false);
+
+            Assert.IsFalse(window.IsVisible.Value, "保存した状態がないのに、既定の開閉が反映されない");
+        }
+
+        [Test]
+        public void SetDefaultVisibleIsNotSaved()
+        {
+            using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                firstStore.Attach(firstWindow);
+                firstWindow.SetDefaultVisible(false);
+            }
+
+            using (var secondWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var secondStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                secondStore.Attach(secondWindow);
+
+                Assert.IsTrue(secondWindow.IsVisible.Value, "既定の開閉が保存された");
+            }
+        }
+
+        [Test]
+        public void SetDefaultVisibleAppliesAfterOnlyBoundsAreSaved()
+        {
+            var bounds = new Rect(30f, 40f, 300f, 200f);
+            using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                firstStore.Attach(firstWindow);
+                firstWindow.SetBounds(bounds);
+                firstWindow.SetDefaultVisible(false);
+            }
+
+            using (var secondWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var secondStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                secondStore.Attach(secondWindow);
+                secondWindow.SetDefaultVisible(false);
+
+                Assert.AreEqual(bounds, secondWindow.Bounds, "位置と大きさが戻らない");
+                Assert.IsFalse(secondWindow.IsVisible.Value, "位置と大きさの保存だけで、既定の開閉が効かなくなった");
+            }
+        }
+
+        [Test]
+        public void VisibilityChangedAfterDefaultIsSaved()
+        {
+            using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                firstStore.Attach(firstWindow);
+                firstWindow.SetDefaultVisible(true);
+                firstWindow.IsVisible.Value = false;
+            }
+
+            using (var secondWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var secondStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                secondStore.Attach(secondWindow);
+
+                Assert.IsFalse(secondWindow.IsVisible.Value, "既定の開閉のあとの変更が保存されない");
+            }
+        }
+
+        [Test]
+        public void SetDefaultVisibleAppliesOnlyOnce()
+        {
+            using var window = new UIWindow("Camera", "Exposure", 0);
+            window.SetDefaultVisible(true);
+
+            window.SetDefaultVisible(false);
+
+            Assert.IsTrue(window.IsVisible.Value, "2 回目の呼び出しで、開閉が変わった");
+        }
+
+        [Test]
+        public void SetDefaultVisibleKeepsAssignedVisibility()
+        {
+            using var window = new UIWindow("Camera", "Exposure", 0);
+            window.IsVisible.Value = false;
+
+            window.SetDefaultVisible(true);
+
+            Assert.IsFalse(window.IsVisible.Value, "代入で閉じた窓が、既定の開閉で開いた");
+        }
+
+        [Test]
         public void SavesOnlyAfterDelayFromLastChange()
         {
             using var window = new UIWindow("Camera", "Exposure", 0);
