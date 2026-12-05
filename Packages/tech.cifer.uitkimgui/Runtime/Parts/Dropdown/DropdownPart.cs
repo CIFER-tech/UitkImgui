@@ -33,7 +33,6 @@ namespace UitkImgui
             BindCurrent(() => OptionNames.At(Options.Value, Value.Value), Value.AsUnitObservable(), Options.AsUnitObservable());
         }
 
-        // 選択肢にない名前では、何もしない
         public void Select(string name)
         {
             for (var i = 0; i < Options.Value.Count; i++)
