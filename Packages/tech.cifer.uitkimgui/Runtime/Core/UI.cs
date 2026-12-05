@@ -13,6 +13,9 @@ namespace UitkImgui
         private const float DefaultMouseWheelScrollSize = 90f;
 #endif
 
+        // 帯の並び順の既定値。小さいほど上。中間にして、指定のないものより上にも下にも置けるようにする
+        public const byte DefaultOrder = 128;
+
         private static UIRoot root;
 
         // 最初の AddGenre か StatusBar より前に設定したときだけ反映される
@@ -36,9 +39,9 @@ namespace UitkImgui
         // AnimationCurve の編集パネルの移動。押している間、ポインタの動きに合わせて動く
         public static InputAction CurvePanAction => FindAction(InputActionNames.CurvePan);
 
-        public static UIGenre AddGenre(string genreName)
+        public static UIGenre AddGenre(string genreName, byte order = DefaultOrder)
         {
-            return GetRoot().AddGenre(genreName);
+            return GetRoot().AddGenre(genreName, order);
         }
 
         private static UIRoot GetRoot()

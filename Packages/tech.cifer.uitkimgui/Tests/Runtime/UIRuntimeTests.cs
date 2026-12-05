@@ -77,7 +77,7 @@ namespace UitkImgui.Tests
             using var closedWindow = new UIWindow("DefaultVisible", "Closed", 0);
             using var toggledWindow = new UIWindow("DefaultVisible", toggledWindowName, 1);
             using var tabs = new GenreTabs();
-            using var genre = new UIGenre(null, "DefaultVisible");
+            using var genre = new UIGenre(null, "DefaultVisible", UI.DefaultOrder);
             tabs.Add(genre);
             tabs.Add(genre, closedWindow);
             tabs.Add(genre, toggledWindow);
@@ -124,13 +124,15 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void SameNameReturnsSameGenreAndWindow()
+        public void SameNameReturnsSameInstanceAndKeepsOrder()
         {
-            var genre = UI.AddGenre("Smoke");
-            var window = genre.AddWindow("Same");
+            var genre = UI.AddGenre("Smoke", 1);
+            var window = genre.AddWindow("Same", 2);
 
-            Assert.AreSame(genre, UI.AddGenre("Smoke"), "同じ名前のジャンルが別になった");
-            Assert.AreSame(window, genre.AddWindow("Same"), "同じ名前の窓が別になった");
+            Assert.AreSame(genre, UI.AddGenre("Smoke", 3), "同じ名前のジャンルが別になった");
+            Assert.AreSame(window, genre.AddWindow("Same", 4), "同じ名前の窓が別になった");
+            Assert.AreEqual(1, genre.Order.Value, "2 回目の order でジャンルが変わった");
+            Assert.AreEqual(2, window.Order.Value, "2 回目の order で窓が変わった");
         }
 
         [Test]

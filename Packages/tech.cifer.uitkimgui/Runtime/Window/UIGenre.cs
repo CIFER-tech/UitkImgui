@@ -11,6 +11,8 @@ namespace UitkImgui
         private bool isDisposed;
 
         public string Name { get; }
+        // 帯の並び順。小さいほど上で、同じ値は作った順
+        public UiValue<byte> Order { get; }
 
         // Disposed の通知は破棄の最後なので、破棄の途中かどうかは、これで調べる
         internal bool IsDisposed => isDisposed;
@@ -19,21 +21,22 @@ namespace UitkImgui
 
         internal event Action<UIGenre> Disposed;
 
-        internal UIGenre(UIRoot root, string name)
+        internal UIGenre(UIRoot root, string name, byte order)
         {
             this.root = root;
             Name = name;
+            Order = new UiValue<byte>(order);
         }
 
-        public UIWindow AddWindow(string windowName)
+        public UIWindow AddWindow(string windowName, byte order = UI.DefaultOrder)
         {
-            return GetOrCreateWindow(windowName, null, true);
+            return GetOrCreateWindow(windowName, null, true, order);
         }
 
         // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く
-        public UIWindow AddWindow(string windowName, Vector2 defaultSize, bool isVisible = true)
+        public UIWindow AddWindow(string windowName, Vector2 defaultSize, bool isVisible = true, byte order = UI.DefaultOrder)
         {
-            return GetOrCreateWindow(windowName, defaultSize, isVisible);
+            return GetOrCreateWindow(windowName, defaultSize, isVisible, order);
         }
 
         public void Dispose()
@@ -50,10 +53,11 @@ namespace UitkImgui
                 window.Dispose();
             }
             windowsByName.Clear();
+            Order.Dispose();
             Disposed?.Invoke(this);
         }
 
-        private UIWindow GetOrCreateWindow(string windowName, Vector2? defaultSize, bool isVisible)
+        private UIWindow GetOrCreateWindow(string windowName, Vector2? defaultSize, bool isVisible, byte order)
         {
             if (isDisposed)
             {
@@ -65,7 +69,7 @@ namespace UitkImgui
                 return existing;
             }
 
-            var window = root.CreateWindow(this, windowName, defaultSize, isVisible);
+            var window = root.CreateWindow(this, windowName, defaultSize, isVisible, order);
             // 破棄の途中に同じ名前で作り直すと、新しい窓が先に登録されているので、自分のときだけ外す
             window.Disposed += disposed =>
             {

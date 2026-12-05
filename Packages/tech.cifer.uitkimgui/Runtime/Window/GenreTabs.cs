@@ -18,6 +18,7 @@ namespace UitkImgui
         private readonly Dictionary<UIGenre, VisualElement> windowButtonLists = new();
         private readonly IDisposable scrollSizeSubscription;
         private UIGenre selectedGenre;
+        private int nextSequence;
 
         internal VisualElement Root { get; }
 
@@ -36,6 +37,7 @@ namespace UitkImgui
         {
             var genreButton = CreateGenreButton(genre);
             genreColumn.Add(genreButton);
+            SortByOrder(genreButton, genre.Order);
             genreButtons.Add(genre, genreButton);
 
             var windowButtonList = new VisualElement();
@@ -51,9 +53,25 @@ namespace UitkImgui
             var windowButton = new Button(() => window.IsVisible.Value = !window.IsVisible.Value) { text = window.WindowName };
             windowButton.AddToClassList("uitkimgui-tabs__window-button");
             windowButtonLists[genre].Add(windowButton);
+            SortByOrder(windowButton, window.Order);
 
             window.IsVisible.Subscribe(isVisible => windowButton.EnableInClassList(ShownClass, isVisible));
             window.Disposed += _ => windowButton.RemoveFromHierarchy();
+        }
+
+        private void SortByOrder(VisualElement button, UiValue<byte> order)
+        {
+            var sequence = nextSequence++;
+            order.Subscribe(value =>
+            {
+                button.userData = new TabSortKey(value, sequence);
+                button.parent.Sort(CompareSortKeys);
+            });
+        }
+
+        private static int CompareSortKeys(VisualElement left, VisualElement right)
+        {
+            return ((TabSortKey)left.userData).CompareTo((TabSortKey)right.userData);
         }
 
         private void Remove(UIGenre genre)

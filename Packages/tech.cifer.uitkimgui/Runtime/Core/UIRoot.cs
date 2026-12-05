@@ -244,7 +244,7 @@ namespace UitkImgui
             return false;
         }
 
-        internal UIGenre AddGenre(string genreName)
+        internal UIGenre AddGenre(string genreName, byte order)
         {
             // OnClickAsync のキャンセルの続きが足したジャンルは、一覧を写したあとに登録され、破棄されない
             if (isDestroying)
@@ -257,7 +257,7 @@ namespace UitkImgui
                 return existing;
             }
 
-            var genre = new UIGenre(this, genreName);
+            var genre = new UIGenre(this, genreName, order);
             // 破棄の途中に同じ名前で作り直すと、新しいジャンルが先に登録されているので、自分のときだけ外す
             genre.Disposed += disposed =>
             {
@@ -272,7 +272,7 @@ namespace UitkImgui
         }
 
         // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く。保存した状態は、あとの Attach が戻す
-        internal UIWindow CreateWindow(UIGenre genre, string windowName, Vector2? defaultSize, bool isVisible)
+        internal UIWindow CreateWindow(UIGenre genre, string windowName, Vector2? defaultSize, bool isVisible, byte order)
         {
             var key = UIWindow.MakeKey(genre.Name, windowName);
             if (!cascadeIndexesByKey.TryGetValue(key, out var cascadeIndex))
@@ -288,6 +288,7 @@ namespace UitkImgui
                 window.SetDefaults(defaultSize.Value, isVisible);
             }
             stateStore.Attach(window);
+            window.Order.Value = order;
             genreTabs.Add(genre, window);
             return window;
         }
