@@ -54,6 +54,9 @@ namespace UitkImgui
 
         internal bool IsApplyingDefaultVisibility { get; private set; }
 
+        // Disposed の通知は破棄の最後なので、破棄の途中かどうかは、これで調べる
+        internal bool IsDisposed => isDisposed;
+
         private bool IsShown => IsVisible.Value && (parent == null || parent.IsShown);
 
         internal VisualElement Root { get; }
@@ -154,12 +157,17 @@ namespace UitkImgui
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart
         {
-            // OnClickAsync の続きは、破棄の途中でもパーツを足せる。残すと、購読が外れない
             if (isDisposed)
             {
-                part.Dispose();
-                return part;
+                // 例外を投げると呼び出し側は作ったばかりの part を受け取れないので、ここで破棄して購読を残さない。
+                // どこかに置かれた part は、置き場所の持ち物なので、残す
+                if (part.Root.parent == null)
+                {
+                    part.Dispose();
+                }
+                throw new ObjectDisposedException(nameof(UIWindow));
             }
+
             Content.Add(part.Root);
             parts.Add(part);
             return part;
@@ -177,7 +185,7 @@ namespace UitkImgui
 
             foreach (var existing in children)
             {
-                if (existing.WindowName == windowName)
+                if (existing.WindowName == windowName && !existing.IsDisposed)
                 {
                     return existing;
                 }

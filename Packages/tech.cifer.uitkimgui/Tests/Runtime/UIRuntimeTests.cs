@@ -16,6 +16,8 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Exception = System.Exception;
+using ObjectDisposedException = System.ObjectDisposedException;
 
 namespace UitkImgui.Tests
 {
@@ -74,11 +76,12 @@ namespace UitkImgui.Tests
             var toggledWindowName = "Toggled";
             using var closedWindow = new UIWindow("DefaultVisible", "Closed", 0);
             using var toggledWindow = new UIWindow("DefaultVisible", toggledWindowName, 1);
-            var tabs = new GenreTabs();
+            using var tabs = new GenreTabs();
             tabs.Add(closedWindow);
             tabs.Add(toggledWindow);
             root.Add(closedWindow.Root);
             root.Add(tabs.Root);
+            tabs.ToggleSelection("DefaultVisible");
             yield return null;
 
             Submit(closedWindow.Root.Q<Button>("close"));
@@ -89,6 +92,33 @@ namespace UitkImgui.Tests
 
             Assert.IsFalse(closedWindow.IsVisible.Value, "x で閉じた窓が、既定の開閉で開いた");
             Assert.IsFalse(toggledWindow.IsVisible.Value, "帯のボタンで閉じた窓が、既定の開閉で開いた");
+        }
+
+        [Test]
+        public void AddWindowWhileSameWindowIsDisposingCreatesNewWindow()
+        {
+            var window = UI.AddWindow("Smoke", "Recreated");
+            UIWindow recreated = null;
+            var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
+            awaiter.OnCompleted(() => recreated = UI.AddWindow("Smoke", "Recreated"));
+
+            window.Dispose();
+
+            Assert.AreNotSame(window, recreated, "破棄中の窓が返った");
+            Assert.AreSame(recreated, UI.AddWindow("Smoke", "Recreated"), "作り直した窓が、一覧から外れた");
+        }
+
+        [Test]
+        public void AddWindowWhileUIRootIsDestroyingThrows()
+        {
+            var window = UI.AddWindow("Smoke", "Destroyed");
+            Exception thrown = null;
+            var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
+            awaiter.OnCompleted(() => thrown = Assert.Catch(() => UI.AddWindow("Smoke", "Destroyed")));
+
+            Object.DestroyImmediate(Object.FindAnyObjectByType<UIDocument>().gameObject);
+
+            Assert.IsInstanceOf<ObjectDisposedException>(thrown, "破棄中の UIRoot に窓を足せる");
         }
 
         private static void Submit(VisualElement target)

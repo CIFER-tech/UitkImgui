@@ -16,6 +16,7 @@ namespace UitkImgui
         // 破棄した窓を同じ名前で作り直したとき、元の位置に出すため、破棄しても残す
         private readonly Dictionary<string, int> cascadeIndexesByKey = new();
         private GenreTabs genreTabs;
+        private bool isDestroying;
         private WindowStateStore stateStore;
         private VisualElement documentRoot;
         private readonly List<(VisualElement PanelRoot, StyleSheet StyleSheet)> addedPopupStyleSheets = new();
@@ -71,6 +72,7 @@ namespace UitkImgui
 
         private void OnDestroy()
         {
+            isDestroying = true;
             StopApplyingVisibility();
             // Dispose が windowsByKey から自分を外すので、写しを回す
             foreach (var window in new List<UIWindow>(windowsByKey.Values))
@@ -247,8 +249,14 @@ namespace UitkImgui
         // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く。保存した状態は、あとの Attach が戻す
         internal UIWindow AddWindow(string genreName, string windowName, Vector2? defaultSize, bool isVisible)
         {
+            // OnClickAsync のキャンセルの続きが足した窓は、一覧を写したあとに登録され、破棄されない
+            if (isDestroying)
+            {
+                throw new ObjectDisposedException(nameof(UIRoot));
+            }
+
             var key = UIWindow.MakeKey(genreName, windowName);
-            if (windowsByKey.TryGetValue(key, out var existing))
+            if (windowsByKey.TryGetValue(key, out var existing) && !existing.IsDisposed)
             {
                 return existing;
             }
@@ -266,10 +274,17 @@ namespace UitkImgui
                 window.SetDefaults(defaultSize.Value, isVisible);
             }
             // 破棄された窓を、同じ名前でもう一度作れるよう、一覧から外す
-            window.Disposed += disposed => windowsByKey.Remove(disposed.Key);
+            // 破棄の途中に同じ名前で作り直すと、新しい窓が先に登録されているので、自分のときだけ外す
+            window.Disposed += disposed =>
+            {
+                if (windowsByKey.TryGetValue(disposed.Key, out var registered) && registered == disposed)
+                {
+                    windowsByKey.Remove(disposed.Key);
+                }
+            };
             stateStore.Attach(window);
             genreTabs.Add(window);
-            windowsByKey.Add(key, window);
+            windowsByKey[key] = window;
             return window;
         }
     }

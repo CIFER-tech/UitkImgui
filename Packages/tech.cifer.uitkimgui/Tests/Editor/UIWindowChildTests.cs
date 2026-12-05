@@ -298,6 +298,45 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddingPartToDisposedWindowThrows()
+        {
+            var title = new UiValue<string>("before");
+            var part = new LabelPart(title);
+            parent.Dispose();
+
+            Assert.Throws<ObjectDisposedException>(() => parent.Add(part), "破棄済みの窓にパーツを足せる");
+            title.Value = "after";
+            Assert.AreEqual("before", part.Label.Value, "渡したパーツが破棄されず、購読が残る");
+        }
+
+        [Test]
+        public void AddingPlacedPartToDisposedWindowKeepsPart()
+        {
+            using var owner = new UIWindow("Camera", "Focus", 1);
+            var title = new UiValue<string>("before");
+            var part = owner.Add(new LabelPart(title));
+            parent.Dispose();
+
+            Assert.Throws<ObjectDisposedException>(() => parent.Add(part), "破棄済みの窓にパーツを足せる");
+            title.Value = "after";
+            Assert.AreEqual("after", part.Label.Value, "ほかの窓のパーツが破棄された");
+        }
+
+        [Test]
+        public void AddChildWindowWhileSameChildIsDisposingCreatesNewChild()
+        {
+            var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
+            UIWindow recreated = null;
+            var awaiter = child.AddButton("Run").OnClickAsync().GetAwaiter();
+            awaiter.OnCompleted(() => recreated = parent.AddChildWindow("Detail", new Vector2(200f, 100f)));
+
+            child.Dispose();
+
+            Assert.AreNotSame(child, recreated, "破棄中の子窓が返った");
+            Assert.AreSame(recreated, parent.AddChildWindow("Detail", new Vector2(200f, 100f)), "作り直した子窓が、一覧から外れた");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
