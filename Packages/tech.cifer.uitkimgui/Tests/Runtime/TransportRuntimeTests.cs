@@ -116,6 +116,19 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator TimecodesWrapTogetherInNarrowWindow()
+        {
+            var window = UI.AddWindow("TransportWidth", "Window");
+            var transport = window.AddTransport(10f, 30f);
+            transport.IsRecordButtonVisible.Value = true;
+            window.SetBounds(new Rect(100f, 100f, 240f, 200f));
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(transport.Root.Q("current").worldBound.y, transport.Root.Q("duration").worldBound.y, "現在時刻と長さが別の行に分かれる");
+        }
+
+        [UnityTest]
         public IEnumerator SeekedIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
         {
             var duration = new UiValue<float>(10f);

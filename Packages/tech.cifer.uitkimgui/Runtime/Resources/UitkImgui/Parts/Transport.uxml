@@ -7,9 +7,11 @@
             <ui:Button name="play" class="uitkimgui-transport__button" />
             <ui:Button name="record" class="uitkimgui-transport__button" />
             <ui:Button name="stepForward" class="uitkimgui-transport__button" />
-            <ui:VisualElement name="current" class="uitkimgui-transport__time" />
-            <ui:Label text="/" class="uitkimgui-transport__separator" />
-            <ui:VisualElement name="duration" class="uitkimgui-transport__time" />
+            <ui:VisualElement class="uitkimgui-transport__times">
+                <ui:VisualElement name="current" class="uitkimgui-transport__time" />
+                <ui:Label text="/" class="uitkimgui-transport__separator" />
+                <ui:VisualElement name="duration" class="uitkimgui-transport__time" />
+            </ui:VisualElement>
             <ui:DropdownField name="speed" class="uitkimgui-transport__speed" />
             <ui:Button name="loop" class="uitkimgui-transport__button" />
         </ui:VisualElement>

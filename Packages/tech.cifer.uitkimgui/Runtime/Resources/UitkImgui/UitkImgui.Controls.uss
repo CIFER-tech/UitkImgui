@@ -461,6 +461,7 @@
     color: var(--uitkimgui-record);
 }
 
+.uitkimgui-transport__times,
 .uitkimgui-transport__time,
 .uitkimgui-transport__timecode {
     flex-direction: row;
