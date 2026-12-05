@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using R3;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -283,7 +282,7 @@ namespace UitkImgui.Tests
             AssertHasWidth(image.Root.Q("input"), "Image");
             AssertHasWidth(range.Root.Q(className: "unity-min-max-slider__tracker"), "RangeSlider のバー");
             AssertHasWidth(color.Root.Q("r"), "Color の欄");
-            AssertHasWidth(transport.Root.Q("seek").Q(className: "unity-base-slider__tracker"), "Transport のシークバ");
+            AssertHasWidth(transport.Root.Q("seek").Q(className: "unity-base-slider__tracker"), "Transport のシークバー");
             AssertHasWidth(vector.Root.Q(className: "unity-composite-field__field"), "Vector3 の欄");
         }
 
@@ -385,7 +384,7 @@ namespace UitkImgui.Tests
 
             var frame = transport.Root.Q("seek").Q(className: "unity-base-slider__input").worldBound;
             var tracker = transport.Root.Q("seek").Q(className: "unity-base-slider__tracker").worldBound;
-            Assert.AreEqual(tracker.xMin - frame.xMin, frame.xMax - tracker.xMax, 0.5f, "シークバの線の左右の余白が違う");
+            Assert.AreEqual(tracker.xMin - frame.xMin, frame.xMax - tracker.xMax, 0.5f, "シークバーの線の左右の余白が違う");
         }
 
         [UnityTest]
@@ -535,6 +534,36 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator LongPartLabelIsElidedInOneLine()
+        {
+            var window = UI.AddWindow("Label", "Window");
+            var shortToggle = window.AddToggle("Auto");
+            var longToggle = window.AddToggle("とても長いとても長いとても長いラベルの文字列");
+            yield return null;
+            yield return null;
+
+            var shortLabel = shortToggle.Root.Q<Label>("label");
+            var longLabel = longToggle.Root.Q<Label>("label");
+            Assert.IsTrue(longLabel.isElided, "長いラベルが省略されない");
+            Assert.IsFalse(shortLabel.isElided, "短いラベルまで省略された");
+            Assert.AreEqual(shortToggle.Root.layout.height, longToggle.Root.layout.height, "長いラベルで行が高くなる");
+        }
+
+        [UnityTest]
+        public IEnumerator RowButtonsHaveEqualWidthRegardlessOfNames()
+        {
+            var window = UI.AddWindow("Row", "Window");
+            var row = window.AddButtonRow(new[] { "A", "Medium name", "とても長いとても長いボタンの名前" });
+            yield return null;
+            yield return null;
+
+            var buttons = row.Root.Query<Button>().ToList();
+            Assert.AreEqual(buttons[0].layout.width, buttons[1].layout.width, 1f, "名前の長さで、ボタンの幅が変わる");
+            Assert.AreEqual(buttons[0].layout.width, buttons[2].layout.width, 1f, "長い名前のボタンが広がる");
+            Assert.AreEqual(buttons[0].layout.y, buttons[2].layout.y, "ボタンが折り返した");
+        }
+
+        [UnityTest]
         public IEnumerator StartStopButtonKeepsSpacingAndStatusBarWidth()
         {
             var windowPart = UI.AddWindow("StartStop", "Window").AddStartStopButton();
@@ -557,7 +586,7 @@ namespace UitkImgui.Tests
             var window = UI.AddWindow("StartStop", "Window");
             var part = window.AddStartStopButton();
             var clickCount = 0;
-            part.OnClick.Subscribe(_ => clickCount++);
+            part.Clicked += () => clickCount++;
             yield return null;
 
             var button = part.Root.Q<Button>("button");

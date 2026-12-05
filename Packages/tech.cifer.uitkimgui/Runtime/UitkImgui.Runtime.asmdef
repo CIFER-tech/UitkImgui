@@ -2,8 +2,6 @@
   "name": "UitkImgui.Runtime",
   "rootNamespace": "UitkImgui",
   "references": [
-    "R3.Unity",
-    "UniTask",
     "Unity.InputSystem"
   ],
   "includePlatforms": [],

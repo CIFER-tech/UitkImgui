@@ -1,4 +1,4 @@
-using R3;
+using System;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -6,41 +6,57 @@ namespace UitkImgui
 {
     public sealed class StartStopButtonPart : CurrentPart<string>
     {
-        private readonly Subject<Unit> clickSubject = new();
+        private readonly EventListeners<Action> clickedListeners = new();
+        private readonly Button button;
+        private readonly Label status;
 
         // 開始や停止は失敗することがあるので、押しても部品は変えず、利用側が結果を入れる
-        public ReactiveProperty<bool> IsActive { get; } = new(false);
-        public ReactiveProperty<string> StartText { get; } = new("Record");
-        public ReactiveProperty<string> StopText { get; } = new("Stop");
-        public ReactiveProperty<string> InactiveStatusText { get; } = new("Stopped");
-        public ReactiveProperty<string> ActiveStatusText { get; } = new("Recording");
-        public ReactiveProperty<Color> ActiveStatusColor { get; } = new(Color.red);
-        public Observable<Unit> OnClick => clickSubject;
+        public UiValue<bool> IsActive { get; } = new(false);
+        public UiValue<string> StartText { get; } = new("Record");
+        public UiValue<string> StopText { get; } = new("Stop");
+        public UiValue<string> InactiveStatusText { get; } = new("Stopped");
+        public UiValue<string> ActiveStatusText { get; } = new("Recording");
+        public UiValue<Color> ActiveStatusColor { get; } = new(Color.red);
+
+        public event Action Clicked
+        {
+            add => clickedListeners.Add(value);
+            remove => clickedListeners.Remove(value);
+        }
 
         internal StartStopButtonPart() : base("StartStopButton", string.Empty)
         {
-            Disposables.Add(clickSubject);
+            button = Root.Q<Button>("button");
+            status = Root.Q<Label>("status");
+            button.clicked += Click;
+
             Disposables.Add(IsActive);
             Disposables.Add(StartText);
             Disposables.Add(StopText);
             Disposables.Add(InactiveStatusText);
             Disposables.Add(ActiveStatusText);
             Disposables.Add(ActiveStatusColor);
+            Disposables.Add(IsActive.Subscribe(_ => ShowState()));
+            Disposables.Add(StartText.Subscribe(_ => ShowState()));
+            Disposables.Add(StopText.Subscribe(_ => ShowState()));
+            Disposables.Add(InactiveStatusText.Subscribe(_ => ShowState()));
+            Disposables.Add(ActiveStatusText.Subscribe(_ => ShowState()));
+            Disposables.Add(ActiveStatusColor.Subscribe(_ => ShowState()));
+            Disposables.Add(new DisposableAction(clickedListeners.Clear));
+        }
 
-            var button = Root.Q<Button>("button");
-            button.clicked += () => clickSubject.OnNext(Unit.Default);
+        internal void Click()
+        {
+            clickedListeners.Raise();
+        }
 
-            IsActive.CombineLatest(StartText, StopText, (isActive, startText, stopText) => isActive ? stopText : startText)
-                .Subscribe(text => button.text = text)
-                .AddTo(Disposables);
-            BindCurrent(IsActive.CombineLatest(
-                InactiveStatusText, ActiveStatusText, (isActive, inactiveText, activeText) => isActive ? activeText : inactiveText));
-
-            var status = Root.Q<Label>("status");
-            Current.Subscribe(text => status.text = text).AddTo(Disposables);
-            IsActive.CombineLatest(ActiveStatusColor, (isActive, activeColor) => isActive ? new StyleColor(activeColor) : new StyleColor(StyleKeyword.Null))
-                .Subscribe(color => status.style.color = color)
-                .AddTo(Disposables);
+        private void ShowState()
+        {
+            var isActive = IsActive.Value;
+            button.text = isActive ? StopText.Value : StartText.Value;
+            status.text = isActive ? ActiveStatusText.Value : InactiveStatusText.Value;
+            status.style.color = isActive ? new StyleColor(ActiveStatusColor.Value) : new StyleColor(StyleKeyword.Null);
+            SetCurrent(status.text);
         }
     }
 }

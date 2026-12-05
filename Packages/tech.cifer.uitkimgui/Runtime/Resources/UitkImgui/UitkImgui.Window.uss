@@ -148,6 +148,13 @@
     -unity-text-align: middle-left;
 }
 
+/* 帯のパーツは幅が中身で決まるので、省略は窓の中だけにする */
+.uitkimgui-window .uitkimgui-part__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .uitkimgui-part__input {
     flex-grow: 1;
     flex-shrink: 1;
@@ -170,6 +177,15 @@
     border-radius: 0;
     background-color: var(--uitkimgui-bg-button);
     color: var(--uitkimgui-text);
+}
+
+/* 名前の長さで幅が変わらないよう、行を等分する。最小の幅を下回るときは折り返す */
+.uitkimgui-window .unity-button.uitkimgui-part__row-button {
+    flex-basis: 0;
+    min-width: 48px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .uitkimgui-surface .unity-button.uitkimgui-part__button:hover,
