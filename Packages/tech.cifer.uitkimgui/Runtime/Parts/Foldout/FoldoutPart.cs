@@ -1,3 +1,4 @@
+using System;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -28,6 +29,12 @@ namespace UitkImgui
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart
         {
+            if (Disposables.IsDisposed)
+            {
+                part.DisposeIfUnplaced();
+                throw new ObjectDisposedException(nameof(FoldoutPart));
+            }
+
             content.Add(part.Root);
             Disposables.Add(part);
             return part;

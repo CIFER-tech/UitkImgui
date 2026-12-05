@@ -9,6 +9,8 @@ namespace UitkImgui
         private readonly List<IDisposable> items = new();
         private bool isDisposed;
 
+        internal bool IsDisposed => isDisposed;
+
         internal void Add(IDisposable item)
         {
             if (isDisposed)

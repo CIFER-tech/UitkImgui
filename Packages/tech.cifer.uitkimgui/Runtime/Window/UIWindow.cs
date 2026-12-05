@@ -159,12 +159,7 @@ namespace UitkImgui
         {
             if (isDisposed)
             {
-                // 例外を投げると呼び出し側は作ったばかりの part を受け取れないので、ここで破棄して購読を残さない。
-                // どこかに置かれた part は、置き場所の持ち物なので、残す
-                if (part.Root.parent == null)
-                {
-                    part.Dispose();
-                }
+                part.DisposeIfUnplaced();
                 throw new ObjectDisposedException(nameof(UIWindow));
             }
 

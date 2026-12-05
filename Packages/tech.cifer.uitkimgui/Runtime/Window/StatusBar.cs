@@ -43,12 +43,12 @@ namespace UitkImgui
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart
         {
-            // OnClickAsync の続きは、破棄の途中でもパーツを足せる。残すと、購読が外れない
             if (isDisposed)
             {
-                part.Dispose();
-                return part;
+                part.DisposeIfUnplaced();
+                throw new ObjectDisposedException(nameof(StatusBar));
             }
+
             Root.Add(part.Root);
             parts.Add(part);
             return part;
