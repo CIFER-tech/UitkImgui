@@ -115,9 +115,9 @@ namespace UitkImgui.Tests
 
             part.IsActive.Value = true;
 
-            Assert.AreEqual("Stop", button.text);
-            Assert.AreEqual("Recording", status.text);
-            Assert.AreEqual(Color.red, status.style.color.value);
+            Assert.AreEqual("Stop", button.text, "動作中のボタンの文字が違う");
+            Assert.AreEqual("Recording", status.text, "動作中の状態の文字が違う");
+            Assert.AreEqual(Color.red, status.style.color.value, "動作中の状態の色が違う");
         }
 
         [Test]
@@ -128,7 +128,7 @@ namespace UitkImgui.Tests
 
             part.StopText.Value = "End";
 
-            Assert.AreEqual("End", part.Root.Q<Button>("button").text);
+            Assert.AreEqual("End", part.Root.Q<Button>("button").text, "動作中に変えた StopText が、ボタンに反映されない");
         }
 
         [Test]
@@ -139,8 +139,8 @@ namespace UitkImgui.Tests
 
             part.IsActive.Value = false;
 
-            Assert.AreEqual("Stopped", part.Current.CurrentValue);
-            Assert.AreEqual(StyleKeyword.Null, part.Root.Q<Label>("status").style.color.keyword);
+            Assert.AreEqual("Stopped", part.Current.CurrentValue, "停止に戻しても、状態の文字が戻らない");
+            Assert.AreEqual(StyleKeyword.Null, part.Root.Q<Label>("status").style.color.keyword, "停止に戻しても、動作中の色が残る");
         }
 
         [Test]
