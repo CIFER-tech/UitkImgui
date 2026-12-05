@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -19,6 +20,8 @@ namespace UitkImgui
 
         private GameObject eventSystemObject;
         private InputSystemUIInputModule ownModule;
+        // ownModule.actionsAsset は利用側が差し替えられるので、割り当てた既定のアクションは別に覚える
+        private InputActionAsset assignedDefaultActions;
         private int checkedEventSystemCount;
         // 無効な EventSystem は数に入らず、それが消えても数は変わらないので、代わりを作らない理由になっている間は見張る
         private EventSystem disabledUserEventSystem;
@@ -43,6 +46,7 @@ namespace UitkImgui
                 // Input System 1.14.1 以降は、入れ直すだけでは、破棄されたアクションを割り当て直さない
                 ownModule.enabled = false;
                 ownModule.AssignDefaultActions();
+                assignedDefaultActions = ownModule.actionsAsset;
                 ownModule.enabled = true;
             }
             var isDisabledOneGone = !ReferenceEquals(disabledUserEventSystem, null)
@@ -104,12 +108,11 @@ namespace UitkImgui
             eventSystemObject.AddComponent<EventSystem>();
             ownModule = eventSystemObject.AddComponent<InputSystemUIInputModule>();
             ownModule.AssignDefaultActions();
+            assignedDefaultActions = ownModule.actionsAsset;
         }
 
         private void RemoveOwnEventSystem()
         {
-            // 利用側がモジュールを外したり無効にしたりしていると、使っていたアクションはない
-            var defaultActions = ownModule != null ? ownModule.actionsAsset : null;
             // Destroy はフレームの終わりまで効かない。同じフレームの次の確認で利用側のものと数えず、下の入れ直しがパネル用の GameObject を作れるよう、すぐに破棄する
             DestroyImmediate(eventSystemObject);
             eventSystemObject = null;
@@ -119,7 +122,7 @@ namespace UitkImgui
             var brokenModules = new List<InputSystemUIInputModule>();
             foreach (var module in FindObjectsByType<InputSystemUIInputModule>(FindObjectsSortMode.None))
             {
-                if (module.enabled && !ReferenceEquals(defaultActions, null) && ReferenceEquals(module.actionsAsset, defaultActions))
+                if (module.enabled && ReferenceEquals(module.actionsAsset, assignedDefaultActions))
                 {
                     module.enabled = false;
                     brokenModules.Add(module);
