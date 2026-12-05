@@ -54,7 +54,8 @@ namespace UitkImgui
             }
             var isDisabledOneGone = !ReferenceEquals(disabledUserEventSystem, null)
                 && (disabledUserEventSystem == null || !disabledUserEventSystem.gameObject.activeInHierarchy);
-            if (EnabledEventSystems.Count == checkedEventSystemCount && !isDisabledOneGone)
+            // 利用側の EventSystem が足されるのと同時に自分のものが破棄されると、数は変わらない
+            if (EnabledEventSystems.Count == checkedEventSystemCount && !isDisabledOneGone && !IsOwnEventSystemDestroyed())
             {
                 return;
             }
@@ -82,6 +83,12 @@ namespace UitkImgui
         // 利用側の EventSystem があるあいだは、2 つにならないよう、自分のものをなくす
         private void CreateOrRemove()
         {
+            if (IsOwnEventSystemDestroyed())
+            {
+                eventSystemObject = null;
+                ReassignDisposedDefaultActions();
+            }
+
             EventSystem otherEventSystem = null;
             foreach (var eventSystem in FindObjectsByType<EventSystem>(FindObjectsSortMode.None))
             {
@@ -119,7 +126,17 @@ namespace UitkImgui
             // Destroy はフレームの終わりまで効かない。同じフレームの次の確認で利用側のものと数えず、下の入れ直しがパネル用の GameObject を作れるよう、すぐに破棄する
             DestroyImmediate(eventSystemObject);
             eventSystemObject = null;
+            ReassignDisposedDefaultActions();
+        }
 
+        // 重複した EventSystem を消すスクリプトなど、ほかが破棄することがある
+        private bool IsOwnEventSystemDestroyed()
+        {
+            return !ReferenceEquals(eventSystemObject, null) && eventSystemObject == null;
+        }
+
+        private void ReassignDisposedDefaultActions()
+        {
             // 既定のアクションはすべてのモジュールが共有していて、1 つを無効にすると破棄されるので、使っていた利用側のモジュールに割り当て直させる。
             // 1 つずつ入れ直すと、次の無効化が、割り当て直したアクションを破棄するので、すべて無効にしてから有効にする
             var brokenModules = new List<InputSystemUIInputModule>();

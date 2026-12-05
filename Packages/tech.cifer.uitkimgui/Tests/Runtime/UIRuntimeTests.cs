@@ -388,6 +388,26 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator RestoresUserModuleWhenOwnEventSystemIsDestroyed()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "DestroyedByUser");
+            yield return null;
+            var ownObject = Object.FindAnyObjectByType<InputSystemUIInputModule>().gameObject;
+
+            var userObject = new GameObject("UserEventSystem");
+            userObject.AddComponent<EventSystem>();
+            var userModule = userObject.AddComponent<InputSystemUIInputModule>();
+            Object.DestroyImmediate(ownObject);
+            yield return null;
+            yield return null;
+
+            var hasPointAction = userModule.actionsAsset != null && userModule.point.action.enabled;
+            Object.Destroy(userObject);
+            Assert.IsTrue(hasPointAction, "利用側の入力モジュールの既定のアクションが破棄されたまま");
+        }
+
+        [UnityTest]
         public IEnumerator KeepsInactivePanelRaycasterPlacedByUser()
         {
             yield return null;
