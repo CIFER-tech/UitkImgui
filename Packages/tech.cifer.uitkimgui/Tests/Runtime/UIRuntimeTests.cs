@@ -345,6 +345,25 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator SwitchesToUserEventSystemAfterOwnInputModuleIsRemoved()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "ModuleRemoved");
+            yield return null;
+            Object.Destroy(Object.FindAnyObjectByType<InputSystemUIInputModule>());
+            yield return null;
+            yield return null;
+
+            var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+            yield return null;
+            yield return null;
+
+            var eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+            Object.Destroy(userEventSystem.gameObject);
+            CollectionAssert.AreEqual(new[] { userEventSystem }, eventSystems, "UitkImgui の EventSystem が残った");
+        }
+
+        [UnityTest]
         public IEnumerator RemovesOwnEventSystemWhenAnotherAppearsLater()
         {
             yield return null;

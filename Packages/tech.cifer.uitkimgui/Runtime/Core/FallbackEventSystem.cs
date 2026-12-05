@@ -35,7 +35,7 @@ namespace UitkImgui
         private void Update()
         {
             // 利用側のモジュールが現れて次の Update までに消えると、数は変わらないまま、共有している既定のアクションが破棄される
-            if (eventSystemObject != null && ownModule.enabled && ownModule.actionsAsset == null)
+            if (ownModule != null && ownModule.enabled && ownModule.actionsAsset == null)
             {
                 // 割り当て直すだけではアクションが有効にならないので、入れ直す
                 ownModule.enabled = false;
@@ -106,7 +106,8 @@ namespace UitkImgui
 
         private void RemoveOwnEventSystem()
         {
-            var defaultActions = ownModule.actionsAsset;
+            // 利用側がモジュールを外したり無効にしたりしていると、使っていたアクションはない
+            var defaultActions = ownModule != null ? ownModule.actionsAsset : null;
             // Destroy はフレームの終わりまで効かない。同じフレームの次の確認で利用側のものと数えず、下の入れ直しがパネル用の GameObject を作れるよう、すぐに破棄する
             DestroyImmediate(eventSystemObject);
             eventSystemObject = null;
@@ -124,7 +125,7 @@ namespace UitkImgui
             var brokenModules = new List<InputSystemUIInputModule>();
             foreach (var module in FindObjectsByType<InputSystemUIInputModule>(FindObjectsSortMode.None))
             {
-                if (module.enabled && ReferenceEquals(module.actionsAsset, defaultActions))
+                if (module.enabled && !ReferenceEquals(defaultActions, null) && ReferenceEquals(module.actionsAsset, defaultActions))
                 {
                     module.enabled = false;
                     brokenModules.Add(module);
