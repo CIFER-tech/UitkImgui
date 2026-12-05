@@ -257,6 +257,19 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiToggleCurrentIsUpToDateInValueSubscriberAfterOptionsChange()
+        {
+            var toggles = window.AddMultiToggle("Flags", new[] { "A", "B" });
+            IReadOnlyList<string> namesInSubscriber = null;
+            toggles.Values[0].Changed += _ => namesInSubscriber = toggles.Current.Value;
+            toggles.Options.Value = new[] { "C", "D" };
+
+            toggles.Values[0].Value = true;
+
+            CollectionAssert.AreEqual(new[] { "C" }, namesInSubscriber, "利用側の購読の中で、Current が古い");
+        }
+
+        [Test]
         public void MultiToggleValuesShrinkWhenOptionsShrink()
         {
             var names = new UiValue<IReadOnlyList<string>>(new[] { "A", "B", "C" });

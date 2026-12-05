@@ -8,8 +8,6 @@ namespace UitkImgui
         private readonly VisualElement row;
         private readonly List<UiValue<bool>> values = new();
         private readonly SelectedNamesCache selectedNames = new();
-        // 選択肢を作り直すたびに、古い Toggle への購読だけを捨てる
-        private readonly DisposableBag itemSubscriptions = new();
         private bool isRebuilding;
 
         public UiValue<IReadOnlyList<string>> Options { get; }
@@ -18,7 +16,6 @@ namespace UitkImgui
         internal MultiTogglePart(Bindable<string> label, Bindable<IReadOnlyList<string>> options)
             : base("MultiToggle", label)
         {
-            Disposables.Add(itemSubscriptions);
             Disposables.Add(new DisposableAction(DisposeValues));
             row = Root.Q("row");
             Options = BindProperty(options);
@@ -28,41 +25,51 @@ namespace UitkImgui
         private void Rebuild(IReadOnlyList<string> names)
         {
             isRebuilding = true;
-            itemSubscriptions.Clear();
             row.Clear();
             while (values.Count > names.Count)
             {
                 values[values.Count - 1].Dispose();
                 values.RemoveAt(values.Count - 1);
             }
-            while (values.Count < names.Count)
-            {
-                values.Add(new UiValue<bool>(false));
-            }
-
             for (var i = 0; i < names.Count; i++)
             {
-                AddToggle(names[i], values[i]);
+                AddToggle(names[i], i);
+            }
+            while (values.Count < names.Count)
+            {
+                AddValue();
             }
             // 項目ごとの購読が最初の値を流すたびに作り直さず、最後に 1 回だけ更新する
             isRebuilding = false;
             UpdateCurrent(names);
         }
 
-        private void AddToggle(string name, UiValue<bool> value)
+        private void AddToggle(string name, int index)
         {
             var toggle = new Toggle(name);
             toggle.AddToClassList("uitkimgui-part__row-toggle");
-            toggle.RegisterValueChangedCallback(changeEvent => value.Value = changeEvent.newValue);
-            itemSubscriptions.Add(value.Subscribe(isOn =>
+            toggle.RegisterValueChangedCallback(changeEvent => values[index].Value = changeEvent.newValue);
+            if (index < values.Count)
             {
-                toggle.SetValueWithoutNotify(isOn);
+                toggle.SetValueWithoutNotify(values[index].Value);
+            }
+            row.Add(toggle);
+        }
+
+        private void AddValue()
+        {
+            var index = values.Count;
+            var value = new UiValue<bool>(false);
+            values.Add(value);
+            // 作ったときに購読して付け直さない。利用側の購読より先に呼ばれるので、利用側が読む Current は新しい
+            value.Subscribe(isOn =>
+            {
+                ((Toggle)row[index]).SetValueWithoutNotify(isOn);
                 if (!isRebuilding)
                 {
                     UpdateCurrent(Options.Value);
                 }
-            }));
-            row.Add(toggle);
+            });
         }
 
         private void DisposeValues()
