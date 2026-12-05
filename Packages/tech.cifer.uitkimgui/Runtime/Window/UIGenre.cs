@@ -11,8 +11,8 @@ namespace UitkImgui
         private bool isDisposed;
 
         public string Name { get; }
-        // 帯の並び順。小さいほど上で、同じ値は作った順
-        public UiValue<byte> Order { get; }
+        // 帯の並び順。小さいほど上で、同じ値は作った順。負の値で、指定のないものより上へ置ける
+        public UiValue<sbyte> Order { get; }
 
         // Disposed の通知は破棄の最後なので、破棄の途中かどうかは、これで調べる
         internal bool IsDisposed => isDisposed;
@@ -21,20 +21,20 @@ namespace UitkImgui
 
         internal event Action<UIGenre> Disposed;
 
-        internal UIGenre(UIRoot root, string name, byte order)
+        internal UIGenre(UIRoot root, string name, sbyte order)
         {
             this.root = root;
             Name = name;
-            Order = new UiValue<byte>(order);
+            Order = new UiValue<sbyte>(order);
         }
 
-        public UIWindow AddWindow(string windowName, byte order = UI.DefaultOrder)
+        public UIWindow AddWindow(string windowName, sbyte order = 0)
         {
             return GetOrCreateWindow(windowName, null, true, order);
         }
 
         // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く
-        public UIWindow AddWindow(string windowName, Vector2 defaultSize, bool isVisible = true, byte order = UI.DefaultOrder)
+        public UIWindow AddWindow(string windowName, Vector2 defaultSize, bool isVisible = true, sbyte order = 0)
         {
             return GetOrCreateWindow(windowName, defaultSize, isVisible, order);
         }
@@ -57,7 +57,7 @@ namespace UitkImgui
             Disposed?.Invoke(this);
         }
 
-        private UIWindow GetOrCreateWindow(string windowName, Vector2? defaultSize, bool isVisible, byte order)
+        private UIWindow GetOrCreateWindow(string windowName, Vector2? defaultSize, bool isVisible, sbyte order)
         {
             if (isDisposed)
             {

@@ -4,10 +4,10 @@ namespace UitkImgui
 {
     internal readonly struct TabSortKey : IComparable<TabSortKey>
     {
-        private readonly byte order;
+        private readonly sbyte order;
         private readonly int sequence;
 
-        internal TabSortKey(byte order, int sequence)
+        internal TabSortKey(sbyte order, int sequence)
         {
             this.order = order;
             this.sequence = sequence;

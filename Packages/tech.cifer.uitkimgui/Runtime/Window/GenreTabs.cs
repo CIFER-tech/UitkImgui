@@ -59,7 +59,7 @@ namespace UitkImgui
             window.Disposed += _ => windowButton.RemoveFromHierarchy();
         }
 
-        private void SortByOrder(VisualElement button, UiValue<byte> order)
+        private void SortByOrder(VisualElement button, UiValue<sbyte> order)
         {
             var sequence = nextSequence++;
             order.Subscribe(value =>

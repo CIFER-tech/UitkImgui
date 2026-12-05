@@ -77,7 +77,7 @@ namespace UitkImgui.Tests
             using var closedWindow = new UIWindow("DefaultVisible", "Closed", 0);
             using var toggledWindow = new UIWindow("DefaultVisible", toggledWindowName, 1);
             using var tabs = new GenreTabs();
-            using var genre = new UIGenre(null, "DefaultVisible", UI.DefaultOrder);
+            using var genre = new UIGenre(null, "DefaultVisible", 0);
             tabs.Add(genre);
             tabs.Add(genre, closedWindow);
             tabs.Add(genre, toggledWindow);

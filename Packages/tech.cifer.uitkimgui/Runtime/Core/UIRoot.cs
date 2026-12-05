@@ -244,7 +244,7 @@ namespace UitkImgui
             return false;
         }
 
-        internal UIGenre AddGenre(string genreName, byte order)
+        internal UIGenre AddGenre(string genreName, sbyte order)
         {
             // OnClickAsync のキャンセルの続きが足したジャンルは、一覧を写したあとに登録され、破棄されない
             if (isDestroying)
@@ -272,7 +272,7 @@ namespace UitkImgui
         }
 
         // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く。保存した状態は、あとの Attach が戻す
-        internal UIWindow CreateWindow(UIGenre genre, string windowName, Vector2? defaultSize, bool isVisible, byte order)
+        internal UIWindow CreateWindow(UIGenre genre, string windowName, Vector2? defaultSize, bool isVisible, sbyte order)
         {
             var key = UIWindow.MakeKey(genre.Name, windowName);
             if (!cascadeIndexesByKey.TryGetValue(key, out var cascadeIndex))

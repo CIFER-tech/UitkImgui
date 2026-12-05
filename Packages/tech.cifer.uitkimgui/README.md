@@ -154,14 +154,14 @@ private void SetPlaying(bool isPlaying)
 
 - 左の帯にジャンルのボタンが縦に並ぶ。押すと、そのジャンルの窓名の一覧が、帯の右へ出る (上詰め)。選ばれているジャンルをもう一度押すと、一覧を閉じる。起動時は、どのジャンルも選ばれていない。
 - ジャンルは `UI.AddGenre(name)` で作る。窓がなくてもボタンが出て、`genre.Dispose()` で中の窓ごと消える。同じ名前の `AddGenre` と `genre.AddWindow` は、すでにあるものを返し、ほかの引数は無視する。
-- ジャンルと窓名は、`order` (`byte`) の小さい順に上から並び、同じ値は作った順になる。指定しないと中間の `UI.DefaultOrder` (128) になる。上へ寄せるときは 0、下へ寄せるときは 255 に近い値を指定する。作ったあとは `Order` で変える。`order` は保存しない。
+- ジャンルと窓名は、`order` (`sbyte`) の小さい順に上から並び、同じ値は作った順になる。指定しないと 0 になる。上へ寄せるときは負の値、下へ寄せるときは正の値を指定する。作ったあとは `Order` で変える。`order` は保存しない。
 - 上の帯に、現在時刻、アプリを起動してからの時間、FPS が出る。FPS は 0.5 秒ごとの平均。
 
 ```csharp
-var camera = UI.AddGenre("Camera", order: 0);
+var camera = UI.AddGenre("Camera", order: -1);
 var exposure = camera.AddWindow("Exposure");
-var debug = camera.AddWindow("Debug", order: byte.MaxValue);
-camera.Order.Value = UI.DefaultOrder;
+var debug = camera.AddWindow("Debug", order: sbyte.MaxValue);
+camera.Order.Value = 0;
 ```
 
 上の帯には、窓と同じ Add 系で要素を足せる。足した要素は、組み込みの要素の右へ並ぶ。

@@ -43,7 +43,7 @@ namespace UitkImgui
         // false のとき、右下のつまみを隠し、ドラッグで大きさを変えられなくする。SetBounds や SetDefaults での指定は妨げない
         public UiValue<bool> IsResizable { get; } = new(true);
         // 帯の窓名の並び順。小さいほど上で、同じ値は作った順。子窓は帯に出ないので、効かない
-        public UiValue<byte> Order { get; } = new(UI.DefaultOrder);
+        public UiValue<sbyte> Order { get; } = new();
 
         public event Action BoundsChanged
         {

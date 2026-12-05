@@ -16,7 +16,7 @@ namespace UitkImgui.Tests
         {
             tabs = new GenreTabs();
             // 窓は UIRoot を通さずに作るので、ジャンルの UIRoot は要らない
-            genre = new UIGenre(null, "Camera", UI.DefaultOrder);
+            genre = new UIGenre(null, "Camera", 0);
             tabs.Add(genre);
         }
 
@@ -35,9 +35,9 @@ namespace UitkImgui.Tests
         [Test]
         public void GenresAreSortedByOrderThenCreation()
         {
-            tabs.Add(new UIGenre(null, "Bottom", byte.MaxValue));
-            tabs.Add(new UIGenre(null, "Light", UI.DefaultOrder));
-            tabs.Add(new UIGenre(null, "Top", 0));
+            tabs.Add(new UIGenre(null, "Bottom", sbyte.MaxValue));
+            tabs.Add(new UIGenre(null, "Light", 0));
+            tabs.Add(new UIGenre(null, "Top", sbyte.MinValue));
 
             CollectionAssert.AreEqual(new[] { "Top", "Camera", "Light", "Bottom" }, GenreNames());
         }
@@ -45,9 +45,9 @@ namespace UitkImgui.Tests
         [Test]
         public void ChangingGenreOrderResorts()
         {
-            tabs.Add(new UIGenre(null, "Light", UI.DefaultOrder));
+            tabs.Add(new UIGenre(null, "Light", 0));
 
-            genre.Order.Value = byte.MaxValue;
+            genre.Order.Value = sbyte.MaxValue;
 
             CollectionAssert.AreEqual(new[] { "Light", "Camera" }, GenreNames());
         }
@@ -58,7 +58,7 @@ namespace UitkImgui.Tests
             using var first = new UIWindow("Camera", "First", 0);
             using var second = new UIWindow("Camera", "Second", 1);
             using var top = new UIWindow("Camera", "Top", 2);
-            top.Order.Value = 0;
+            top.Order.Value = sbyte.MinValue;
 
             tabs.Add(genre, first);
             tabs.Add(genre, second);
@@ -75,9 +75,9 @@ namespace UitkImgui.Tests
             tabs.Add(genre, first);
             tabs.Add(genre, second);
 
-            first.Order.Value = byte.MaxValue;
+            first.Order.Value = sbyte.MaxValue;
             CollectionAssert.AreEqual(new[] { "Second", "First" }, WindowNames(), "後ろへ移らない");
-            first.Order.Value = UI.DefaultOrder;
+            first.Order.Value = 0;
 
             CollectionAssert.AreEqual(new[] { "First", "Second" }, WindowNames(), "作った順に戻らない");
         }
