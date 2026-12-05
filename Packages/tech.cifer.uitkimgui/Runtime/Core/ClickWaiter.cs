@@ -1,26 +1,24 @@
 using System;
 using System.Threading;
-using UnityEngine;
+using System.Threading.Tasks;
 
 namespace UitkImgui
 {
     // 次に押されるまでを待つ。押される前に、パーツが破棄されるか、cancellationToken が取り消されたら、キャンセルにする
     internal sealed class ClickWaiter<TResult> : IDisposable
     {
-        private readonly AwaitableCompletionSource<TResult> completion = new();
+        private readonly TaskCompletionSource<TResult> completion = new();
         private DisposableBag owner;
         private Action detach;
         private CancellationTokenRegistration cancellationRegistration;
         private CancellationToken cancellationToken;
         private bool isFinished;
 
-        internal Awaitable<TResult> Start(DisposableBag owner, Action detach, CancellationToken cancellationToken)
+        internal Task<TResult> Start(DisposableBag owner, Action detach, CancellationToken cancellationToken)
         {
             this.owner = owner;
             this.detach = detach;
             this.cancellationToken = cancellationToken;
-            // 終わったあとの Awaitable は取り出せないので、先に取り出す
-            var awaitable = completion.Awaitable;
             owner.Add(this);
             if (!isFinished)
             {
@@ -41,7 +39,7 @@ namespace UitkImgui
                     }
                 });
             }
-            return awaitable;
+            return completion.Task;
         }
 
         internal void Complete(TResult result)
@@ -64,10 +62,9 @@ namespace UitkImgui
             {
                 return;
             }
-            // SetCanceled の例外は、トークンを持たない
             if (cancellationToken.IsCancellationRequested)
             {
-                completion.SetException(new OperationCanceledException(cancellationToken));
+                completion.TrySetCanceled(cancellationToken);
             }
             else
             {

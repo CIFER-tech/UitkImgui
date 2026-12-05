@@ -1,8 +1,18 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
+#if !UNITY_2023_2_OR_NEWER
+using System.Reflection;
+#endif
 using NUnit.Framework;
 using UnityEngine;
+#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI
+using UnityEngine.EventSystems;
+#endif
 using UnityEngine.InputSystem;
+#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI
+using UnityEngine.InputSystem.UI;
+#endif
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -278,6 +288,283 @@ namespace UitkImgui.Tests
             Assert.AreEqual(5, part.Value.Value, "クリックだけで値が変わった");
         }
 
+#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI && UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM
+        [UnityTest]
+        public IEnumerator CreatesNoEventSystemWhenDisabled()
+        {
+            UI.AddWindow("Camera", "Exposure");
+            yield return null;
+            yield return null;
+
+            Assert.IsEmpty(Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None), "止めたのに、EventSystem が作られた");
+        }
+#endif
+
+#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI && !UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM
+        [UnityTest]
+        public IEnumerator CreatesEventSystemWhenSceneHasNone()
+        {
+            yield return null;
+
+            UI.AddWindow("EventSystem", "Created");
+            yield return null;
+
+            Assert.AreEqual(1, Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length, "EventSystem が作られていない");
+        }
+
+        [UnityTest]
+        public IEnumerator DoesNotAddEventSystemWhenSceneHasOne()
+        {
+            yield return null;
+            var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+
+            UI.AddWindow("EventSystem", "Existing");
+            yield return null;
+
+            var eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+            Object.Destroy(userEventSystem.gameObject);
+            Assert.AreEqual(1, eventSystems.Length, "EventSystem が足された");
+        }
+
+        [UnityTest]
+        public IEnumerator RestoresDefaultActionsDisposedByShortLivedModule()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "ShortLived");
+            yield return null;
+            var ownModule = Object.FindAnyObjectByType<InputSystemUIInputModule>();
+
+            var userObject = new GameObject("ShortLivedEventSystem");
+            userObject.AddComponent<EventSystem>();
+            userObject.AddComponent<InputSystemUIInputModule>();
+            Object.DestroyImmediate(userObject);
+            yield return null;
+            yield return null;
+
+            Assert.IsTrue(ownModule.actionsAsset != null && ownModule.point.action.enabled, "UitkImgui の入力モジュールの既定のアクションが破棄されたまま");
+        }
+
+        [UnityTest]
+        public IEnumerator KeepsCustomActionsSharedWithOwnModule()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "CustomActions");
+            yield return null;
+            var customActions = ScriptableObject.CreateInstance<InputActionAsset>();
+            Object.FindAnyObjectByType<InputSystemUIInputModule>().actionsAsset = customActions;
+
+            var userObject = new GameObject("UserEventSystem");
+            userObject.AddComponent<EventSystem>();
+            var userModule = userObject.AddComponent<InputSystemUIInputModule>();
+            userModule.actionsAsset = customActions;
+            yield return null;
+            yield return null;
+
+            var isKept = userModule.actionsAsset == customActions;
+            Object.Destroy(userObject);
+            Object.Destroy(customActions);
+            Assert.IsTrue(isKept, "利用側の独自のアクションが、既定のものに置き換わった");
+        }
+
+        [UnityTest]
+        public IEnumerator KeepsIndividualActionsSetOnOwnModule()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "IndividualActions");
+            yield return null;
+            var customActions = ScriptableObject.CreateInstance<InputActionAsset>();
+            var customPoint = InputActionReference.Create(
+                customActions.AddActionMap("Custom").AddAction("Point", InputActionType.PassThrough, "<Pointer>/position"));
+            var ownModule = Object.FindAnyObjectByType<InputSystemUIInputModule>();
+            ownModule.actionsAsset = null;
+            ownModule.point = customPoint;
+            yield return null;
+            yield return null;
+
+            var isKept = ownModule.point == customPoint;
+            Object.Destroy(customPoint);
+            Object.Destroy(customActions);
+            Assert.IsTrue(isKept, "利用側が個別に入れたアクションが、既定のものに置き換わった");
+        }
+
+        [UnityTest]
+        public IEnumerator RestoresUserModuleWhenOwnEventSystemIsDestroyed()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "DestroyedByUser");
+            yield return null;
+            var ownObject = Object.FindAnyObjectByType<InputSystemUIInputModule>().gameObject;
+
+            var userObject = new GameObject("UserEventSystem");
+            userObject.AddComponent<EventSystem>();
+            var userModule = userObject.AddComponent<InputSystemUIInputModule>();
+            Object.DestroyImmediate(ownObject);
+            yield return null;
+            yield return null;
+
+            var hasPointAction = userModule.actionsAsset != null && userModule.point.action.enabled;
+            Object.Destroy(userObject);
+            Assert.IsTrue(hasPointAction, "利用側の入力モジュールの既定のアクションが破棄されたまま");
+        }
+
+        [UnityTest]
+        public IEnumerator KeepsInactivePanelRaycasterPlacedByUser()
+        {
+            yield return null;
+            var userObject = new GameObject("UserRaycaster");
+            userObject.SetActive(false);
+            userObject.AddComponent<PanelRaycaster>();
+
+            UI.AddWindow("EventSystem", "UserRaycaster");
+            yield return null;
+
+            var isKept = userObject != null;
+            Object.Destroy(userObject);
+            Assert.IsTrue(isKept, "利用側の GameObject が破棄された");
+        }
+
+        [UnityTest]
+        public IEnumerator KeepsClickableWhenUserEventSystemIsDeactivated()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "Deactivated");
+            yield return null;
+            var userObject = new GameObject("UserEventSystem");
+            userObject.AddComponent<EventSystem>();
+            yield return null;
+            yield return null;
+
+            userObject.SetActive(false);
+            yield return null;
+            yield return null;
+
+            var panelRaycasterCount = Object.FindObjectsByType<PanelRaycaster>(FindObjectsSortMode.None).Length;
+            Object.Destroy(userObject);
+            Assert.AreEqual(1, panelRaycasterCount, "窓がクリックを受ける PanelRaycaster がない");
+        }
+
+        [UnityTest]
+        public IEnumerator KeepsOwnInputModuleDisabledByUser()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "Disabled");
+            yield return null;
+            var ownModule = Object.FindAnyObjectByType<InputSystemUIInputModule>();
+
+            ownModule.enabled = false;
+            yield return null;
+            yield return null;
+
+            var isEnabled = ownModule.enabled;
+            ownModule.enabled = true;
+            Assert.IsFalse(isEnabled, "利用側が無効にした入力モジュールが、有効に戻された");
+        }
+
+        [UnityTest]
+        public IEnumerator SwitchesToUserEventSystemAfterOwnInputModuleIsRemoved()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "ModuleRemoved");
+            yield return null;
+            Object.Destroy(Object.FindAnyObjectByType<InputSystemUIInputModule>());
+            yield return null;
+            yield return null;
+
+            var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+            yield return null;
+            yield return null;
+
+            var eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+            Object.Destroy(userEventSystem.gameObject);
+            CollectionAssert.AreEqual(new[] { userEventSystem }, eventSystems, "UitkImgui の EventSystem が残った");
+        }
+
+        [UnityTest]
+        public IEnumerator KeepsClickableWhenOneOfTwoUserEventSystemsIsDestroyed()
+        {
+            yield return null;
+            var first = new GameObject("FirstUserEventSystem");
+            first.AddComponent<EventSystem>();
+            UI.AddWindow("EventSystem", "TwoToOne");
+            yield return null;
+            yield return null;
+            var second = new GameObject("SecondUserEventSystem");
+            second.AddComponent<EventSystem>();
+            yield return null;
+            yield return null;
+
+            Object.Destroy(first);
+            yield return null;
+            yield return null;
+
+            var panelRaycasterCount = Object.FindObjectsByType<PanelRaycaster>(FindObjectsSortMode.None).Length;
+            Object.Destroy(second);
+            Assert.AreEqual(1, panelRaycasterCount, "窓がクリックを受ける PanelRaycaster がない");
+        }
+
+        [UnityTest]
+        public IEnumerator CreatesEventSystemWhenDisabledUserEventSystemIsDestroyed()
+        {
+            yield return null;
+            var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+            UI.AddWindow("EventSystem", "DisabledThenDestroyed");
+            yield return null;
+            userEventSystem.enabled = false;
+            yield return null;
+            yield return null;
+
+            Object.Destroy(userEventSystem.gameObject);
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(1, Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length, "代わりの EventSystem が作られていない");
+        }
+
+        [UnityTest]
+        public IEnumerator RestoresPanelRaycasterBesideUserRaycaster()
+        {
+            yield return null;
+            var userRaycaster = new GameObject("UserRaycaster").AddComponent<PanelRaycaster>();
+            UI.AddWindow("EventSystem", "BesideRaycaster");
+            yield return null;
+            yield return null;
+
+            var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+            yield return null;
+            yield return null;
+
+            var panelObjectCount = userEventSystem.GetComponentsInChildren<PanelRaycaster>().Length;
+            Object.Destroy(userEventSystem.gameObject);
+            Object.Destroy(userRaycaster.gameObject);
+            Assert.AreEqual(1, panelObjectCount, "UitkImgui のパネル用の PanelRaycaster がない");
+        }
+
+        [UnityTest]
+        public IEnumerator RemovesOwnEventSystemWhenAnotherAppearsLater()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "Later");
+            yield return null;
+
+            var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+            var userModule = userEventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
+            var secondModule = new GameObject("SecondUserEventSystem").AddComponent<InputSystemUIInputModule>();
+            yield return null;
+            yield return null;
+
+            var eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+            var panelRaycasterCount = Object.FindObjectsByType<PanelRaycaster>(FindObjectsSortMode.None).Length;
+            var hasPointAction = userModule.actionsAsset != null && userModule.point.action.enabled;
+            var hasSecondPointAction = secondModule.actionsAsset != null && secondModule.point.action.enabled;
+            Object.Destroy(userEventSystem.gameObject);
+            Object.Destroy(secondModule.gameObject);
+            Assert.IsTrue(eventSystems.All(eventSystem => eventSystem.name.EndsWith("UserEventSystem")), "UitkImgui の EventSystem が残った");
+            Assert.AreEqual(1, panelRaycasterCount, "窓がクリックを受ける PanelRaycaster がない");
+            Assert.IsTrue(hasPointAction, "利用側の入力モジュールの既定のアクションが破棄された");
+            Assert.IsTrue(hasSecondPointAction, "2 つ目の入力モジュールの既定のアクションが破棄された");
+        }
+#endif
+
         [UnityTest]
         public IEnumerator StatusBarPartsFitInOneRow()
         {
@@ -397,8 +684,16 @@ namespace UitkImgui.Tests
             yield return null;
 
             var bar = range.Root.Q(className: "unity-min-max-slider__dragger").worldBound;
-            Assert.AreEqual(bar.xMin, range.Root.Q(className: "unity-min-max-slider__min-thumb").worldBound.xMax, 0.5f, "下限のつまみが帯から離れた");
-            Assert.AreEqual(bar.xMax, range.Root.Q(className: "unity-min-max-slider__max-thumb").worldBound.xMin, 0.5f, "上限のつまみが帯から離れた");
+            var minThumb = range.Root.Q(className: "unity-min-max-slider__min-thumb").worldBound;
+            var maxThumb = range.Root.Q(className: "unity-min-max-slider__max-thumb").worldBound;
+#if UNITY_2023_2_OR_NEWER
+            Assert.AreEqual(bar.xMin, minThumb.xMax, 0.5f, "下限のつまみが帯から離れた");
+            Assert.AreEqual(bar.xMax, maxThumb.xMin, 0.5f, "上限のつまみが帯から離れた");
+#else
+            // 2023.2 より前は、つまみが帯の内側の両端にある
+            Assert.AreEqual(bar.xMin, minThumb.xMin, 0.5f, "下限のつまみが帯の端から離れた");
+            Assert.AreEqual(bar.xMax, maxThumb.xMax, 0.5f, "上限のつまみが帯の端から離れた");
+#endif
         }
 
         [UnityTest]
@@ -582,6 +877,9 @@ namespace UitkImgui.Tests
 
             var shortLabel = shortToggle.Root.Q<Label>("label");
             var longLabel = longToggle.Root.Q<Label>("label");
+#if !UNITY_2023_2_OR_NEWER
+            RepaintRuntimePanels();
+#endif
             Assert.IsTrue(longLabel.isElided, "長いラベルが省略されない");
             Assert.IsFalse(shortLabel.isElided, "短いラベルまで省略された");
             Assert.AreEqual(shortToggle.Root.layout.height, longToggle.Root.layout.height, "長いラベルで行が高くなる");
@@ -616,6 +914,18 @@ namespace UitkImgui.Tests
             Assert.AreEqual(90f, log.Root.Q<ScrollView>("scroll").mouseWheelScrollSize, "Log に反映されない");
             Assert.AreEqual(90f, genreColumn.mouseWheelScrollSize, "ジャンルの列に反映されない");
         }
+
+#if !UNITY_2023_2_OR_NEWER
+        // 2022.3 の batch mode は実行時のパネルを描画せず、isElided は描画のときに決まるので、描画させる
+        private static void RepaintRuntimePanels()
+        {
+            var utility = typeof(VisualElement).Assembly.GetType("UnityEngine.UIElements.UIElementsRuntimeUtility");
+            foreach (var name in new[] { "UpdateRuntimePanels", "RepaintOverlayPanels" })
+            {
+                utility.GetMethod(name, BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public).Invoke(null, null);
+            }
+        }
+#endif
 
         private TDevice AddDevice<TDevice>() where TDevice : InputDevice
         {
