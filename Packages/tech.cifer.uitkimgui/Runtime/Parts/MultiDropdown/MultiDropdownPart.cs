@@ -46,7 +46,6 @@ namespace UitkImgui
             Disposables.Add(IsInteractable.Subscribe(_ => CloseListIfUnavailable()));
         }
 
-        // 選択を names だけにする。選択肢にない名前は無視する
         public void Select(params string[] names)
         {
             var selectedIndices = new List<int>(names.Length);
