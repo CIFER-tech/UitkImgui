@@ -11,12 +11,17 @@ namespace UitkImgui.Editor
     {
         internal const string Symbol = "UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM";
 
-        internal static bool IsCreatingEventSystem
+        internal static bool IsCreatingEventSystem => !PlayerSettings.GetScriptingDefineSymbols(ActiveTarget).Split(';').Contains(Symbol);
+
+        // Editor のスクリプトは、Build Settings で選んでいるものではなく、アクティブなターゲットの define でコンパイルされる
+        private static NamedBuildTarget ActiveTarget
         {
             get
             {
-                var target = NamedBuildTarget.FromBuildTargetGroup(EditorUserBuildSettings.selectedBuildTargetGroup);
-                return !PlayerSettings.GetScriptingDefineSymbols(target).Split(';').Contains(Symbol);
+                var group = BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget);
+                var isDedicatedServer = group == BuildTargetGroup.Standalone
+                    && EditorUserBuildSettings.standaloneBuildSubtarget == StandaloneBuildSubtarget.Server;
+                return isDedicatedServer ? NamedBuildTarget.Server : NamedBuildTarget.FromBuildTargetGroup(group);
             }
         }
 
