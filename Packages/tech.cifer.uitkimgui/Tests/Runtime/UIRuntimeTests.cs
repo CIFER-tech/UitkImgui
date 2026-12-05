@@ -55,13 +55,18 @@ namespace UitkImgui.Tests
         [UnityTest]
         public IEnumerator SetDefaultVisibleKeepsVisibilityChosenByButtons()
         {
-            // 前の実行で保存した状態を戻した窓は、開閉が決まっているので、ボタンの配線を確かめられない
-            var genreName = "DefaultVisible" + System.Guid.NewGuid();
-            var toggledWindowName = "Toggled";
-            var closedWindow = UI.AddWindow(genreName, "Closed");
-            var toggledWindow = UI.AddWindow(genreName, toggledWindowName);
-            yield return null;
+            UI.AddWindow("Smoke", "Window");
             var root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            // UI.AddWindow の窓は開閉が保存され、次の実行では開閉が決まった状態で作られるので、保存しない窓を使う
+            var toggledWindowName = "Toggled";
+            using var closedWindow = new UIWindow("DefaultVisible", "Closed", 0);
+            using var toggledWindow = new UIWindow("DefaultVisible", toggledWindowName, 1);
+            var tabs = new GenreTabs();
+            tabs.Add(closedWindow);
+            tabs.Add(toggledWindow);
+            root.Add(closedWindow.Root);
+            root.Add(tabs.Root);
+            yield return null;
 
             Submit(closedWindow.Root.Q<Button>("close"));
             Submit(root.Query<Button>(className: "uitkimgui-tabs__window-button").Where(button => button.text == toggledWindowName).First());
