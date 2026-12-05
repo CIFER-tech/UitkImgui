@@ -9,6 +9,7 @@ namespace UitkImgui
         private const string SelectedClass = "uitkimgui-part__row-button--selected";
 
         private readonly VisualElement row;
+        private readonly SelectedNamesCache selectedNames = new();
 
         public UiValue<IReadOnlyList<string>> Options { get; }
 
@@ -24,7 +25,7 @@ namespace UitkImgui
                 Value.Value = OptionNames.Within(Value.Value, names.Count);
             }));
             Disposables.Add(Value.Subscribe(_ => ShowSelection()));
-            BindCurrent(() => OptionNames.Pick(Options.Value, Value.Value));
+            BindCurrent(() => selectedNames.KeepIfUnchanged(Value.Value, OptionNames.Pick(Options.Value, Value.Value)));
             RefreshCurrentOn(Value);
             RefreshCurrentOn(Options);
         }

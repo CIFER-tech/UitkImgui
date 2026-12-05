@@ -12,6 +12,7 @@ namespace UitkImgui
         private readonly VisualElement list;
         private readonly Button header;
         private readonly AnchoredOverlay listOverlay;
+        private readonly SelectedNamesCache selectedNames = new();
         private IReadOnlyList<int> replacingIndices;
 
         public UiValue<IReadOnlyList<string>> Options { get; }
@@ -35,7 +36,7 @@ namespace UitkImgui
                 Value.Value = OptionNames.Within(selectedIndices, names.Count);
             }));
             Disposables.Add(Value.Subscribe(_ => ShowSelection()));
-            BindCurrent(() => OptionNames.Pick(Options.Value, Value.Value));
+            BindCurrent(() => selectedNames.KeepIfUnchanged(Value.Value, OptionNames.Pick(Options.Value, Value.Value)));
             RefreshCurrentOn(Value);
             RefreshCurrentOn(Options);
             Disposables.Add(Current.Subscribe(names => header.text = names.Count > 0 ? string.Join(", ", names) : NoneText));
