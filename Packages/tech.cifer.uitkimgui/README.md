@@ -20,6 +20,7 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 
 - Unity 2022.3 以降
 - Input System (`com.unity.inputsystem`)。Player Settings の `Active Input Handling` は `Input System Package (New)`。旧 Input Manager は使わない
+- Unity 2023.2 より前では、uGUI (`com.unity.ugui`)。2022.3 の既定のテンプレートには入っている。依存には含めないので、ないときは Package Manager で足す
 
 Unity 2023.2 より前の UI Toolkit が Input System の入力を受けるには、`EventSystem` と `InputSystemUIInputModule` が必要になる。シーンに `EventSystem` がないときは UitkImgui が作り、利用側の `EventSystem` があるときはそれを使う。実行中に利用側の `EventSystem` を足したときは、次の `Update` で切り替わるので、`EventSystem.current` を使う操作はそのあとに行う。利用側の `EventSystem` コンポーネントを `enabled = false` にしたときは、入力を止める意図とみなして代わりを作らないので、UitkImgui の UI も操作できない。
 
