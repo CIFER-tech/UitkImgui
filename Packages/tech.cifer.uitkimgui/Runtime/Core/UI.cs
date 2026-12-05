@@ -15,7 +15,7 @@ namespace UitkImgui
 
         private static UIRoot root;
 
-        // 最初の AddWindow か StatusBar より前に設定したときだけ反映される
+        // 最初の AddGenre か StatusBar より前に設定したときだけ反映される
         public static PanelSettings PanelSettings { get; set; }
 
         public static StatusBar StatusBar => GetRoot().StatusBar;
@@ -36,15 +36,9 @@ namespace UitkImgui
         // AnimationCurve の編集パネルの移動。押している間、ポインタの動きに合わせて動く
         public static InputAction CurvePanAction => FindAction(InputActionNames.CurvePan);
 
-        public static UIWindow AddWindow(string genreName, string windowName)
+        public static UIGenre AddGenre(string genreName, sbyte order = 0)
         {
-            return GetRoot().AddWindow(genreName, windowName);
-        }
-
-        // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く
-        public static UIWindow AddWindow(string genreName, string windowName, Vector2 defaultSize, bool isVisible = true)
-        {
-            return GetRoot().AddWindow(genreName, windowName, defaultSize, isVisible);
+            return GetRoot().AddGenre(genreName, order);
         }
 
         private static UIRoot GetRoot()
@@ -99,7 +93,7 @@ namespace UitkImgui
             Object.DontDestroyOnLoad(rootObject);
             UIRoot newRoot;
 
-            // 失敗した状態で残すと、次の AddWindow がもう 1 つ作ってしまう
+            // 失敗した状態で残すと、次の AddGenre か StatusBar がもう 1 つ作ってしまう
             try
             {
                 // UIDocument は OnEnable で UI を組むので、panelSettings を入れてから有効にする

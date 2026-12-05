@@ -7,7 +7,7 @@ namespace UitkImgui
         public static AnimationCurvePart AddAnimationCurve(
             this IPartContainer container, Bindable<string> label, AnimationCurve initialCurve = null)
         {
-            return container.Add(new AnimationCurvePart(label, initialCurve));
+            return container.Place(new AnimationCurvePart(label, initialCurve));
         }
     }
 }

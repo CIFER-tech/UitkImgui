@@ -8,7 +8,7 @@ namespace UitkImgui
         public static TransportPart AddTransport(
             this IPartContainer container, Bindable<float> duration, Bindable<float> frameRate, float initialTime = 0f)
         {
-            return container.Add(new TransportPart(duration, frameRate, initialTime));
+            return container.Place(new TransportPart(duration, frameRate, initialTime));
         }
 
         /// <summary>押される前にパーツが破棄されたときは、キャンセルになる。</summary>

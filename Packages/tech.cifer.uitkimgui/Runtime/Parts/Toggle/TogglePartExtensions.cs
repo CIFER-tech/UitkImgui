@@ -4,7 +4,7 @@ namespace UitkImgui
     {
         public static TogglePart AddToggle(this IPartContainer container, Bindable<string> label, bool initialValue = false)
         {
-            return container.Add(new TogglePart(label, initialValue));
+            return container.Place(new TogglePart(label, initialValue));
         }
     }
 }

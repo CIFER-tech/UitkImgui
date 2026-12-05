@@ -9,7 +9,7 @@ public sealed class UitkImguiR3Sample : MonoBehaviour
 
     private void Start()
     {
-        var window = UI.AddWindow("R3", "Controls");
+        var window = UI.AddGenre("R3").AddWindow("Controls");
 
         var title = new ReactiveProperty<string>("Exposure").AddTo(this);
         window.AddLabel(title);

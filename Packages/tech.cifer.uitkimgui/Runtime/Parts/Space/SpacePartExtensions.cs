@@ -11,7 +11,7 @@ namespace UitkImgui
 
         public static SpacePart AddSpace(this IPartContainer container, Bindable<float> height)
         {
-            return container.Add(new SpacePart(height));
+            return container.Place(new SpacePart(height));
         }
     }
 }

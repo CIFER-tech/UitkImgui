@@ -11,7 +11,7 @@ namespace UitkImgui
 
         public static ColorPart AddColor(this IPartContainer container, Bindable<string> label, Color initialValue)
         {
-            return container.Add(new ColorPart(label, initialValue));
+            return container.Place(new ColorPart(label, initialValue));
         }
     }
 }

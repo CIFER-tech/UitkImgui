@@ -144,7 +144,7 @@ public sealed class UitkImguiSample : MonoBehaviour
     // 全部を出すと帯に入りきらないので、窓で選んだパーツだけを帯に出す。隠すだけなので、並び順と値は保たれる
     private void BuildStatusBarSelector((string Name, UIPart Part)[] entries)
     {
-        var window = UI.AddWindow("Basic", "Header Parts");
+        var window = UI.AddGenre("Basic").AddWindow("Header Parts");
         var selector = window.AddMultiDropdown("Parts", entries.Select(entry => entry.Name).ToArray());
         selector.Value
             .Subscribe(selected =>
@@ -159,7 +159,7 @@ public sealed class UitkImguiSample : MonoBehaviour
 
     private void BuildControlsWindow()
     {
-        var window = UI.AddWindow("Basic", "Controls");
+        var window = UI.AddGenre("Basic").AddWindow("Controls");
 
         var title = new UiValue<string>("Exposure");
         window.AddLabel(title);
@@ -187,7 +187,7 @@ public sealed class UitkImguiSample : MonoBehaviour
 
     private void BuildSelectWindow()
     {
-        var window = UI.AddWindow("Basic", "Select");
+        var window = UI.AddGenre("Basic").AddWindow("Select");
 
         var buttonRow = window.AddButtonRow(Modes);
         buttonRow.Clicked += index => Debug.Log($"Clicked: {Modes[index]}");
@@ -201,7 +201,7 @@ public sealed class UitkImguiSample : MonoBehaviour
 
     private void BuildNumberWindow()
     {
-        var window = UI.AddWindow("Value", "Numbers");
+        var window = UI.AddGenre("Value").AddWindow("Numbers");
 
         window.AddHeader("Fields");
         window.AddIntField("Int", 1);
@@ -220,7 +220,7 @@ public sealed class UitkImguiSample : MonoBehaviour
 
     private void BuildInteractableWindow()
     {
-        var window = UI.AddWindow("Basic", "Interactable");
+        var window = UI.AddGenre("Basic").AddWindow("Interactable");
 
         var interactable = window.AddToggle("Interactable", false);
         window.AddSeparator();
@@ -269,7 +269,7 @@ public sealed class UitkImguiSample : MonoBehaviour
 
     private void BuildDisplayWindow()
     {
-        var window = UI.AddWindow("Value", "Display");
+        var window = UI.AddGenre("Value").AddWindow("Display");
 
         progress = window.AddProgressBar("Progress", 0f, 1f);
         window.AddAnimationCurve("Curve", AnimationCurve.EaseInOut(0f, 0f, 1f, 1f));
@@ -279,7 +279,7 @@ public sealed class UitkImguiSample : MonoBehaviour
 
     private void BuildTransportWindow()
     {
-        var window = UI.AddWindow("Value", "Transport");
+        var window = UI.AddGenre("Value").AddWindow("Transport");
 
         var transport = window.AddTransport(10f, 30f);
         transport.IsRecordButtonVisible.Value = true;

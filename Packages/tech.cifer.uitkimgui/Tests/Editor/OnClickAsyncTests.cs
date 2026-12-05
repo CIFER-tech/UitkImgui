@@ -154,7 +154,7 @@ namespace UitkImgui.Tests
             var added = new LabelPart(title);
             Exception thrown = null;
             var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
-            awaiter.OnCompleted(() => thrown = Assert.Catch(() => window.Add(added)));
+            awaiter.OnCompleted(() => thrown = Assert.Catch(() => ((IPartContainer)window).Place(added)));
             window.AddLabel("last");
 
             window.Dispose();

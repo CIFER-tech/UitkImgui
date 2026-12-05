@@ -7,7 +7,7 @@ namespace UitkImgui
     {
         public static ButtonPart AddButton(this IPartContainer container, Bindable<string> label)
         {
-            return container.Add(new ButtonPart(label));
+            return container.Place(new ButtonPart(label));
         }
 
         /// <summary>次に押されるまで待つ。押される前にパーツが破棄されたときも、キャンセルになる。</summary>

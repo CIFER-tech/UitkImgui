@@ -1,7 +1,7 @@
 {
   "name": "tech.cifer.uitkimgui",
   "displayName": "UitkImgui",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "unity": "2022.3",
   "description": "UI Toolkit で作る、IMGUI のように呼び出して並べる実行時 UI。R3 があれば連携できる (任意)。",
   "documentationUrl": "https://github.com/CIFER-tech/UitkImgui",

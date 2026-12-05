@@ -7,7 +7,7 @@ namespace UitkImgui
         public static MultiSelectButtonsPart AddMultiSelectButtons(
             this IPartContainer container, Bindable<string> label, Bindable<IReadOnlyList<string>> names)
         {
-            return container.Add(new MultiSelectButtonsPart(label, names));
+            return container.Place(new MultiSelectButtonsPart(label, names));
         }
     }
 }

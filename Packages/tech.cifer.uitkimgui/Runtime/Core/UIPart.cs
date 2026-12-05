@@ -36,30 +36,6 @@ namespace UitkImgui
             Root.RemoveFromHierarchy();
         }
 
-        // 破棄済みの置き場所が受け取れなかったときに使う。呼び出し側は例外で作ったばかりのパーツを受け取れないので、破棄して購読を残さない。
-        // どこかに置かれたパーツは、置き場所の持ち物なので、残す
-        internal void DisposeIfUnplaced()
-        {
-            if (Root.parent == null)
-            {
-                Dispose();
-            }
-        }
-
-        internal void ThrowIfNotPlaceable()
-        {
-            // 破棄したパーツを置くと、反応しないまま表示される
-            if (Disposables.IsDisposed)
-            {
-                throw new ObjectDisposedException(GetType().Name);
-            }
-            // 元の置き場所の一覧に残ったまま移すと、元の置き場所を破棄したとき、移したパーツも破棄される
-            if (Root.parent != null)
-            {
-                throw new InvalidOperationException("パーツは、すでに置かれている");
-            }
-        }
-
         private protected UiValue<T> BindProperty<T>(Bindable<T> source)
         {
             var property = new UiValue<T>();

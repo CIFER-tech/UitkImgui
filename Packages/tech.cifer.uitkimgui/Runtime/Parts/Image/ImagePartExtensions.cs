@@ -6,7 +6,7 @@ namespace UitkImgui
     {
         public static ImagePart AddImage(this IPartContainer container, Bindable<string> label, Texture initialTexture = null)
         {
-            return container.Add(new ImagePart(label, initialTexture));
+            return container.Place(new ImagePart(label, initialTexture));
         }
     }
 }

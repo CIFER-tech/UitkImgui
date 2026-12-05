@@ -4,7 +4,7 @@ namespace UitkImgui
     {
         public static TextFieldPart AddTextField(this IPartContainer container, Bindable<string> label, string initialValue = "")
         {
-            return container.Add(new TextFieldPart(label, initialValue));
+            return container.Place(new TextFieldPart(label, initialValue));
         }
     }
 }

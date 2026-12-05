@@ -7,7 +7,7 @@ namespace UitkImgui
     {
         public static RecordButtonPart AddRecordButton(this IPartContainer container)
         {
-            return container.Add(new RecordButtonPart());
+            return container.Place(new RecordButtonPart());
         }
 
         /// <summary>押される前にパーツが破棄されたときは、キャンセルになる。</summary>

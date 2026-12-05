@@ -42,6 +42,8 @@ namespace UitkImgui
         public UiValue<bool> IsVisible { get; } = new(true);
         // false のとき、右下のつまみを隠し、ドラッグで大きさを変えられなくする。SetBounds や SetDefaults での指定は妨げない
         public UiValue<bool> IsResizable { get; } = new(true);
+        // 帯の窓名の並び順。小さいほど上で、同じ値は作った順。子窓は帯に出ないので、効かない
+        public UiValue<sbyte> Order { get; } = new();
 
         public event Action BoundsChanged
         {
@@ -155,15 +157,14 @@ namespace UitkImgui
             hasDecidedVisibility = true;
         }
 
-        public TPart Add<TPart>(TPart part) where TPart : UIPart
+        TPart IPartContainer.Place<TPart>(TPart part)
         {
             if (isDisposed)
             {
-                part.DisposeIfUnplaced();
+                // 呼び出し側は例外で作ったばかりのパーツを受け取れないので、破棄して購読を残さない
+                part.Dispose();
                 throw new ObjectDisposedException(nameof(UIWindow));
             }
-
-            part.ThrowIfNotPlaceable();
 
             Content.Add(part.Root);
             parts.Add(part);
@@ -229,6 +230,7 @@ namespace UitkImgui
             scrollSizeSubscription.Dispose();
             IsVisible.Dispose();
             IsResizable.Dispose();
+            Order.Dispose();
             boundsChangedListeners.Clear();
             Root.RemoveFromHierarchy();
             Disposed?.Invoke(this);

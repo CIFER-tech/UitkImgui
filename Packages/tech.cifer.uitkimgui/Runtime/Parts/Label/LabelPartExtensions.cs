@@ -4,7 +4,7 @@ namespace UitkImgui
     {
         public static LabelPart AddLabel(this IPartContainer container, Bindable<string> text)
         {
-            return container.Add(new LabelPart(text));
+            return container.Place(new LabelPart(text));
         }
     }
 }

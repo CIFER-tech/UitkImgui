@@ -4,7 +4,8 @@ UI Toolkit (ランタイム) で作る、IMGUI のように呼び出して並べ
 `AddButton` や `AddSlider` を呼ぶと、ウィンドウの中に上から順に並ぶ。値の変化は `UiValue<T>` と C# の `event` で通知する。
 
 ```csharp
-var window = UI.AddWindow("Camera", "Exposure"); // ジャンル名, ウィンドウ名
+var camera = UI.AddGenre("Camera");           // 左の帯のジャンル
+var window = camera.AddWindow("Exposure");    // ジャンルの中のウィンドウ
 
 var title = new UiValue<string>("Exposure");
 window.AddLabel(title);
@@ -97,7 +98,6 @@ UI.MouseWheelScrollSize.Value = 30f;
 - MultiDropdown、MultiSelectButtons、MultiToggle の `Current` は、選ばれている名前の一覧。番号か名前が変わったときに通知する (同じ名前の選択肢があるので、番号も比べる)。選択肢にない番号の名前は含まない。MultiDropdown と MultiSelectButtons の `Value` に重複した番号を入れると、重複を除いた一覧に書き換わる。
 - Dropdown は、`Select("B")` で名前を指定して選べる (その名前がなければ何もしない)。選択肢の入れ替えと選択を一度で行うには、`ReplaceOptions(options, selectedIndex)` を使う。
 - MultiDropdown は、`Select("A", "C")` で選択を指定した名前だけにする (ない名前は無視し、引数がなければ全部外す。`List<string>` などの `IReadOnlyList<string>` も渡せる)。入れ替えは `ReplaceOptions(options, selectedIndices)`。
-- 1 つのパーツは 1 か所にしか置けない。置いたパーツをもう一度 `Add` すると、同じ場所でも別の場所でも `InvalidOperationException` になる。破棄したパーツの `Add` は `ObjectDisposedException` になる。
 - Add 系の引数は、固定値でも `UiValue<T>` でも渡せる (`Bindable<T>`)。
 - Vector2、Vector3、Vector4 は、軸のラベル (X、Y、Z、W) を、`AddVector3(label, value, "Width", "Height", "Depth")` のように渡して変えられる。`AxisLabels` で、後からも変えられる。
 - Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。
@@ -152,7 +152,16 @@ private void SetPlaying(bool isPlaying)
 画面の左と上に、帯を置く。
 
 - 左の帯にジャンルのボタンが縦に並ぶ。押すと、そのジャンルの窓名の一覧が、帯の右へ出る (上詰め)。選ばれているジャンルをもう一度押すと、一覧を閉じる。起動時は、どのジャンルも選ばれていない。
+- ジャンルは `UI.AddGenre(name)` で作る。窓がなくてもボタンが出て、`genre.Dispose()` で中の窓ごと消える。同じ名前の `AddGenre` と `genre.AddWindow` は、すでにあるものを返し、ほかの引数は無視する。
+- ジャンルと窓名は、`order` (`sbyte`) の小さい順に上から並び、同じ値は作った順になる。指定しないと 0 になる。上へ寄せるときは負の値、下へ寄せるときは正の値を指定する。作ったあとは `Order` で変える。`order` は保存しない。
 - 上の帯に、現在時刻、アプリを起動してからの時間、FPS が出る。FPS は 0.5 秒ごとの平均。
+
+```csharp
+var camera = UI.AddGenre("Camera", order: -1);
+var exposure = camera.AddWindow("Exposure");
+var debug = camera.AddWindow("Debug", order: sbyte.MaxValue);
+camera.Order.Value = 0;
+```
 
 上の帯には、窓と同じ Add 系で要素を足せる。足した要素は、組み込みの要素の右へ並ぶ。
 
@@ -235,6 +244,22 @@ exposure.Value.AsObservable().Subscribe(value => Apply(value)).AddTo(this);
 | `TransportPart.RecordClicked` | `OnRecordClickAsObservable()` |
 
 これらの `Observable` は、パーツが破棄されても完了しない。
+
+## 2.x からの移行
+
+3.0.0 で、`UI.AddWindow` をなくした。ジャンルを作ってから、窓を足す。
+
+```csharp
+// 2.x
+var window = UI.AddWindow("Camera", "Exposure", new Vector2(320f, 200f));
+
+// 3.0.0
+var window = UI.AddGenre("Camera").AddWindow("Exposure", new Vector2(320f, 200f));
+```
+
+`UIWindow`・`FoldoutPart`・`StatusBar` の `Add(part)` もなくした。パーツは `AddLabel` などで足し、あとから別の場所へは移せない。
+
+ジャンルは、窓をすべて破棄しても帯に残る。消すときは `genre.Dispose()` を呼ぶ。保存した窓の位置・大きさ・表示状態は、そのまま引き継ぐ。
 
 ## 1.x からの移行
 

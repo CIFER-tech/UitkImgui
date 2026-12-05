@@ -28,9 +28,9 @@ namespace UitkImgui
             Root.RegisterCallback<WheelEvent>(evt => evt.StopPropagation(), TrickleDown.TrickleDown);
             Root.RegisterCallback<PointerDownEvent>(StopLogDrag, TrickleDown.TrickleDown);
             // 組み込みの要素を先に足し、ユーザの要素をその右へ並べる
-            Clock = Add(new LabelPart(string.Empty));
-            Uptime = Add(new LabelPart(string.Empty));
-            Fps = Add(new LabelPart(string.Empty));
+            Clock = this.AddLabel(string.Empty);
+            Uptime = this.AddLabel(string.Empty);
+            Fps = this.AddLabel(string.Empty);
             Clock.Root.AddToClassList("uitkimgui-status-bar__clock");
             Uptime.Root.AddToClassList("uitkimgui-status-bar__uptime");
             Fps.Root.AddToClassList("uitkimgui-status-bar__fps");
@@ -41,15 +41,13 @@ namespace UitkImgui
             Fps.Label.Value = StatusBarFormat.FpsPlaceholder;
         }
 
-        public TPart Add<TPart>(TPart part) where TPart : UIPart
+        TPart IPartContainer.Place<TPart>(TPart part)
         {
             if (isDisposed)
             {
-                part.DisposeIfUnplaced();
+                part.Dispose();
                 throw new ObjectDisposedException(nameof(StatusBar));
             }
-
-            part.ThrowIfNotPlaceable();
 
             Root.Add(part.Root);
             parts.Add(part);
