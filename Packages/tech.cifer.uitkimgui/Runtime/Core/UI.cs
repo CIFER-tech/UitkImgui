@@ -97,6 +97,8 @@ namespace UitkImgui
                 newRoot = rootObject.AddComponent<UIRoot>();
 #if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI
                 rootObject.AddComponent<FallbackEventSystem>();
+#elif !UNITY_2023_2_OR_NEWER && !ENABLE_LEGACY_INPUT_MANAGER
+                Debug.LogWarning("UitkImgui: Unity 2023.2 より前で UI を操作するには、com.unity.ugui が必要です。");
 #endif
                 rootObject.SetActive(true);
                 newRoot.Initialize(document.rootVisualElement);
