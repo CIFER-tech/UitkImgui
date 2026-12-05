@@ -6,11 +6,11 @@ using System.Reflection;
 #endif
 using NUnit.Framework;
 using UnityEngine;
-#if !UNITY_2023_2_OR_NEWER
+#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI
 using UnityEngine.EventSystems;
 #endif
 using UnityEngine.InputSystem;
-#if !UNITY_2023_2_OR_NEWER
+#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI
 using UnityEngine.InputSystem.UI;
 #endif
 using UnityEngine.InputSystem.LowLevel;
@@ -250,7 +250,7 @@ namespace UitkImgui.Tests
             Assert.AreEqual(5, part.Value.Value, "クリックだけで値が変わった");
         }
 
-#if !UNITY_2023_2_OR_NEWER
+#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI
         [UnityTest]
         public IEnumerator CreatesEventSystemWhenSceneHasNone()
         {

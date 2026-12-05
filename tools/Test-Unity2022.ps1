@@ -30,6 +30,7 @@ $manifest = [ordered]@{
         "org.nuget.r3" = "1.3.1"
         "com.unity.inputsystem" = "1.14.0"
         "com.unity.test-framework" = "1.1.33"
+        "com.unity.ugui" = "1.0.0"
         "com.unity.modules.animation" = "1.0.0"
         "com.unity.modules.imageconversion" = "1.0.0"
         "com.unity.modules.imgui" = "1.0.0"

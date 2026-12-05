@@ -11,8 +11,7 @@
     "imgui"
   ],
   "dependencies": {
-    "com.unity.inputsystem": "1.14.0",
-    "com.unity.ugui": "1.0.0"
+    "com.unity.inputsystem": "1.14.0"
   },
   "samples": [
     {

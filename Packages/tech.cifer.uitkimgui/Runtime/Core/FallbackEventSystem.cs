@@ -1,4 +1,4 @@
-#if !UNITY_2023_2_OR_NEWER
+#if !UNITY_2023_2_OR_NEWER && UITKIMGUI_UGUI
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
