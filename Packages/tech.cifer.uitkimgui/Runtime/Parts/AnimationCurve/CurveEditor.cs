@@ -1,5 +1,4 @@
 using System;
-using R3;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
@@ -31,7 +30,7 @@ namespace UitkImgui
         private readonly Label originLabel;
         private readonly FloatField timeField;
         private readonly FloatField valueField;
-        private readonly ReactiveProperty<AnimationCurve> curveProperty;
+        private readonly UiValue<AnimationCurve> curveProperty;
         private readonly AnchoredOverlay overlay;
         private readonly InputAction zoomAction;
         private readonly InputAction panAction;
@@ -51,7 +50,7 @@ namespace UitkImgui
             VisualElement canvas,
             FloatField timeField,
             FloatField valueField,
-            ReactiveProperty<AnimationCurve> curveProperty,
+            UiValue<AnimationCurve> curveProperty,
             AnchoredOverlay overlay)
         {
             this.canvas = canvas;

@@ -43,11 +43,11 @@ namespace UitkImgui.Tests
             Measure("Control(ToString)", true, i => sink = i.ToString());
             foreach (var isInteractable in new[] { true, false })
             {
-                slider.Interactable.Value = isInteractable;
-                floatField.Interactable.Value = isInteractable;
-                intField.Interactable.Value = isInteractable;
-                vector3.Interactable.Value = isInteractable;
-                progress.Interactable.Value = isInteractable;
+                slider.IsInteractable.Value = isInteractable;
+                floatField.IsInteractable.Value = isInteractable;
+                intField.IsInteractable.Value = isInteractable;
+                vector3.IsInteractable.Value = isInteractable;
+                progress.IsInteractable.Value = isInteractable;
 
                 Measure("Slider", isInteractable, i => slider.Value.Value = i);
                 Measure("FloatField", isInteractable, i => floatField.Value.Value = i);

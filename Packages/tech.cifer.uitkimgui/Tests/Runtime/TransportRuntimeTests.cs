@@ -1,7 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
-using R3;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -24,7 +23,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator SeekSliderMovesValueAndRaisesOnSeek()
+        public IEnumerator SeekSliderMovesValueAndRaisesSeeked()
         {
             var transport = CreateTransport(out var seeks);
             yield return null;
@@ -85,13 +84,13 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator OnSeekIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
+        public IEnumerator SeekedIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
         {
-            var duration = new ReactiveProperty<float>(10f);
+            var duration = new UiValue<float>(10f);
             var window = UI.AddWindow("Transport", "Window");
             var transport = window.AddTransport(duration, 30f, 8f);
             var seeks = new List<float>();
-            transport.OnSeek.Subscribe(seeks.Add);
+            transport.Seeked += seeks.Add;
             yield return null;
 
             duration.Value = 5f;
@@ -100,7 +99,7 @@ namespace UitkImgui.Tests
             transport.Value.Value = 0f;
             Click(transport.Root.Q<Button>("stepBack"));
 
-            CollectionAssert.IsEmpty(seeks, "利用側の変更や、動かないコマ送りで OnSeek が出た");
+            CollectionAssert.IsEmpty(seeks, "利用側の変更や、動かないコマ送りで Seeked が出た");
         }
 
         [UnityTest]
@@ -164,7 +163,7 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
-        public IEnumerator ShrinkingDurationWhileDraggingDoesNotRaiseOnSeek()
+        public IEnumerator ShrinkingDurationWhileDraggingDoesNotRaiseSeeked()
         {
             var transport = CreateTransport(out var seeks);
             yield return null;
@@ -179,16 +178,16 @@ namespace UitkImgui.Tests
             Assert.AreEqual(draggedTime, seekSlider.value, "操作中になっていない");
             transport.Duration.Value = 3f;
 
-            CollectionAssert.IsEmpty(seeks, "つまみを動かしていないのに OnSeek が出た");
+            CollectionAssert.IsEmpty(seeks, "つまみを動かしていないのに Seeked が出た");
 
             SendPointer(track, EventType.MouseUp, track.worldBound.center, LeftButton);
         }
 
         [UnityTest]
-        public IEnumerator ThumbStaysAtPressedTimeWhenHostWritesInOnSeek()
+        public IEnumerator ThumbStaysAtPressedTimeWhenHostWritesInSeeked()
         {
             var transport = CreateTransport(out var seeks);
-            transport.OnSeek.Subscribe(_ => transport.Value.Value = 9f);
+            transport.Seeked += _ => transport.Value.Value = 9f;
             yield return null;
             yield return null;
             var seekSlider = transport.Root.Q<Slider>("seek");
@@ -208,7 +207,7 @@ namespace UitkImgui.Tests
             var window = UI.AddWindow("Transport", "Window");
             var transport = window.AddTransport(10f, 30f, initialTime);
             var seekList = new List<float>();
-            transport.OnSeek.Subscribe(seekList.Add);
+            transport.Seeked += seekList.Add;
             seeks = seekList;
             return transport;
         }

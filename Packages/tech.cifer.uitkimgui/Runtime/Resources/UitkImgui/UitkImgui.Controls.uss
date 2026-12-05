@@ -394,7 +394,7 @@
     width: 6px;
 }
 
-/* Transport: 1 行目にシークバ、2 行目に操作を並べる。部品の既定 (横並び) を縦に直す */
+/* Transport: 1 行目にシークバー、2 行目に操作を並べる。部品の既定 (横並び) を縦に直す */
 
 .uitkimgui-surface .uitkimgui-transport {
     flex-direction: column;
@@ -405,7 +405,7 @@
     flex-grow: 0;
 }
 
-/* シークバには、右端に付ける数値欄がないので、線を右の枠からも離す */
+/* シークバーには、右端に付ける数値欄がないので、線を右の枠からも離す */
 .uitkimgui-surface .uitkimgui-transport .uitkimgui-part__input .unity-base-slider__input {
     padding-right: 4px;
 }
