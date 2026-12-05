@@ -79,6 +79,7 @@ namespace UitkImgui.Tests
             tabs.Add(toggledWindow);
             root.Add(closedWindow.Root);
             root.Add(tabs.Root);
+            tabs.ToggleSelection("DefaultVisible");
             yield return null;
 
             Submit(closedWindow.Root.Q<Button>("close"));
