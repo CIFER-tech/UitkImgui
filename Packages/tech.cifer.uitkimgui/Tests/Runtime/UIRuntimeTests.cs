@@ -111,7 +111,7 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void AddWindowWhileUIRootIsDestroyingThrows()
+        public void AddGenreWhileUIRootIsDestroyingThrows()
         {
             var window = UI.AddGenre("Smoke").AddWindow("Destroyed");
             Exception thrown = null;
