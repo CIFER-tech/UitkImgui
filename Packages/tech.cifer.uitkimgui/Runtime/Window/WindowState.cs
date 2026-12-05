@@ -11,7 +11,7 @@ namespace UitkImgui
         public float width;
         public float height;
         public bool isVisible;
-        // 位置と大きさだけを保存した状態。否定形なのは、この項目がない保存ファイルで、開閉を戻すため
-        public bool isVisibilityUndecided;
+        // true なら開閉を戻さない。この項目がない保存ファイルは false になり、開閉も戻る
+        public bool hasOnlyBounds;
     }
 }
