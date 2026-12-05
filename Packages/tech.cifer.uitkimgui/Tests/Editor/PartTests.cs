@@ -111,8 +111,8 @@ namespace UitkImgui.Tests
 
             dropdown.Select("B");
 
-            Assert.AreEqual(1, dropdown.Value.Value);
-            Assert.AreEqual("B", dropdown.Current.Value);
+            Assert.AreEqual(1, dropdown.Value.Value, "名前の番号が選ばれない");
+            Assert.AreEqual("B", dropdown.Current.Value, "Current が選んだ名前にならない");
         }
 
         [Test]
@@ -122,7 +122,7 @@ namespace UitkImgui.Tests
 
             dropdown.Select("Z");
 
-            Assert.AreEqual(1, dropdown.Value.Value);
+            Assert.AreEqual(1, dropdown.Value.Value, "ない名前で、選択が変わった");
         }
 
         [Test]
@@ -178,7 +178,7 @@ namespace UitkImgui.Tests
 
             dropdown.Dispose();
 
-            Assert.AreEqual("B", dropdown.Current.Value);
+            Assert.AreEqual("B", dropdown.Current.Value, "破棄したあとに、最後の名前が読めない");
         }
 
         [Test]
@@ -189,7 +189,7 @@ namespace UitkImgui.Tests
 
             dropdown.ReplaceOptions(options, 1);
 
-            Assert.AreEqual(1, dropdown.Value.Value);
+            Assert.AreEqual(1, dropdown.Value.Value, "同じリストを渡すと、番号が反映されない");
         }
 
         [Test]
@@ -311,7 +311,7 @@ namespace UitkImgui.Tests
             dropdown.ReplaceOptions(new[] { "C", "D", "E" }, new[] { 2 });
 
             Assert.AreEqual(1, values.Count, "途中の選択が通知された");
-            CollectionAssert.AreEqual(new[] { 2 }, values[0]);
+            CollectionAssert.AreEqual(new[] { 2 }, values[0], "指定した番号が通知されない");
             // Current は整形のたびに別のリストになるので、同じ中身が続けて通知される
             Assert.IsNotEmpty(names, "名前が通知されない");
             foreach (var notifiedNames in names)
