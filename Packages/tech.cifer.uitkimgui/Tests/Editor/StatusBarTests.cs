@@ -107,6 +107,17 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddingPartPlacedInWindowThrows()
+        {
+            using var window = new UIWindow("Camera", "Focus", 0);
+            var part = window.AddLabel("text");
+            var placement = part.Root.parent;
+
+            Assert.Throws<InvalidOperationException>(() => statusBar.Add(part), "窓のパーツを上部バーに足せる");
+            Assert.AreSame(placement, part.Root.parent, "窓のパーツが移された");
+        }
+
+        [Test]
         public void BuiltInElementsHaveClassesForFixedWidth()
         {
             Assert.IsTrue(statusBar.Clock.Root.ClassListContains("uitkimgui-status-bar__clock"), "Clock");

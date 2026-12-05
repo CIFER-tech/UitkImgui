@@ -46,6 +46,20 @@ namespace UitkImgui
             }
         }
 
+        internal void ThrowIfNotPlaceable()
+        {
+            // 破棄したパーツを置くと、反応しないまま表示される
+            if (Disposables.IsDisposed)
+            {
+                throw new ObjectDisposedException(GetType().Name);
+            }
+            // 元の置き場所の一覧に残ったまま移すと、元の置き場所を破棄したとき、移したパーツも破棄される
+            if (Root.parent != null)
+            {
+                throw new InvalidOperationException("パーツは、すでに置かれている");
+            }
+        }
+
         private protected UiValue<T> BindProperty<T>(Bindable<T> source)
         {
             var property = new UiValue<T>();

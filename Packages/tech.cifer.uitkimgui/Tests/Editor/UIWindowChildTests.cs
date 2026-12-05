@@ -337,6 +337,34 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddingPartPlacedInOtherWindowThrows()
+        {
+            using var owner = new UIWindow("Camera", "Focus", 1);
+            var part = owner.AddLabel("text");
+            var placement = part.Root.parent;
+
+            Assert.Throws<InvalidOperationException>(() => parent.Add(part), "ほかの窓のパーツを足せる");
+            Assert.AreSame(placement, part.Root.parent, "ほかの窓のパーツが移された");
+        }
+
+        [Test]
+        public void AddingDisposedPartThrows()
+        {
+            var part = parent.AddLabel("text");
+            part.Dispose();
+
+            Assert.Throws<ObjectDisposedException>(() => parent.Add(part), "破棄したパーツを足せる");
+        }
+
+        [Test]
+        public void AddingSamePartTwiceThrows()
+        {
+            var part = parent.AddLabel("text");
+
+            Assert.Throws<InvalidOperationException>(() => parent.Add(part), "同じパーツを 2 回足せる");
+        }
+
+        [Test]
         public void DisposingChildDoesNotDisposeParent()
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));

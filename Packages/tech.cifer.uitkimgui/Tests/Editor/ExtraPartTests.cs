@@ -71,6 +71,17 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void AddingPartPlacedInWindowToFoldoutThrows()
+        {
+            var foldout = window.AddFoldout("Group");
+            var part = window.AddLabel("text");
+            var placement = part.Root.parent;
+
+            Assert.Throws<System.InvalidOperationException>(() => foldout.Add(part), "窓のパーツを Foldout に足せる");
+            Assert.AreSame(placement, part.Root.parent, "窓のパーツが移された");
+        }
+
+        [Test]
         public void FoldoutChildPartsDisposeWithFoldout()
         {
             var foldout = window.AddFoldout("Group");

@@ -35,6 +35,8 @@ namespace UitkImgui
                 throw new ObjectDisposedException(nameof(FoldoutPart));
             }
 
+            part.ThrowIfNotPlaceable();
+
             content.Add(part.Root);
             Disposables.Add(part);
             return part;

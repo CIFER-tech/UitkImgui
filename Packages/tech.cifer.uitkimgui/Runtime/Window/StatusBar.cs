@@ -49,6 +49,8 @@ namespace UitkImgui
                 throw new ObjectDisposedException(nameof(StatusBar));
             }
 
+            part.ThrowIfNotPlaceable();
+
             Root.Add(part.Root);
             parts.Add(part);
             return part;

@@ -163,6 +163,8 @@ namespace UitkImgui
                 throw new ObjectDisposedException(nameof(UIWindow));
             }
 
+            part.ThrowIfNotPlaceable();
+
             Content.Add(part.Root);
             parts.Add(part);
             return part;
