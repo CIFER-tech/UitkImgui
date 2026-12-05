@@ -176,7 +176,7 @@ namespace UitkImgui
         private void StepFrames(int frameCount)
         {
             IsPlaying.Value = false;
-            // シークバで格子の間に置かれた時刻から押しても、フレームの格子の上へ載るよう、フレーム番号へ丸めてから進める
+            // シークバーで格子の間に置かれた時刻から押しても、フレームの格子の上へ載るよう、フレーム番号へ丸めてから進める
             var framesPerSecond = Mathf.Max(FrameRate.Value, 1f);
             SeekTo((Mathf.Round(Value.Value * framesPerSecond) + frameCount) / framesPerSecond);
         }
