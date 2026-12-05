@@ -281,7 +281,10 @@ public sealed class UitkImguiSample : MonoBehaviour
     {
         var window = UI.AddWindow("Value", "Transport");
 
-        transports.Add(window.AddTransport(10f, 30f));
+        var transport = window.AddTransport(10f, 30f);
+        transport.IsRecordButtonVisible.Value = true;
+        transport.RecordClicked += () => transport.IsRecording.Value = !transport.IsRecording.Value;
+        transports.Add(transport);
     }
 
     // 時刻を進めるのは利用側。Timeline なら、ここで director.time を Value へ写し、Seeked で director.time へ戻す

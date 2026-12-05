@@ -95,6 +95,63 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void RecordButtonIsShownOnlyWhenFlagIsSet()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            var recordButton = transport.Root.Q<Button>("record");
+
+            Assert.AreEqual(DisplayStyle.None, recordButton.style.display.value, "既定で表示される");
+
+            transport.IsRecordButtonVisible.Value = true;
+
+            Assert.AreEqual(DisplayStyle.Flex, recordButton.style.display.value, "フラグを立てても表示されない");
+        }
+
+        [Test]
+        public void RecordingWriteHighlightsRecordButton()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            var recordButton = transport.Root.Q<Button>("record");
+            var icon = recordButton.Q<ShapeIcon>();
+
+            Assert.IsFalse(recordButton.ClassListContains("uitkimgui-transport__button--recording"), "停止中のボタンが赤い");
+            Assert.IsTrue(icon.ClassListContains("uitkimgui-record__icon--idle"), "停止中の丸が赤くない");
+
+            transport.IsRecording.Value = true;
+
+            Assert.IsTrue(recordButton.ClassListContains("uitkimgui-transport__button--recording"), "録画中のボタンが赤くない");
+            Assert.IsFalse(icon.ClassListContains("uitkimgui-record__icon--idle"), "録画中の丸が赤いままで背景に埋もれる");
+            Assert.AreEqual(ShapeIconKind.Record, icon.Kind, "録画中に図形が置き換わった");
+        }
+
+        [Test]
+        public void RecordingStartsAndStopsPlayback()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            var playIcon = transport.Root.Q<Button>("play").Q<ShapeIcon>();
+
+            transport.IsRecording.Value = true;
+
+            Assert.IsTrue(transport.IsPlaying.Value, "録画を始めても再生しない");
+            Assert.AreEqual(ShapeIconKind.Pause, playIcon.Kind, "録画中の再生ボタンが一時停止でない");
+
+            transport.IsRecording.Value = false;
+
+            Assert.IsFalse(transport.IsPlaying.Value, "録画を終えても再生が止まらない");
+        }
+
+        [Test]
+        public void StoppingPlaybackEndsRecording()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            transport.IsRecording.Value = true;
+
+            transport.IsPlaying.Value = false;
+
+            Assert.IsFalse(transport.IsRecording.Value, "再生を止めても録画が終わらない");
+        }
+
+        [Test]
         public void LoopWriteUpdatesButtonSelection()
         {
             var transport = window.AddTransport(10f, 30f);

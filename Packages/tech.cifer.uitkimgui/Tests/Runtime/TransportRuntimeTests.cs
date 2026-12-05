@@ -84,6 +84,55 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator RecordButtonRaisesRecordClickedWithoutChangingRecording()
+        {
+            var transport = CreateTransport(out _);
+            transport.IsRecordButtonVisible.Value = true;
+            var clickCount = 0;
+            transport.RecordClicked += () => clickCount++;
+            yield return null;
+
+            Click(transport.Root.Q<Button>("record"));
+
+            Assert.AreEqual(1, clickCount, "押下が通知されない");
+            Assert.IsFalse(transport.IsRecording.Value, "部品が録画の状態を変えた");
+        }
+
+        [UnityTest]
+        public IEnumerator ControlsWithRecordButtonFitInDefaultWidthWindow()
+        {
+            var window = UI.AddWindow("TransportWidth", "Window");
+            var transport = window.AddTransport(10f, 30f);
+            transport.IsRecordButtonVisible.Value = true;
+            // 保存した窓の大きさが残っていても、既定の幅で確かめる
+            window.SetBounds(new Rect(100f, 100f, 280f, 200f));
+            yield return null;
+            yield return null;
+
+            var loop = transport.Root.Q<Button>("loop");
+
+            Assert.LessOrEqual(loop.worldBound.xMax, transport.Root.worldBound.xMax, "右端のループボタンが横にはみ出す");
+            Assert.LessOrEqual(loop.worldBound.yMax, transport.Root.worldBound.yMax, "次の行へ送った分だけ、部品が高くならない");
+        }
+
+        [UnityTest]
+        public IEnumerator TimecodesWrapTogetherInNarrowWindow()
+        {
+            var window = UI.AddWindow("TransportWidth", "Window");
+            var transport = window.AddTransport(10f, 30f);
+            transport.IsRecordButtonVisible.Value = true;
+            window.SetBounds(new Rect(100f, 100f, 240f, 200f));
+            yield return null;
+            yield return null;
+
+            var current = transport.Root.Q("current").worldBound;
+            var duration = transport.Root.Q("duration").worldBound;
+            Assert.Greater(current.y, transport.Root.Q<Button>("play").worldBound.y, "タイムコードが次の行へ送られず、確かめる状況になっていない");
+            Assert.Greater(duration.width, 0f, "長さのタイムコードがレイアウトされていない");
+            Assert.AreEqual(current.y, duration.y, "現在時刻と長さが別の行に分かれる");
+        }
+
+        [UnityTest]
         public IEnumerator SeekedIsNotRaisedWhenNothingMovesOrHostShrinksDuration()
         {
             var duration = new UiValue<float>(10f);

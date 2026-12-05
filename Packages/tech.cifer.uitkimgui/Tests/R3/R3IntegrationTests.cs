@@ -134,6 +134,20 @@ namespace UitkImguiR3Tests
         }
 
         [Test]
+        public void TransportOnRecordClickAsObservable()
+        {
+            var transport = window.AddTransport(10f, 30f);
+            var clickCount = 0;
+            var subscription = transport.OnRecordClickAsObservable().Subscribe(_ => clickCount++);
+
+            transport.ClickRecord();
+            subscription.Dispose();
+            transport.ClickRecord();
+
+            Assert.AreEqual(1, clickCount, "押下が通知されないか、購読を外したあとも通知される");
+        }
+
+        [Test]
         public void ButtonRowOnClickAsObservable()
         {
             var row = window.AddButtonRow(new[] { "A", "B" });
