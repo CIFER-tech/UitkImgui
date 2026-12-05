@@ -26,12 +26,29 @@ namespace UitkImgui
         {
             if (statesByKey.TryGetValue(window.Key, out var state))
             {
-                window.SetBounds(new Rect(state.x, state.y, state.width, state.height));
-                window.IsVisible.Value = state.isVisible;
+                var bounds = new Rect(state.x, state.y, state.width, state.height);
+                if (state.hasOnlyBounds)
+                {
+                    window.SetBounds(bounds);
+                }
+                else
+                {
+                    window.RestoreState(bounds, state.isVisible);
+                }
             }
 
-            Action onBoundsChanged = () => OnWindowChanged(window);
-            Action<bool> onVisibilityChanged = _ => OnWindowChanged(window);
+            Action onBoundsChanged = () =>
+            {
+                var hasOnlyBounds = !statesByKey.TryGetValue(window.Key, out var saved) || saved.hasOnlyBounds;
+                OnWindowChanged(window, hasOnlyBounds);
+            };
+            Action<bool> onVisibilityChanged = _ =>
+            {
+                if (!window.IsApplyingDefaultVisibility)
+                {
+                    OnWindowChanged(window, false);
+                }
+            };
             window.BoundsChanged += onBoundsChanged;
             window.IsVisible.Changed += onVisibilityChanged;
             subscriptionsByWindow.Add(window, new DisposableAction(() =>
@@ -142,7 +159,7 @@ namespace UitkImgui
             }
         }
 
-        private void OnWindowChanged(UIWindow window)
+        private void OnWindowChanged(UIWindow window, bool hasOnlyBounds)
         {
             var bounds = window.Bounds;
             statesByKey[window.Key] = new WindowState
@@ -153,6 +170,7 @@ namespace UitkImgui
                 width = bounds.width,
                 height = bounds.height,
                 isVisible = window.IsVisible.Value,
+                hasOnlyBounds = hasOnlyBounds,
             };
             hasUnsavedChanges = true;
             isSaveScheduled = true;

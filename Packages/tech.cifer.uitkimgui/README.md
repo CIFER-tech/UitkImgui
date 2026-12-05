@@ -64,6 +64,14 @@ Editor は足りないアクションを自動で足し、割り当てが 1 つ�
 
 `UI.ToggleAction`、`UI.CurveZoomAction`、`UI.CurvePanAction` は、アクションがないと `null` を返す。
 
+## ホイールのスクロール量
+
+窓、ジャンルのボタンの列、Log のスクロール量は、まとめて変えられる。既定値は、Unity 2023.2 以降が 9、それより前が 90。
+
+```csharp
+UI.MouseWheelScrollSize.Value = 30f;
+```
+
 ## パーツ
 
 すべてのパーツが `Label`、`IsVisible`、`IsInteractable` を持つ。値を持つパーツはさらに `Value` と `Current` を持つ。
@@ -158,6 +166,7 @@ UI.StatusBar.Fps.IsVisible.Value = false; // 組み込みの要素は、IsVisibl
 - 左の帯のジャンルから出る窓名のボタンで、ウィンドウの表示と非表示を切り替える。右上の x でも閉じる。
 - タイトルバーのドラッグで移動、右下のつまみでサイズを変える。
 - 位置・大きさ・表示状態は `Application.persistentDataPath/UitkImgui/windows.json` に保存し、次回起動時に戻す。パーツの値は保存しない。
+- 作ったあとの窓の開閉を決めるには、`window.SetDefaultVisible(false)` を使う。開閉を保存した窓、帯の窓名のボタン、x、`IsVisible` への代入で開閉した窓、2 回目以降の呼び出しでは何もしないので、前回の開閉が残る。指定した開閉は保存しないので、ユーザが窓を開閉するまでは、窓を動かしたあとでも、あとで変えた既定値が反映される。
 
 ## 同じパネルにほかの UI がある場合
 

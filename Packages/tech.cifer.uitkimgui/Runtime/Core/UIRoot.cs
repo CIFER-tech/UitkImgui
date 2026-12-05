@@ -80,6 +80,7 @@ namespace UitkImgui
             windowsByKey.Clear();
             stateStore?.Dispose();
             StatusBar?.Dispose();
+            genreTabs?.Dispose();
             RemovePopupStyleSheets();
         }
 
@@ -239,7 +240,7 @@ namespace UitkImgui
             return AddWindow(genreName, windowName, null, true);
         }
 
-        // defaultSize と isVisible は、保存した状態がないときだけ効く。保存した状態は、あとの Attach が戻す
+        // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く。保存した状態は、あとの Attach が戻す
         internal UIWindow AddWindow(string genreName, string windowName, Vector2? defaultSize, bool isVisible)
         {
             var key = UIWindow.MakeKey(genreName, windowName);
