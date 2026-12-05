@@ -321,6 +321,19 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdownReplaceOptionsWithSameSelectionDoesNotNotify()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            dropdown.Select("B");
+            var changeCount = 0;
+            dropdown.Value.Changed += _ => changeCount++;
+
+            dropdown.ReplaceOptions(new[] { "C", "D" }, new[] { 1 });
+
+            Assert.AreEqual(0, changeCount, "同じ選択が通知された");
+        }
+
+        [Test]
         public void MultiDropdownReplaceOptionsWithSameListSelectsIndices()
         {
             var options = new[] { "A", "B" };
