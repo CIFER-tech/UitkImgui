@@ -20,6 +20,8 @@ namespace UitkImgui
         private GameObject eventSystemObject;
         private InputSystemUIInputModule ownModule;
         private int checkedEventSystemCount;
+        // 無効な EventSystem は数に入らず、それが消えても数は変わらないので、代わりを作らない理由になっている間は見張る
+        private EventSystem disabledUserEventSystem;
 
         private void Awake()
         {
@@ -41,7 +43,9 @@ namespace UitkImgui
                 ownModule.enabled = false;
                 ownModule.enabled = true;
             }
-            if (EnabledEventSystems.Count == checkedEventSystemCount)
+            var isDisabledOneGone = !ReferenceEquals(disabledUserEventSystem, null)
+                && (disabledUserEventSystem == null || !disabledUserEventSystem.gameObject.activeInHierarchy);
+            if (EnabledEventSystems.Count == checkedEventSystemCount && !isDisabledOneGone)
             {
                 return;
             }
@@ -69,13 +73,17 @@ namespace UitkImgui
         // 利用側の EventSystem があるあいだは、2 つにならないよう、自分のものをなくす
         private void CreateOrRemove()
         {
-            var hasOtherEventSystem = false;
+            EventSystem otherEventSystem = null;
             foreach (var eventSystem in FindObjectsByType<EventSystem>(FindObjectsSortMode.None))
             {
-                hasOtherEventSystem |= eventSystem.gameObject != eventSystemObject;
+                if (eventSystem.gameObject != eventSystemObject)
+                {
+                    otherEventSystem = eventSystem;
+                }
             }
+            disabledUserEventSystem = EnabledEventSystems.Count == 0 ? otherEventSystem : null;
 
-            if (hasOtherEventSystem)
+            if (otherEventSystem != null)
             {
                 if (eventSystemObject != null)
                 {

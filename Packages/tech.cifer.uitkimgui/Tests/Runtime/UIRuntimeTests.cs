@@ -387,6 +387,24 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator CreatesEventSystemWhenDisabledUserEventSystemIsDestroyed()
+        {
+            yield return null;
+            var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+            UI.AddWindow("EventSystem", "DisabledThenDestroyed");
+            yield return null;
+            userEventSystem.enabled = false;
+            yield return null;
+            yield return null;
+
+            Object.Destroy(userEventSystem.gameObject);
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual(1, Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length, "代わりの EventSystem が作られていない");
+        }
+
+        [UnityTest]
         public IEnumerator RemovesOwnEventSystemWhenAnotherAppearsLater()
         {
             yield return null;
