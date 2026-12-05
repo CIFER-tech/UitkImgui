@@ -6,7 +6,7 @@ using UnityEditor.Build;
 
 namespace UitkImgui.Editor
 {
-    // ビルドしたプレイヤーでも効くように、設定は Scripting Define Symbols に持つ
+    // ビルドしたプレイヤでも効くように、設定は Scripting Define Symbols に持つ
     internal static class AutoEventSystemDefine
     {
         internal const string Symbol = "UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM";
