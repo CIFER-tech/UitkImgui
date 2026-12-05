@@ -329,6 +329,27 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator KeepsIndividualActionsSetOnOwnModule()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "IndividualActions");
+            yield return null;
+            var customActions = ScriptableObject.CreateInstance<InputActionAsset>();
+            var customPoint = InputActionReference.Create(
+                customActions.AddActionMap("Custom").AddAction("Point", InputActionType.PassThrough, "<Pointer>/position"));
+            var ownModule = Object.FindAnyObjectByType<InputSystemUIInputModule>();
+            ownModule.actionsAsset = null;
+            ownModule.point = customPoint;
+            yield return null;
+            yield return null;
+
+            var isKept = ownModule.point == customPoint;
+            Object.Destroy(customPoint);
+            Object.Destroy(customActions);
+            Assert.IsTrue(isKept, "利用側が個別に入れたアクションが、既定のものに置き換わった");
+        }
+
+        [UnityTest]
         public IEnumerator KeepsInactivePanelRaycasterPlacedByUser()
         {
             yield return null;

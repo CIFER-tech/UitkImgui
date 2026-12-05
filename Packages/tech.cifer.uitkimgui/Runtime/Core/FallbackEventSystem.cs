@@ -39,8 +39,11 @@ namespace UitkImgui
 
         private void Update()
         {
-            // 利用側のモジュールが現れて次の Update までに消えると、数は変わらないまま、共有している既定のアクションが破棄される
-            if (ownModule != null && ownModule.enabled && ownModule.actionsAsset == null)
+            // 利用側のモジュールが現れて次の Update までに消えると、数は変わらないまま、共有している既定のアクションが破棄される。
+            // 利用側がアセットを外した場合と区別するため、割り当てたアセットを参照したままかも見る
+            var isOwnDefaultActionsDisposed = ownModule != null && ownModule.enabled
+                && ReferenceEquals(ownModule.actionsAsset, assignedDefaultActions) && assignedDefaultActions == null;
+            if (isOwnDefaultActionsDisposed)
             {
                 // 割り当て直すだけではアクションが有効にならないので、入れ直す。
                 // Input System 1.14.1 以降は、入れ直すだけでは、破棄されたアクションを割り当て直さない
