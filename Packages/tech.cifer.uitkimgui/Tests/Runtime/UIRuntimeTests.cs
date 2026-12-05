@@ -92,6 +92,20 @@ namespace UitkImgui.Tests
             Assert.IsFalse(toggledWindow.IsVisible.Value, "帯のボタンで閉じた窓が、既定の開閉で開いた");
         }
 
+        [Test]
+        public void AddWindowWhileSameWindowIsDisposingCreatesNewWindow()
+        {
+            var window = UI.AddWindow("Smoke", "Recreated");
+            UIWindow recreated = null;
+            var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
+            awaiter.OnCompleted(() => recreated = UI.AddWindow("Smoke", "Recreated"));
+
+            window.Dispose();
+
+            Assert.AreNotSame(window, recreated, "破棄中の窓が返った");
+            Assert.AreSame(recreated, UI.AddWindow("Smoke", "Recreated"), "作り直した窓が、一覧から外れた");
+        }
+
         private static void Submit(VisualElement target)
         {
             using (var submit = NavigationSubmitEvent.GetPooled())

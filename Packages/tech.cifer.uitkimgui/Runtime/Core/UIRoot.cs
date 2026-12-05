@@ -248,7 +248,7 @@ namespace UitkImgui
         internal UIWindow AddWindow(string genreName, string windowName, Vector2? defaultSize, bool isVisible)
         {
             var key = UIWindow.MakeKey(genreName, windowName);
-            if (windowsByKey.TryGetValue(key, out var existing))
+            if (windowsByKey.TryGetValue(key, out var existing) && !existing.IsDisposed)
             {
                 return existing;
             }
@@ -266,10 +266,17 @@ namespace UitkImgui
                 window.SetDefaults(defaultSize.Value, isVisible);
             }
             // 破棄された窓を、同じ名前でもう一度作れるよう、一覧から外す
-            window.Disposed += disposed => windowsByKey.Remove(disposed.Key);
+            // 破棄の途中に同じ名前で作り直すと、新しい窓が先に登録されているので、自分のときだけ外す
+            window.Disposed += disposed =>
+            {
+                if (windowsByKey.TryGetValue(disposed.Key, out var registered) && registered == disposed)
+                {
+                    windowsByKey.Remove(disposed.Key);
+                }
+            };
             stateStore.Attach(window);
             genreTabs.Add(window);
-            windowsByKey.Add(key, window);
+            windowsByKey[key] = window;
             return window;
         }
     }

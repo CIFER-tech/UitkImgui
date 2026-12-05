@@ -54,6 +54,9 @@ namespace UitkImgui
 
         internal bool IsApplyingDefaultVisibility { get; private set; }
 
+        // Disposed の通知は破棄の最後なので、破棄の途中かどうかは、これで調べる
+        internal bool IsDisposed => isDisposed;
+
         private bool IsShown => IsVisible.Value && (parent == null || parent.IsShown);
 
         internal VisualElement Root { get; }
