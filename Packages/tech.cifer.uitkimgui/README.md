@@ -94,7 +94,7 @@ UI.MouseWheelScrollSize.Value = 30f;
 
 - `Value` は書き込みも購読もできる。Dropdown なら選んだ番号。
 - `Current` はいま表示している文字列。読み取り専用。Dropdown なら選んだ項目の名前で、選択肢を入れ替えても追従する。
-- MultiDropdown、MultiSelectButtons、MultiToggle の `Current` は、選ばれている名前の一覧。番号か名前が変わったときに通知する (同じ名前の選択肢があるので、番号も比べる)。選択肢にない番号の名前は含まない。
+- MultiDropdown、MultiSelectButtons、MultiToggle の `Current` は、選ばれている名前の一覧。番号か名前が変わったときに通知する (同じ名前の選択肢があるので、番号も比べる)。選択肢にない番号の名前は含まない。MultiDropdown と MultiSelectButtons の `Value` に重複した番号を入れると、重複を除いた一覧に書き換わる。
 - Dropdown は、`Select("B")` で名前を指定して選べる (その名前がなければ何もしない)。選択肢の入れ替えと選択を一度で行うには、`ReplaceOptions(options, selectedIndex)` を使う。
 - MultiDropdown は、`Select("A", "C")` で選択を指定した名前だけにする (ない名前は無視し、引数がなければ全部外す。`List<string>` などの `IReadOnlyList<string>` も渡せる)。入れ替えは `ReplaceOptions(options, selectedIndices)`。
 - Add 系の引数は、固定値でも `UiValue<T>` でも渡せる (`Bindable<T>`)。

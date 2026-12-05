@@ -257,6 +257,19 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiToggleCurrentIsUpToDateInValueSubscriberAfterOptionsChange()
+        {
+            var toggles = window.AddMultiToggle("Flags", new[] { "A", "B" });
+            IReadOnlyList<string> namesInSubscriber = null;
+            toggles.Values[0].Changed += _ => namesInSubscriber = toggles.Current.Value;
+            toggles.Options.Value = new[] { "C", "D" };
+
+            toggles.Values[0].Value = true;
+
+            CollectionAssert.AreEqual(new[] { "C" }, namesInSubscriber, "利用側の購読の中で、Current が古い");
+        }
+
+        [Test]
         public void MultiToggleValuesShrinkWhenOptionsShrink()
         {
             var names = new UiValue<IReadOnlyList<string>>(new[] { "A", "B", "C" });
@@ -349,6 +362,56 @@ namespace UitkImgui.Tests
             toggles.Options.Value = new[] { "A", "B" };
 
             Assert.AreEqual(0, changeCount, "番号も名前も同じなのに、通知された");
+        }
+
+        [Test]
+        public void MultiDropdownRemovesDuplicateIndices()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            var values = new List<IReadOnlyList<int>>();
+            dropdown.Value.Changed += values.Add;
+
+            dropdown.Value.Value = new[] { 0, 0 };
+
+            Assert.AreEqual(1, values.Count, "重複した値が通知された");
+            CollectionAssert.AreEqual(new[] { 0 }, values[0], "重複が除かれない");
+            CollectionAssert.AreEqual(new[] { "A" }, dropdown.Current.Value);
+        }
+
+        [Test]
+        public void MultiSelectButtonsRemovesDuplicateIndices()
+        {
+            var buttons = window.AddMultiSelectButtons("Mode", new[] { "A", "B" });
+            var values = new List<IReadOnlyList<int>>();
+            buttons.Value.Changed += values.Add;
+
+            buttons.Value.Value = new[] { 1, 0, 1 };
+
+            Assert.AreEqual(1, values.Count, "重複した値が通知された");
+            CollectionAssert.AreEqual(new[] { 1, 0 }, values[0], "重複が除かれないか、順が変わった");
+            CollectionAssert.AreEqual(new[] { "B", "A" }, buttons.Current.Value);
+        }
+
+        [Test]
+        public void MultiSelectButtonsWritingDuplicatesBackInSubscriberStops()
+        {
+            var buttons = window.AddMultiSelectButtons("Mode", new[] { "A", "B" });
+            var lockedIndices = new[] { 0, 0 };
+            var changeCount = 0;
+            buttons.Value.Changed += _ =>
+            {
+                changeCount++;
+                // 直っていないときに、スタックオーバーフローで Editor ごと落ちないようにする
+                if (changeCount < 10)
+                {
+                    buttons.Value.Value = lockedIndices;
+                }
+            };
+
+            buttons.Value.Value = new[] { 1 };
+
+            Assert.AreEqual(2, changeCount, "書き戻しの通知が繰り返す");
+            CollectionAssert.AreEqual(new[] { 0 }, buttons.Value.Value);
         }
 
         [Test]

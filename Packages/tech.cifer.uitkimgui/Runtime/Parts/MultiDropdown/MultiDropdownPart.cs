@@ -25,6 +25,8 @@ namespace UitkImgui
             listOverlay = new AnchoredOverlay(list, header, Root);
             header.clicked += ToggleList;
 
+            // 重複した番号が残ると、1 回のクリックでは外れない
+            Value.Coerce = OptionNames.WithoutDuplicates;
             Options = BindProperty(options);
             Disposables.Add(Options.Subscribe(names =>
             {
