@@ -305,11 +305,13 @@ namespace UitkImgui.Tests
             yield return null;
 
             var eventSystems = Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None);
+            var panelRaycasterCount = Object.FindObjectsByType<PanelRaycaster>(FindObjectsSortMode.None).Length;
             var hasPointAction = userModule.actionsAsset != null && userModule.point.action.enabled;
             var hasSecondPointAction = secondModule.actionsAsset != null && secondModule.point.action.enabled;
             Object.Destroy(userEventSystem.gameObject);
             Object.Destroy(secondModule.gameObject);
             Assert.IsTrue(eventSystems.All(eventSystem => eventSystem.name.EndsWith("UserEventSystem")), "UitkImgui の EventSystem が残った");
+            Assert.AreEqual(1, panelRaycasterCount, "窓がクリックを受ける PanelRaycaster がない");
             Assert.IsTrue(hasPointAction, "利用側の入力モジュールの既定のアクションが破棄された");
             Assert.IsTrue(hasSecondPointAction, "2 つ目の入力モジュールの既定のアクションが破棄された");
         }
