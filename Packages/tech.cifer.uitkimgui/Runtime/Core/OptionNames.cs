@@ -67,7 +67,7 @@ namespace UitkImgui
         internal static IReadOnlyList<int> WithoutDuplicates(IReadOnlyList<int> current, IReadOnlyList<int> next)
         {
             // Value は毎フレーム入ることがあるので、重複がなければ確保せずに返す
-            if (next == null || !HasDuplicates(next))
+            if (next == null || ReferenceEquals(next, current) || !HasDuplicates(next))
             {
                 return next;
             }
