@@ -35,7 +35,7 @@ namespace UitkImgui
         private void Update()
         {
             // 利用側のモジュールが現れて次の Update までに消えると、数は変わらないまま、共有している既定のアクションが破棄される
-            if (eventSystemObject != null && ownModule.actionsAsset == null)
+            if (eventSystemObject != null && ownModule.enabled && ownModule.actionsAsset == null)
             {
                 // 割り当て直すだけではアクションが有効にならないので、入れ直す
                 ownModule.enabled = false;

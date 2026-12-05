@@ -328,6 +328,23 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator KeepsOwnInputModuleDisabledByUser()
+        {
+            yield return null;
+            UI.AddWindow("EventSystem", "Disabled");
+            yield return null;
+            var ownModule = Object.FindAnyObjectByType<InputSystemUIInputModule>();
+
+            ownModule.enabled = false;
+            yield return null;
+            yield return null;
+
+            var isEnabled = ownModule.enabled;
+            ownModule.enabled = true;
+            Assert.IsFalse(isEnabled, "利用側が無効にした入力モジュールが、有効に戻された");
+        }
+
+        [UnityTest]
         public IEnumerator RemovesOwnEventSystemWhenAnotherAppearsLater()
         {
             yield return null;
