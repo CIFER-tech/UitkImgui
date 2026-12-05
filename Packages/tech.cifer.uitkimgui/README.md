@@ -97,6 +97,7 @@ UI.MouseWheelScrollSize.Value = 30f;
 - MultiDropdown、MultiSelectButtons、MultiToggle の `Current` は、選ばれている名前の一覧。番号か名前が変わったときに通知する (同じ名前の選択肢があるので、番号も比べる)。選択肢にない番号の名前は含まない。MultiDropdown と MultiSelectButtons の `Value` に重複した番号を入れると、重複を除いた一覧に書き換わる。
 - Dropdown は、`Select("B")` で名前を指定して選べる (その名前がなければ何もしない)。選択肢の入れ替えと選択を一度で行うには、`ReplaceOptions(options, selectedIndex)` を使う。
 - MultiDropdown は、`Select("A", "C")` で選択を指定した名前だけにする (ない名前は無視し、引数がなければ全部外す。`List<string>` などの `IReadOnlyList<string>` も渡せる)。入れ替えは `ReplaceOptions(options, selectedIndices)`。
+- 1 つのパーツは 1 か所にしか置けない。置いたパーツをもう一度 `Add` すると、同じ場所でも別の場所でも `InvalidOperationException` になる。
 - Add 系の引数は、固定値でも `UiValue<T>` でも渡せる (`Bindable<T>`)。
 - Vector2、Vector3、Vector4 は、軸のラベル (X、Y、Z、W) を、`AddVector3(label, value, "Width", "Height", "Depth")` のように渡して変えられる。`AxisLabels` で、後からも変えられる。
 - Dropdown の選択肢の名前は重複させない。UI Toolkit の `DropdownField` が、選択を文字列で扱うため。
