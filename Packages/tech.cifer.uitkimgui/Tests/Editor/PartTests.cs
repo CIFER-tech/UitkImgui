@@ -332,6 +332,16 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdownReplaceOptionsSortsAndRemovesDuplicateIndices()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+
+            dropdown.ReplaceOptions(new[] { "C", "D" }, new[] { 1, 0, 1 });
+
+            CollectionAssert.AreEqual(new[] { 0, 1 }, dropdown.Value.Value, "番号の重複か、順序の乱れが残る");
+        }
+
+        [Test]
         public void MultiDropdownOptionChangeInsideReplaceNotificationKeepsSelection()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
