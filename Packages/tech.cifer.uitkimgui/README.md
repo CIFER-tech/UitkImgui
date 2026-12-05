@@ -64,6 +64,14 @@ Editor は足りないアクションを自動で足し、割り当てが 1 つ�
 
 `UI.ToggleAction`、`UI.CurveZoomAction`、`UI.CurvePanAction` は、アクションがないと `null` を返す。
 
+## ホイールのスクロール量
+
+窓、ジャンルのボタンの列、Log のスクロール量は、まとめて変えられる。既定値は、Unity 2023.2 以降が 9、それより前が 90。
+
+```csharp
+UI.MouseWheelScrollSize.Value = 30f;
+```
+
 ## パーツ
 
 すべてのパーツが `Label`、`IsVisible`、`IsInteractable` を持つ。値を持つパーツはさらに `Value` と `Current` を持つ。
