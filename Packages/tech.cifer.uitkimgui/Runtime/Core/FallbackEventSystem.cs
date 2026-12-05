@@ -133,9 +133,12 @@ namespace UitkImgui
         // ほかの EventSystem は有効になるときにしか作らないので、入れ直して作らせる
         private static void RestorePanelRaycaster()
         {
-            if (FindAnyObjectByType<PanelRaycaster>() != null)
+            foreach (var raycaster in FindObjectsByType<PanelRaycaster>(FindObjectsSortMode.None))
             {
-                return;
+                if (IsPanelObject(raycaster))
+                {
+                    return;
+                }
             }
             DestroyInactivePanelRaycasters();
             var current = EventSystem.current;
@@ -151,13 +154,18 @@ namespace UitkImgui
         {
             foreach (var raycaster in FindObjectsByType<PanelRaycaster>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                var parent = raycaster.transform.parent;
-                // 利用側が自分で置いた PanelRaycaster は消さないよう、uGUI が作る形 (EventSystem の子) に絞る
-                if (!raycaster.gameObject.activeInHierarchy && parent != null && parent.GetComponent<EventSystem>() != null)
+                if (!raycaster.gameObject.activeInHierarchy && IsPanelObject(raycaster))
                 {
                     DestroyImmediate(raycaster.gameObject);
                 }
             }
+        }
+
+        // 利用側が自分で置いた PanelRaycaster と区別するため、uGUI が作る形 (EventSystem の子) かを見る
+        private static bool IsPanelObject(PanelRaycaster raycaster)
+        {
+            var parent = raycaster.transform.parent;
+            return parent != null && parent.GetComponent<EventSystem>() != null;
         }
     }
 }

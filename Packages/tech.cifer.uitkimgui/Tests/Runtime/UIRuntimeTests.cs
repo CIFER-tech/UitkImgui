@@ -405,6 +405,25 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator RestoresPanelRaycasterBesideUserRaycaster()
+        {
+            yield return null;
+            var userRaycaster = new GameObject("UserRaycaster").AddComponent<PanelRaycaster>();
+            UI.AddWindow("EventSystem", "BesideRaycaster");
+            yield return null;
+            yield return null;
+
+            var userEventSystem = new GameObject("UserEventSystem").AddComponent<EventSystem>();
+            yield return null;
+            yield return null;
+
+            var panelObjectCount = userEventSystem.GetComponentsInChildren<PanelRaycaster>().Length;
+            Object.Destroy(userEventSystem.gameObject);
+            Object.Destroy(userRaycaster.gameObject);
+            Assert.AreEqual(1, panelObjectCount, "UitkImgui のパネル用の PanelRaycaster がない");
+        }
+
+        [UnityTest]
         public IEnumerator RemovesOwnEventSystemWhenAnotherAppearsLater()
         {
             yield return null;
