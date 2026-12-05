@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -40,10 +39,8 @@ namespace UitkImgui
             windowButton.AddToClassList("uitkimgui-tabs__window-button");
             windowButtonList.Add(windowButton);
 
-            // window が破棄されると IsVisible が完了するので、そのとき購読を終え、タブのボタンも外す
-            window.IsVisible.Subscribe(
-                isVisible => windowButton.EnableInClassList(ShownClass, isVisible),
-                _ => windowButton.RemoveFromHierarchy());
+            window.IsVisible.Subscribe(isVisible => windowButton.EnableInClassList(ShownClass, isVisible));
+            window.Disposed += _ => windowButton.RemoveFromHierarchy();
         }
 
         private VisualElement AddGenre(string genreName)

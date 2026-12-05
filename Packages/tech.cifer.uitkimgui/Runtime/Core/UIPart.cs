@@ -1,35 +1,33 @@
 using System;
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
     public abstract class UIPart : IDisposable
     {
-        public ReactiveProperty<string> Label { get; }
-        public ReactiveProperty<bool> Visible { get; } = new(true);
-        public ReactiveProperty<bool> Interactable { get; } = new(true);
+        public UiValue<string> Label { get; }
+        public UiValue<bool> IsVisible { get; } = new(true);
+        public UiValue<bool> IsInteractable { get; } = new(true);
 
         internal VisualElement Root { get; }
 
-        protected CompositeDisposable Disposables { get; } = new();
+        private protected DisposableBag Disposables { get; } = new();
 
         private protected UIPart(string uxmlName, Bindable<string> label)
         {
             Root = PackageResources.InstantiateElement("Parts/" + uxmlName, "part");
-            Disposables.Add(Visible);
-            Disposables.Add(Interactable);
+            Disposables.Add(IsVisible);
+            Disposables.Add(IsInteractable);
 
             Label = BindProperty(label);
             // 見出しを持たないパーツ (Separator など) は label 要素がない
             var labelElement = Root.Q<TextElement>("label");
             if (labelElement != null)
             {
-                Label.Subscribe(text => labelElement.text = text).AddTo(Disposables);
+                Disposables.Add(Label.Subscribe(text => labelElement.text = text));
             }
-            Visible.Subscribe(isVisible => Root.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None)
-                .AddTo(Disposables);
-            Interactable.Subscribe(isInteractable => Root.SetEnabled(isInteractable)).AddTo(Disposables);
+            Disposables.Add(IsVisible.Subscribe(isVisible => Root.style.display = isVisible ? DisplayStyle.Flex : DisplayStyle.None));
+            Disposables.Add(IsInteractable.Subscribe(Root.SetEnabled));
         }
 
         public void Dispose()
@@ -38,10 +36,10 @@ namespace UitkImgui
             Root.RemoveFromHierarchy();
         }
 
-        protected ReactiveProperty<T> BindProperty<T>(Bindable<T> source)
+        private protected UiValue<T> BindProperty<T>(Bindable<T> source)
         {
-            var property = new ReactiveProperty<T>(default);
-            source.AsObservable().Subscribe(value => property.Value = value).AddTo(Disposables);
+            var property = new UiValue<T>();
+            Disposables.Add(source.Subscribe(value => property.Value = value));
             Disposables.Add(property);
             return property;
         }

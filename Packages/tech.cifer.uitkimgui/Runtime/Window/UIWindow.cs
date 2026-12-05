@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -8,6 +7,8 @@ namespace UitkImgui
 {
     public sealed class UIWindow : IPartContainer, IDisposable
     {
+        private readonly EventListeners<Action> boundsChangedListeners = new();
+
         private const float DefaultWidth = 280f;
         private const float DefaultHeight = 240f;
         private const float MinWidth = 120f;
@@ -23,8 +24,6 @@ namespace UitkImgui
         // 名前に使われない文字にして、("a/b", "c") と ("a", "b/c") を区別する
         private const char KeySeparator = '\u001f';
 
-        private readonly CompositeDisposable disposables = new();
-        private readonly Subject<Unit> boundsChangedSubject = new();
         private readonly List<UIPart> parts = new();
         private readonly List<UIWindow> children = new();
         // 子窓のとき、親。親の右上を原点にして、位置を決める
@@ -39,10 +38,15 @@ namespace UitkImgui
         public string GenreName { get; }
         public string WindowName { get; }
         public string Key { get; }
-        public ReactiveProperty<bool> IsVisible { get; } = new(true);
+        public UiValue<bool> IsVisible { get; } = new(true);
         // false のとき、右下のつまみを隠し、ドラッグで大きさを変えられなくする。SetBounds や SetDefaults での指定は妨げない
-        public ReactiveProperty<bool> IsResizable { get; } = new(true);
-        public Observable<Unit> BoundsChanged => boundsChangedSubject;
+        public UiValue<bool> IsResizable { get; } = new(true);
+
+        public event Action BoundsChanged
+        {
+            add => boundsChangedListeners.Add(value);
+            remove => boundsChangedListeners.Remove(value);
+        }
 
         // 子窓のとき、位置は親の右上からのずれ
         public Rect Bounds => new(position, size);
@@ -97,9 +101,9 @@ namespace UitkImgui
             titleLabel.AddManipulator(new PointerDragManipulator(Move, EndMove));
             var resizeHandle = Root.Q("resize-handle");
             resizeHandle.AddManipulator(new PointerDragManipulator(Resize, NotifyBoundsChanged));
-            IsResizable.Subscribe(isResizable => resizeHandle.style.display = isResizable ? DisplayStyle.Flex : DisplayStyle.None).AddTo(disposables);
+            IsResizable.Subscribe(isResizable => resizeHandle.style.display = isResizable ? DisplayStyle.Flex : DisplayStyle.None);
 
-            IsVisible.Subscribe(_ => UpdateDisplay()).AddTo(disposables);
+            IsVisible.Subscribe(_ => UpdateDisplay());
             ApplyBounds();
         }
 
@@ -142,6 +146,12 @@ namespace UitkImgui
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart
         {
+            // OnClickAsync の続きは、破棄の途中でもパーツを足せる。残すと、購読が外れない
+            if (isDisposed)
+            {
+                part.Dispose();
+                return part;
+            }
             Content.Add(part.Root);
             parts.Add(part);
             return part;
@@ -203,10 +213,9 @@ namespace UitkImgui
                 part.Dispose();
             }
             parts.Clear();
-            disposables.Dispose();
             IsVisible.Dispose();
             IsResizable.Dispose();
-            boundsChangedSubject.Dispose();
+            boundsChangedListeners.Clear();
             Root.RemoveFromHierarchy();
             Disposed?.Invoke(this);
         }
@@ -331,7 +340,7 @@ namespace UitkImgui
 
         private void NotifyBoundsChanged()
         {
-            boundsChangedSubject.OnNext(Unit.Default);
+            boundsChangedListeners.Raise();
         }
 
         private void Close()

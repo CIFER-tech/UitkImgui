@@ -242,6 +242,5 @@
 }
 
 .uitkimgui-status-bar .uitkimgui-transport .uitkimgui-transport__speed {
-    flex-grow: 0;
     width: 60px;
 }

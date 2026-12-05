@@ -119,6 +119,21 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void SavesOnlyAfterDelayFromLastChange()
+        {
+            using var window = new UIWindow("Camera", "Exposure", 0);
+            using var store = new WindowStateStore(filePath, TimeSpan.FromSeconds(60));
+            store.Attach(window);
+            window.IsVisible.Value = false;
+
+            store.Tick(Time.realtimeSinceStartupAsDouble);
+            Assert.IsFalse(File.Exists(filePath), "待ち時間の前に保存した");
+
+            store.Tick(Time.realtimeSinceStartupAsDouble + 61d);
+            Assert.IsTrue(File.Exists(filePath), "待ち時間が過ぎても保存しない");
+        }
+
+        [Test]
         public void DoesNotRestoreStateOfOtherKey()
         {
             using (var firstWindow = new UIWindow("Camera", "Exposure", 0))

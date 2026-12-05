@@ -1,4 +1,3 @@
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -10,22 +9,21 @@ namespace UitkImgui
 
         private readonly VisualElement content;
 
-        public ReactiveProperty<bool> Expanded { get; }
+        public UiValue<bool> IsExpanded { get; }
 
         internal FoldoutPart(Bindable<string> label, bool isExpanded) : base("Foldout", label)
         {
             content = Root.Q("content");
-            Expanded = new ReactiveProperty<bool>(isExpanded);
-            Disposables.Add(Expanded);
+            IsExpanded = new UiValue<bool>(isExpanded);
+            Disposables.Add(IsExpanded);
 
             var arrow = Root.Q<Label>("arrow");
-            Expanded.Subscribe(isOpen =>
-                {
-                    arrow.text = isOpen ? ExpandedArrow : CollapsedArrow;
-                    content.style.display = isOpen ? DisplayStyle.Flex : DisplayStyle.None;
-                })
-                .AddTo(Disposables);
-            Root.Q("header").RegisterCallback<ClickEvent>(_ => Expanded.Value = !Expanded.Value);
+            Disposables.Add(IsExpanded.Subscribe(isOpen =>
+            {
+                arrow.text = isOpen ? ExpandedArrow : CollapsedArrow;
+                content.style.display = isOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            }));
+            Root.Q("header").RegisterCallback<ClickEvent>(_ => IsExpanded.Value = !IsExpanded.Value);
         }
 
         public TPart Add<TPart>(TPart part) where TPart : UIPart

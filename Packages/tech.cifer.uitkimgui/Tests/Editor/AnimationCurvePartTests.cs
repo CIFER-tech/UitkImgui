@@ -12,7 +12,7 @@ namespace UitkImgui.Tests
 
             var part = window.AddAnimationCurve("Curve", AnimationCurve.Linear(0f, 0f, 1f, 1f));
 
-            Assert.AreEqual("2 keys", part.Current.CurrentValue);
+            Assert.AreEqual("2 keys", part.Current.Value);
         }
 
         [Test]
@@ -25,7 +25,7 @@ namespace UitkImgui.Tests
             curve.AddKey(0.5f, 2f);
             part.Refresh();
 
-            Assert.AreEqual("3 keys", part.Current.CurrentValue);
+            Assert.AreEqual("3 keys", part.Current.Value);
         }
 
         [Test]
@@ -36,7 +36,7 @@ namespace UitkImgui.Tests
 
             part.Value.Value = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(0.5f, 1f), new Keyframe(1f, 0f));
 
-            Assert.AreEqual("3 keys", part.Current.CurrentValue);
+            Assert.AreEqual("3 keys", part.Current.Value);
         }
 
         [Test]
@@ -46,7 +46,7 @@ namespace UitkImgui.Tests
 
             var part = window.AddAnimationCurve("Curve");
 
-            Assert.AreEqual("0 keys", part.Current.CurrentValue);
+            Assert.AreEqual("0 keys", part.Current.Value);
         }
     }
 }

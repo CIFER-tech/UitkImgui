@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using R3;
 using UnityEngine;
 
 namespace UitkImgui
@@ -10,17 +9,17 @@ namespace UitkImgui
     {
         private readonly string filePath;
         private readonly Dictionary<string, WindowState> statesByKey = new();
-        private readonly Subject<Unit> changedSubject = new();
-        private readonly CompositeDisposable disposables = new();
+        private readonly double saveDelaySeconds;
+        private readonly Dictionary<UIWindow, IDisposable> subscriptionsByWindow = new();
         private bool hasUnsavedChanges;
+        private bool isSaveScheduled;
+        private double saveAtSeconds;
 
         internal WindowStateStore(string filePath, TimeSpan saveDelay)
         {
             this.filePath = filePath;
+            saveDelaySeconds = saveDelay.TotalSeconds;
             Load();
-            // 操作のたびに書かず、止まってから 1 回だけ書く。
-            // 一時停止のメニューなどで timeScale が 0 でも保存が進むよう、実時間で数える
-            changedSubject.Debounce(saveDelay, UnityTimeProvider.UpdateIgnoreTimeScale).Subscribe(_ => Save()).AddTo(disposables);
         }
 
         internal void Attach(UIWindow window)
@@ -30,18 +29,39 @@ namespace UitkImgui
                 window.RestoreState(new Rect(state.x, state.y, state.width, state.height), state.isVisible);
             }
 
-            // store より先に破棄される窓を購読が参照し続けないよう、窓ごとにまとめて外す
-            var subscriptions = new CompositeDisposable();
-            window.BoundsChanged.Subscribe(_ => OnWindowChanged(window)).AddTo(subscriptions);
-            window.IsVisible.Skip(1).Subscribe(_ => OnWindowChanged(window)).AddTo(subscriptions);
-            disposables.Add(subscriptions);
-            window.Disposed += _ => disposables.Remove(subscriptions);
+            Action onBoundsChanged = () => OnWindowChanged(window);
+            Action<bool> onVisibilityChanged = _ => OnWindowChanged(window);
+            window.BoundsChanged += onBoundsChanged;
+            window.IsVisible.Changed += onVisibilityChanged;
+            subscriptionsByWindow.Add(window, new DisposableAction(() =>
+            {
+                window.BoundsChanged -= onBoundsChanged;
+                window.IsVisible.Changed -= onVisibilityChanged;
+            }));
+            // 破棄された窓を、参照し続けない
+            window.Disposed += disposed => subscriptionsByWindow.Remove(disposed);
+        }
+
+        // 操作のたびに書かず、止まってから 1 回だけ書く。
+        // 一時停止のメニューなどで timeScale が 0 でも保存が進むよう、nowSeconds には実時間を渡す
+        internal void Tick(double nowSeconds)
+        {
+            if (!isSaveScheduled || nowSeconds < saveAtSeconds)
+            {
+                return;
+            }
+            // 保存に失敗しても毎フレームやり直さず、次の変更を待つ
+            isSaveScheduled = false;
+            Save();
         }
 
         public void Dispose()
         {
-            disposables.Dispose();
-            changedSubject.Dispose();
+            foreach (var subscription in subscriptionsByWindow.Values)
+            {
+                subscription.Dispose();
+            }
+            subscriptionsByWindow.Clear();
             if (hasUnsavedChanges)
             {
                 Save();
@@ -134,7 +154,8 @@ namespace UitkImgui
                 isVisible = window.IsVisible.Value,
             };
             hasUnsavedChanges = true;
-            changedSubject.OnNext(Unit.Default);
+            isSaveScheduled = true;
+            saveAtSeconds = Time.realtimeSinceStartupAsDouble + saveDelaySeconds;
         }
     }
 }

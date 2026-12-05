@@ -1,0 +1,32 @@
+{
+  "name": "UitkImgui.Tests.R3",
+  "rootNamespace": "UitkImguiR3Tests",
+  "references": [
+    "UitkImgui.Runtime",
+    "UitkImgui.R3",
+    "R3.Unity",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "R3.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS",
+    "UITKIMGUI_R3"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.cysharp.r3",
+      "expression": "1.0.0",
+      "define": "UITKIMGUI_R3"
+    }
+  ]
+}
