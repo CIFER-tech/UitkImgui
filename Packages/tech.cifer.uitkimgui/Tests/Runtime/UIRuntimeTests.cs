@@ -129,13 +129,20 @@ namespace UitkImgui.Tests
             var window = UI.AddGenre("Smoke").AddWindow("Destroyed");
             // 先に作ったジャンルから破棄されるので、このジャンルは通知の時点で破棄されていない
             var remainingGenre = UI.AddGenre("Remaining");
+            remainingGenre.AddWindow("Existing");
             Exception thrown = null;
             var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
-            awaiter.OnCompleted(() => thrown = Assert.Catch(() => remainingGenre.AddWindow("Added")));
+            Exception thrownForExisting = null;
+            awaiter.OnCompleted(() =>
+            {
+                thrown = Assert.Catch(() => remainingGenre.AddWindow("Added"));
+                thrownForExisting = Assert.Catch(() => remainingGenre.AddWindow("Existing"));
+            });
 
             Object.DestroyImmediate(Object.FindAnyObjectByType<UIDocument>().gameObject);
 
             Assert.IsInstanceOf<ObjectDisposedException>(thrown, "破棄中の UIRoot に窓を足せる");
+            Assert.IsInstanceOf<ObjectDisposedException>(thrownForExisting, "破棄中の UIRoot から既存の窓が返る");
         }
 
         [Test]

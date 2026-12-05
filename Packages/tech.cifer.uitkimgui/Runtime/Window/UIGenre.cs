@@ -63,6 +63,8 @@ namespace UitkImgui
             {
                 throw new ObjectDisposedException(nameof(UIGenre));
             }
+            // 破棄の途中でも、まだ破棄していないジャンルからは呼べる。返す窓は直後に破棄されるので、AddGenre と同じく断る
+            root.ThrowIfDestroying();
 
             if (windowsByName.TryGetValue(windowName, out var existing) && !existing.IsDisposed)
             {

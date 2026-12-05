@@ -247,10 +247,7 @@ namespace UitkImgui
         internal UIGenre AddGenre(string genreName, sbyte order)
         {
             // OnClickAsync のキャンセルの続きが足したジャンルは、一覧を写したあとに登録され、破棄されない
-            if (isDestroying)
-            {
-                throw new ObjectDisposedException(nameof(UIRoot));
-            }
+            ThrowIfDestroying();
 
             if (genresByName.TryGetValue(genreName, out var existing) && !existing.IsDisposed)
             {
@@ -271,15 +268,17 @@ namespace UitkImgui
             return genre;
         }
 
-        // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く。保存した状態は、あとの Attach が戻す
-        internal UIWindow CreateWindow(UIGenre genre, string windowName, Vector2? defaultSize, bool isVisible, sbyte order)
+        internal void ThrowIfDestroying()
         {
-            // 破棄の途中でも、まだ破棄していないジャンルからは呼べる。作っても直後に破棄されるので、AddGenre と同じく断る
             if (isDestroying)
             {
                 throw new ObjectDisposedException(nameof(UIRoot));
             }
+        }
 
+        // defaultSize は保存した状態がないとき、isVisible は保存した開閉がないときだけ効く。保存した状態は、あとの Attach が戻す
+        internal UIWindow CreateWindow(UIGenre genre, string windowName, Vector2? defaultSize, bool isVisible, sbyte order)
+        {
             var key = UIWindow.MakeKey(genre.Name, windowName);
             if (!cascadeIndexesByKey.TryGetValue(key, out var cascadeIndex))
             {
