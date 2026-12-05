@@ -16,6 +16,8 @@ using UnityEngine.InputSystem.UI;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
+using Exception = System.Exception;
+using ObjectDisposedException = System.ObjectDisposedException;
 
 namespace UitkImgui.Tests
 {
@@ -104,6 +106,19 @@ namespace UitkImgui.Tests
 
             Assert.AreNotSame(window, recreated, "破棄中の窓が返った");
             Assert.AreSame(recreated, UI.AddWindow("Smoke", "Recreated"), "作り直した窓が、一覧から外れた");
+        }
+
+        [Test]
+        public void AddWindowWhileUIRootIsDestroyingThrows()
+        {
+            var window = UI.AddWindow("Smoke", "Destroyed");
+            Exception thrown = null;
+            var awaiter = window.AddButton("Run").OnClickAsync().GetAwaiter();
+            awaiter.OnCompleted(() => thrown = Assert.Catch(() => UI.AddWindow("Smoke", "Destroyed")));
+
+            Object.DestroyImmediate(Object.FindAnyObjectByType<UIDocument>().gameObject);
+
+            Assert.IsInstanceOf<ObjectDisposedException>(thrown, "破棄中の UIRoot に窓を足せる");
         }
 
         private static void Submit(VisualElement target)
