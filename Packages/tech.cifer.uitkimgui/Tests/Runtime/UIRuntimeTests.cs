@@ -364,6 +364,29 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator KeepsClickableWhenOneOfTwoUserEventSystemsIsDestroyed()
+        {
+            yield return null;
+            var first = new GameObject("FirstUserEventSystem");
+            first.AddComponent<EventSystem>();
+            UI.AddWindow("EventSystem", "TwoToOne");
+            yield return null;
+            yield return null;
+            var second = new GameObject("SecondUserEventSystem");
+            second.AddComponent<EventSystem>();
+            yield return null;
+            yield return null;
+
+            Object.Destroy(first);
+            yield return null;
+            yield return null;
+
+            var panelRaycasterCount = Object.FindObjectsByType<PanelRaycaster>(FindObjectsSortMode.None).Length;
+            Object.Destroy(second);
+            Assert.AreEqual(1, panelRaycasterCount, "窓がクリックを受ける PanelRaycaster がない");
+        }
+
+        [UnityTest]
         public IEnumerator RemovesOwnEventSystemWhenAnotherAppearsLater()
         {
             yield return null;

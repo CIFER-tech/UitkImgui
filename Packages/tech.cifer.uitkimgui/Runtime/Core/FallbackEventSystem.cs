@@ -81,22 +81,14 @@ namespace UitkImgui
                 {
                     RemoveOwnEventSystem();
                 }
+                RestorePanelRaycaster();
                 return;
             }
             if (eventSystemObject != null)
             {
                 return;
             }
-            // 非アクティブになった利用側の EventSystem の下にパネル用の GameObject が残っていると、新しく作られないので、破棄する
-            foreach (var raycaster in FindObjectsByType<PanelRaycaster>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            {
-                var parent = raycaster.transform.parent;
-                // 利用側が自分で置いた PanelRaycaster は消さないよう、uGUI が作る形 (EventSystem の子) に絞る
-                if (!raycaster.gameObject.activeInHierarchy && parent != null && parent.GetComponent<EventSystem>() != null)
-                {
-                    DestroyImmediate(raycaster.gameObject);
-                }
-            }
+            DestroyInactivePanelRaycasters();
             eventSystemObject = new GameObject("EventSystem");
             eventSystemObject.transform.SetParent(transform);
             eventSystemObject.AddComponent<EventSystem>();
@@ -112,14 +104,6 @@ namespace UitkImgui
             DestroyImmediate(eventSystemObject);
             eventSystemObject = null;
 
-            // UI Toolkit のパネル用の GameObject (PanelRaycaster) は、自分のものと一緒に消える。利用側の EventSystem は有効になるときにしか作らないので、入れ直す
-            var remaining = EventSystem.current;
-            if (remaining != null)
-            {
-                remaining.enabled = false;
-                remaining.enabled = true;
-            }
-
             // 既定のアクションはすべてのモジュールが共有していて、1 つを無効にすると破棄されるので、使っていた利用側のモジュールに割り当て直させる。
             // 1 つずつ入れ直すと、次の無効化が、割り当て直したアクションを破棄するので、すべて無効にしてから有効にする
             var brokenModules = new List<InputSystemUIInputModule>();
@@ -134,6 +118,37 @@ namespace UitkImgui
             foreach (var module in brokenModules)
             {
                 module.enabled = true;
+            }
+        }
+
+        // UI Toolkit のパネル用の GameObject (PanelRaycaster) は、持ち主の EventSystem と一緒に消えるか、非アクティブになる。
+        // ほかの EventSystem は有効になるときにしか作らないので、入れ直して作らせる
+        private static void RestorePanelRaycaster()
+        {
+            if (FindAnyObjectByType<PanelRaycaster>() != null)
+            {
+                return;
+            }
+            DestroyInactivePanelRaycasters();
+            var current = EventSystem.current;
+            if (current != null)
+            {
+                current.enabled = false;
+                current.enabled = true;
+            }
+        }
+
+        // 非アクティブになった EventSystem の下にパネル用の GameObject が残っていると、新しく作られない
+        private static void DestroyInactivePanelRaycasters()
+        {
+            foreach (var raycaster in FindObjectsByType<PanelRaycaster>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                var parent = raycaster.transform.parent;
+                // 利用側が自分で置いた PanelRaycaster は消さないよう、uGUI が作る形 (EventSystem の子) に絞る
+                if (!raycaster.gameObject.activeInHierarchy && parent != null && parent.GetComponent<EventSystem>() != null)
+                {
+                    DestroyImmediate(raycaster.gameObject);
+                }
             }
         }
     }
