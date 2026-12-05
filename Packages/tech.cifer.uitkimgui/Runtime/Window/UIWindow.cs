@@ -33,7 +33,6 @@ namespace UitkImgui
         private Vector2 position;
         private Vector2 size;
         private bool isDisposed;
-        // 保存した状態、ユーザの操作、SetDefaultVisible のどれかで、開閉が決まった
         private bool hasDecidedVisibility;
         private AnchoredOverlay openOverlay;
 
@@ -120,7 +119,6 @@ namespace UitkImgui
             ApplyBounds();
         }
 
-        // 保存した状態を戻した窓、ユーザが開閉した窓、2 回目以降の呼び出しでは何もしない。
         // 作成後に開閉を決めるとき、前回の状態や、ユーザの開閉を上書きしないために使う
         public void SetDefaultVisible(bool isVisible)
         {
