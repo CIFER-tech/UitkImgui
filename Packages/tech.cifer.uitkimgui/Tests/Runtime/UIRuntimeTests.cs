@@ -639,6 +639,22 @@ namespace UitkImgui.Tests
         }
 
         [UnityTest]
+        public IEnumerator StartStopButtonKeepsSizeInOverflowingStatusBar()
+        {
+            var part = UI.StatusBar.AddStartStopButton();
+            for (var index = 0; index < 40; index++)
+            {
+                UI.StatusBar.AddLabel(new string('W', 40));
+            }
+            yield return null;
+            yield return null;
+
+            var button = part.Root.Q<Button>("button");
+            Assert.AreEqual(button.layout.height, button.layout.width, 0.5f, "帯があふれると、ボタンが正方形でない");
+            Assert.GreaterOrEqual(part.Root.layout.width, button.layout.width - 0.5f, "帯があふれると、ボタンがパーツからはみ出す");
+        }
+
+        [UnityTest]
         public IEnumerator StartStopButtonClickDoesNotChangeIsActive()
         {
             var window = UI.AddWindow("StartStop", "Window");
