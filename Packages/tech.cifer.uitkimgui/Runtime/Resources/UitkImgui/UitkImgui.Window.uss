@@ -207,6 +207,9 @@
 .uitkimgui-window .unity-button.uitkimgui-start-stop__button,
 .uitkimgui-window .uitkimgui-start-stop__status {
     flex-basis: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 /* Controls.uss の `.uitkimgui-surface .unity-label { margin: 0 }` に勝つため、クラスを重ねる */
