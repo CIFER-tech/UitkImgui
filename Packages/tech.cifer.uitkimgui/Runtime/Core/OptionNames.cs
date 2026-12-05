@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace UitkImgui
 {
@@ -63,18 +64,26 @@ namespace UitkImgui
             return picked;
         }
 
-        // 重複がなければ同じリストを返し、Value へ書き戻しても通知が出ないようにする
-        internal static IReadOnlyList<int> WithoutDuplicates(IReadOnlyList<int> indices)
+        internal static IReadOnlyList<int> WithoutDuplicates(IReadOnlyList<int> current, IReadOnlyList<int> next)
         {
-            var unique = new List<int>(indices.Count);
-            for (var i = 0; i < indices.Count; i++)
+            if (next == null)
             {
-                if (!unique.Contains(indices[i]))
+                return next;
+            }
+            var unique = new List<int>(next.Count);
+            for (var i = 0; i < next.Count; i++)
+            {
+                if (!unique.Contains(next[i]))
                 {
-                    unique.Add(indices[i]);
+                    unique.Add(next[i]);
                 }
             }
-            return unique.Count == indices.Count ? indices : unique;
+            if (unique.Count == next.Count)
+            {
+                return next;
+            }
+            // 除いた結果が今の値と同じなら今の値を返す。購読の中で重複のある一覧を書き戻されても、通知が繰り返さない
+            return current != null && unique.SequenceEqual(current) ? current : unique;
         }
 
         internal static IReadOnlyList<int> Toggled(IReadOnlyList<int> indices, int index)

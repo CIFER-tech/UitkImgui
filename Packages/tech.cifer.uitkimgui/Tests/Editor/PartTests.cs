@@ -393,6 +393,28 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiSelectButtonsWritingDuplicatesBackInSubscriberStops()
+        {
+            var buttons = window.AddMultiSelectButtons("Mode", new[] { "A", "B" });
+            var lockedIndices = new[] { 0, 0 };
+            var changeCount = 0;
+            buttons.Value.Changed += _ =>
+            {
+                changeCount++;
+                // 直っていないときに、スタックオーバーフローで Editor ごと落ちないようにする
+                if (changeCount < 10)
+                {
+                    buttons.Value.Value = lockedIndices;
+                }
+            };
+
+            buttons.Value.Value = new[] { 1 };
+
+            Assert.AreEqual(2, changeCount, "書き戻しの通知が繰り返す");
+            CollectionAssert.AreEqual(new[] { 0 }, buttons.Value.Value);
+        }
+
+        [Test]
         public void MultiDropdownSelectReplacesSelection()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B", "C" });
