@@ -627,7 +627,7 @@ namespace UitkImgui.Tests
             yield return null;
 
             var windowButton = windowPart.Root.Q<Button>("button");
-            Assert.AreEqual(58f, windowButton.layout.height, 0.5f, "窓のボタンが 3 行分の高さでない");
+            Assert.AreEqual(38f, windowButton.layout.height, 0.5f, "窓のボタンが 2 行分の高さでない");
             Assert.AreEqual(windowPart.Root.layout.width - 4f, windowButton.layout.width, 0.5f, "窓のボタンが幅いっぱいでない");
             var barButton = barPart.Root.Q<Button>("button");
             Assert.Greater(barButton.layout.height, 8f, "上部バーのボタンがつぶれている");
