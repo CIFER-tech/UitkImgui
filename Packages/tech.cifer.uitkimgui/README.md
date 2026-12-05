@@ -4,7 +4,8 @@ UI Toolkit (ランタイム) で作る、IMGUI のように呼び出して並べ
 `AddButton` や `AddSlider` を呼ぶと、ウィンドウの中に上から順に並ぶ。値の変化は `UiValue<T>` と C# の `event` で通知する。
 
 ```csharp
-var window = UI.AddWindow("Camera", "Exposure"); // ジャンル名, ウィンドウ名
+var camera = UI.AddGenre("Camera");           // 左の帯のジャンル
+var window = camera.AddWindow("Exposure");    // ジャンルの中のウィンドウ
 
 var title = new UiValue<string>("Exposure");
 window.AddLabel(title);
@@ -152,7 +153,16 @@ private void SetPlaying(bool isPlaying)
 画面の左と上に、帯を置く。
 
 - 左の帯にジャンルのボタンが縦に並ぶ。押すと、そのジャンルの窓名の一覧が、帯の右へ出る (上詰め)。選ばれているジャンルをもう一度押すと、一覧を閉じる。起動時は、どのジャンルも選ばれていない。
+- ジャンルは `UI.AddGenre(name)` で作る。窓がなくてもボタンが出て、`genre.Dispose()` で中の窓ごと消える。同じ名前の `AddGenre` と `genre.AddWindow` は、すでにあるものを返し、ほかの引数は無視する。
+- ジャンルと窓名は、`order` (`byte`) の小さい順に上から並び、同じ値は作った順になる。指定しないと中間の `UI.DefaultOrder` (128) になる。上へ寄せるときは 0、下へ寄せるときは 255 に近い値を指定する。作ったあとは `Order` で変える。`order` は保存しない。
 - 上の帯に、現在時刻、アプリを起動してからの時間、FPS が出る。FPS は 0.5 秒ごとの平均。
+
+```csharp
+var camera = UI.AddGenre("Camera", order: 0);
+var exposure = camera.AddWindow("Exposure");
+var debug = camera.AddWindow("Debug", order: byte.MaxValue);
+camera.Order.Value = UI.DefaultOrder;
+```
 
 上の帯には、窓と同じ Add 系で要素を足せる。足した要素は、組み込みの要素の右へ並ぶ。
 
@@ -235,6 +245,20 @@ exposure.Value.AsObservable().Subscribe(value => Apply(value)).AddTo(this);
 | `TransportPart.RecordClicked` | `OnRecordClickAsObservable()` |
 
 これらの `Observable` は、パーツが破棄されても完了しない。
+
+## 2.x からの移行
+
+3.0.0 で、`UI.AddWindow` をなくした。ジャンルを作ってから、窓を足す。
+
+```csharp
+// 2.x
+var window = UI.AddWindow("Camera", "Exposure", new Vector2(320f, 200f));
+
+// 3.0.0
+var window = UI.AddGenre("Camera").AddWindow("Exposure", new Vector2(320f, 200f));
+```
+
+ジャンルは、窓をすべて破棄しても帯に残る。消すときは `genre.Dispose()` を呼ぶ。保存した窓の位置・大きさ・表示状態は、そのまま引き継ぐ。
 
 ## 1.x からの移行
 
