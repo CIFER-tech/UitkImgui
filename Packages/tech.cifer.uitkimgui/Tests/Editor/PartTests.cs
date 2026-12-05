@@ -286,6 +286,33 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void MultiDropdownEmptyOptionsShowNoNames()
+        {
+            var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B" });
+            dropdown.Select("A", "B");
+
+            dropdown.Options.Value = new string[0];
+
+            CollectionAssert.IsEmpty(dropdown.Current.Value, "選択肢がないのに、名前が並ぶ");
+            Assert.AreEqual("-", dropdown.Root.Q<Button>("header").text, "選択肢がないときの見出しが違う");
+            CollectionAssert.AreEqual(new[] { 0, 1 }, dropdown.Value.Value, "選択が消えた");
+
+            dropdown.Options.Value = new[] { "C", "D" };
+
+            CollectionAssert.AreEqual(new[] { "C", "D" }, dropdown.Current.Value, "選択肢を戻しても、名前が戻らない");
+        }
+
+        [Test]
+        public void MultiSelectButtonsCurrentSkipsIndexOutOfOptions()
+        {
+            var buttons = window.AddMultiSelectButtons("Mode", new[] { "A", "B" });
+
+            buttons.Value.Value = new[] { 0, 5 };
+
+            CollectionAssert.AreEqual(new[] { "A" }, buttons.Current.Value);
+        }
+
+        [Test]
         public void MultiDropdownSelectReplacesSelection()
         {
             var dropdown = window.AddMultiDropdown("Mode", new[] { "A", "B", "C" });

@@ -54,7 +54,11 @@ namespace UitkImgui
             var picked = new List<string>(indices.Count);
             for (var i = 0; i < indices.Count; i++)
             {
-                picked.Add(At(names, indices[i]));
+                // 選択肢が空のあいだも番号は残るので、空の名前が並ばないようにする
+                if (indices[i] >= 0 && indices[i] < names.Count)
+                {
+                    picked.Add(names[indices[i]]);
+                }
             }
             return picked;
         }
