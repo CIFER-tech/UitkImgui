@@ -208,6 +208,11 @@
     height: 58px;
 }
 
+/* 図形はアイコンの欄の大きさに比例するので、欄を縮めて、ボタンの高さに対して大きくなりすぎないようにする */
+.uitkimgui-window .uitkimgui-start-stop__button .uitkimgui-icon {
+    margin: 8px 0;
+}
+
 .uitkimgui-part__row {
     flex-direction: row;
     flex-grow: 1;
