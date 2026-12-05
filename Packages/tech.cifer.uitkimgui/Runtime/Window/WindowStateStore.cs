@@ -26,15 +26,27 @@ namespace UitkImgui
         {
             if (statesByKey.TryGetValue(window.Key, out var state))
             {
-                window.RestoreState(new Rect(state.x, state.y, state.width, state.height), state.isVisible);
+                var bounds = new Rect(state.x, state.y, state.width, state.height);
+                if (state.isVisibilityUndecided)
+                {
+                    window.SetBounds(bounds);
+                }
+                else
+                {
+                    window.RestoreState(bounds, state.isVisible);
+                }
             }
 
-            Action onBoundsChanged = () => OnWindowChanged(window);
+            Action onBoundsChanged = () =>
+            {
+                var isVisibilityUndecided = !statesByKey.TryGetValue(window.Key, out var saved) || saved.isVisibilityUndecided;
+                OnWindowChanged(window, isVisibilityUndecided);
+            };
             Action<bool> onVisibilityChanged = _ =>
             {
                 if (!window.IsApplyingDefaultVisibility)
                 {
-                    OnWindowChanged(window);
+                    OnWindowChanged(window, false);
                 }
             };
             window.BoundsChanged += onBoundsChanged;
@@ -147,7 +159,7 @@ namespace UitkImgui
             }
         }
 
-        private void OnWindowChanged(UIWindow window)
+        private void OnWindowChanged(UIWindow window, bool isVisibilityUndecided)
         {
             var bounds = window.Bounds;
             statesByKey[window.Key] = new WindowState
@@ -158,6 +170,7 @@ namespace UitkImgui
                 width = bounds.width,
                 height = bounds.height,
                 isVisible = window.IsVisible.Value,
+                isVisibilityUndecided = isVisibilityUndecided,
             };
             hasUnsavedChanges = true;
             isSaveScheduled = true;

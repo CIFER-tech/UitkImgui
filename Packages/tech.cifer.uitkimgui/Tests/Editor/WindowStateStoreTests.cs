@@ -115,6 +115,29 @@ namespace UitkImgui.Tests
         }
 
         [Test]
+        public void SetDefaultVisibleAppliesAfterOnlyBoundsAreSaved()
+        {
+            var bounds = new Rect(30f, 40f, 300f, 200f);
+            using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var firstStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                firstStore.Attach(firstWindow);
+                firstWindow.SetBounds(bounds);
+                firstWindow.SetDefaultVisible(false);
+            }
+
+            using (var secondWindow = new UIWindow("Camera", "Exposure", 0))
+            using (var secondStore = new WindowStateStore(filePath, TimeSpan.FromSeconds(60)))
+            {
+                secondStore.Attach(secondWindow);
+                secondWindow.SetDefaultVisible(false);
+
+                Assert.AreEqual(bounds, secondWindow.Bounds, "位置と大きさが戻らない");
+                Assert.IsFalse(secondWindow.IsVisible.Value, "位置と大きさの保存だけで、既定の開閉が効かなくなった");
+            }
+        }
+
+        [Test]
         public void VisibilityChangedAfterDefaultIsSaved()
         {
             using (var firstWindow = new UIWindow("Camera", "Exposure", 0))
