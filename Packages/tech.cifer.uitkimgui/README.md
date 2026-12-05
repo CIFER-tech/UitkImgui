@@ -24,7 +24,7 @@ title.Value = "Exposure (auto)"; // 表示がすぐに変わる
 
 Unity 2023.2 より前の UI Toolkit が Input System の入力を受けるには、`EventSystem` と `InputSystemUIInputModule` が必要になる。シーンに `EventSystem` がないときは UitkImgui が作り、利用側の `EventSystem` があるときはそれを使う。実行中に利用側の `EventSystem` を足したときは、次の `Update` で切り替わるので、`EventSystem.current` を使う操作はそのあとに行う。利用側の `EventSystem` コンポーネントを `enabled = false` にしたときは、入力を止める意図とみなして代わりを作らないので、UitkImgui の UI も操作できない。
 
-`EventSystem` を自分で用意する場合は、`Project Settings > UitkImgui` の `Create EventSystem` をオフにすると、UitkImgui は作らない。オフにすると、Scripting Define Symbols に `UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM` を足す。このトグルは Unity 2023.2 より前だけに出る。
+`EventSystem` を自分で用意する場合は、`Project Settings > UitkImgui` の `Create EventSystem` をオフにすると、UitkImgui は `EventSystem` を作らない。このとき Scripting Define Symbols に `UITKIMGUI_DISABLE_AUTO_EVENT_SYSTEM` が足される。このトグルは Unity 2023.2 より前の Editor にだけ出る。
 
 ## 値と通知
 
@@ -68,6 +68,8 @@ UitkImgui のキーとマウスの操作は、Input System の project-wide acti
 Editor は足りないアクションを自動で足し、割り当てが 1 つもないアクションには既定の割り当てを足す。project-wide actions が未設定のプロジェクトでは、`Assets/InputSystem_Actions.inputactions` を作って設定する。その名前に `UitkImgui` map のない別のアセットがあるときは、番号を付けた名前で作る。この自動の処理は `Project Settings > UitkImgui` で止められる。この設定は `ProjectSettings/` に保存されるので、チームで共有できる。
 
 `UI.ToggleAction`、`UI.CurveZoomAction`、`UI.CurvePanAction` は、アクションがないと `null` を返す。
+
+実行中に適用した割り当ての上書き (binding override) は、Editor では Play を終えると消す。Edit モードで適用した上書きも消えるので、残す割り当ては Input Actions のアセットで変える。
 
 ## ホイールのスクロール量
 
