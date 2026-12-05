@@ -1,5 +1,4 @@
 using System.Globalization;
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
@@ -11,7 +10,8 @@ namespace UitkImgui
             var field = Root.Q<FloatField>("input");
             BindField(field);
             field.AddManipulator(NumberDragManipulator.ForFloat(field));
-            BindCurrent(() => Value.Value.ToString("0.###", CultureInfo.InvariantCulture), Value.AsUnitObservable());
+            BindCurrent(() => Value.Value.ToString("0.###", CultureInfo.InvariantCulture));
+            RefreshCurrentOn(Value);
         }
     }
 }

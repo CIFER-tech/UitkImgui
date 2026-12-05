@@ -1,6 +1,5 @@
 using System;
 using NUnit.Framework;
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -277,7 +276,7 @@ namespace UitkImgui.Tests
         {
             var child = parent.AddChildWindow("Detail", new Vector2(200f, 100f));
             var isParentNotified = false;
-            using var subscription = parent.BoundsChanged.Subscribe(_ => isParentNotified = true);
+            parent.BoundsChanged += () => isParentNotified = true;
 
             child.EndMove();
 

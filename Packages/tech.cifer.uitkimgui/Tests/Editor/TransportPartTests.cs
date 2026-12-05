@@ -1,5 +1,4 @@
 using NUnit.Framework;
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui.Tests
@@ -48,7 +47,7 @@ namespace UitkImgui.Tests
         [Test]
         public void ShrinkingDurationPullsValueBack()
         {
-            var duration = new ReactiveProperty<float>(10f);
+            var duration = new UiValue<float>(10f);
             var transport = window.AddTransport(duration, 30f, 8f);
 
             duration.Value = 5f;
@@ -57,16 +56,16 @@ namespace UitkImgui.Tests
         }
 
         [Test]
-        public void ValueWriteUpdatesUiAndDoesNotRaiseOnSeek()
+        public void ValueWriteUpdatesUiAndDoesNotRaiseSeeked()
         {
             var transport = window.AddTransport(10f, 30f);
             var seekCount = 0;
-            transport.OnSeek.Subscribe(_ => seekCount++);
+            transport.Seeked += _ => seekCount++;
 
             transport.Value.Value = 2.5f;
 
-            Assert.AreEqual(2.5f, transport.Root.Q<Slider>("seek").value, "シークバに反映されない");
-            Assert.AreEqual(0, seekCount, "利用側の書き込みで OnSeek が出た");
+            Assert.AreEqual(2.5f, transport.Root.Q<Slider>("seek").value, "シークバーに反映されない");
+            Assert.AreEqual(0, seekCount, "利用側の書き込みで Seeked が出た");
         }
 
         [Test]
@@ -82,7 +81,7 @@ namespace UitkImgui.Tests
         {
             var transport = window.AddTransport(10f, 30f, 1.5f);
 
-            Assert.AreEqual("00:00:01:15 / 00:00:10:00", transport.Current.CurrentValue);
+            Assert.AreEqual("00:00:01:15 / 00:00:10:00", transport.Current.Value);
         }
 
         [Test]

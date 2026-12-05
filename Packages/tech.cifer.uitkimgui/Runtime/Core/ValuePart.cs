@@ -1,16 +1,15 @@
-using R3;
 using UnityEngine.UIElements;
 
 namespace UitkImgui
 {
     public abstract class ValuePart<TValue, TCurrent> : CurrentPart<TCurrent>
     {
-        public ReactiveProperty<TValue> Value { get; }
+        public UiValue<TValue> Value { get; }
 
         private protected ValuePart(string uxmlName, Bindable<string> label, TValue initialValue)
             : base(uxmlName, label)
         {
-            Value = new ReactiveProperty<TValue>(initialValue);
+            Value = new UiValue<TValue>(initialValue);
             Disposables.Add(Value);
         }
 
@@ -18,7 +17,7 @@ namespace UitkImgui
         protected void BindField(BaseField<TValue> field)
         {
             field.RegisterValueChangedCallback(changeEvent => Value.Value = changeEvent.newValue);
-            Value.Subscribe(value => field.SetValueWithoutNotify(value)).AddTo(Disposables);
+            Disposables.Add(Value.Subscribe(field.SetValueWithoutNotify));
         }
     }
 }

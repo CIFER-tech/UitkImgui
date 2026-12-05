@@ -282,7 +282,7 @@ namespace UitkImgui.Tests
             AssertHasWidth(image.Root.Q("input"), "Image");
             AssertHasWidth(range.Root.Q(className: "unity-min-max-slider__tracker"), "RangeSlider のバー");
             AssertHasWidth(color.Root.Q("r"), "Color の欄");
-            AssertHasWidth(transport.Root.Q("seek").Q(className: "unity-base-slider__tracker"), "Transport のシークバ");
+            AssertHasWidth(transport.Root.Q("seek").Q(className: "unity-base-slider__tracker"), "Transport のシークバー");
             AssertHasWidth(vector.Root.Q(className: "unity-composite-field__field"), "Vector3 の欄");
         }
 
@@ -384,7 +384,7 @@ namespace UitkImgui.Tests
 
             var frame = transport.Root.Q("seek").Q(className: "unity-base-slider__input").worldBound;
             var tracker = transport.Root.Q("seek").Q(className: "unity-base-slider__tracker").worldBound;
-            Assert.AreEqual(tracker.xMin - frame.xMin, frame.xMax - tracker.xMax, 0.5f, "シークバの線の左右の余白が違う");
+            Assert.AreEqual(tracker.xMin - frame.xMin, frame.xMax - tracker.xMax, 0.5f, "シークバーの線の左右の余白が違う");
         }
 
         [UnityTest]

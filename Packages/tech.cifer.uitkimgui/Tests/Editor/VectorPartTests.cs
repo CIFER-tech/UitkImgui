@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -51,7 +50,7 @@ namespace UitkImgui.Tests
         [Test]
         public void AxisLabelChangeUpdatesFieldDisplay()
         {
-            var labelY = new ReactiveProperty<string>("Y");
+            var labelY = new UiValue<string>("Y");
             var vector = window.AddVector3("Position", Vector3.zero, "X", labelY, "Z");
 
             labelY.Value = "Height";
@@ -63,7 +62,7 @@ namespace UitkImgui.Tests
         [Test]
         public void Vector4AxisLabelsCanChangeLater()
         {
-            var labelW = new ReactiveProperty<string>("W");
+            var labelW = new UiValue<string>("W");
             var vector = window.AddVector4("Quaternion", Vector4.zero, "X", "Y", "Z", labelW);
 
             labelW.Value = "Scalar";
@@ -76,7 +75,7 @@ namespace UitkImgui.Tests
         {
             var vector = window.AddVector4("Quaternion", new Vector4(1f, 2f, 3f, 4f));
 
-            Assert.AreEqual("(1, 2, 3, 4)", vector.Current.CurrentValue);
+            Assert.AreEqual("(1, 2, 3, 4)", vector.Current.Value);
         }
 
         [Test]

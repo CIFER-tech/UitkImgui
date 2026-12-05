@@ -1,5 +1,4 @@
 using System;
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -12,8 +11,8 @@ namespace UitkImgui
         private readonly IntegerField lowerField;
         private readonly IntegerField upperField;
 
-        public ReactiveProperty<int> Min { get; }
-        public ReactiveProperty<int> Max { get; }
+        public UiValue<int> Min { get; }
+        public UiValue<int> Max { get; }
 
         internal IntRangeSliderPart(Bindable<string> label, Bindable<int> min, Bindable<int> max, Vector2Int initialValue)
             : base("IntRangeSlider", label, initialValue)
@@ -24,34 +23,35 @@ namespace UitkImgui
             Min = BindProperty(min);
             Max = BindProperty(max);
 
-            Min.CombineLatest(Max, (minValue, maxValue) => (minValue, maxValue))
-                .Subscribe(limits =>
-                {
-                    slider.lowLimit = Mathf.Min(limits.minValue, limits.maxValue);
-                    slider.highLimit = Mathf.Max(limits.minValue, limits.maxValue);
-                    // UI だけが範囲に収まり、Value が範囲の外に残らないようにする
-                    Value.Value = ClampToOrder(Value.Value.x, Value.Value.y);
-                    ShowValue();
-                })
-                .AddTo(Disposables);
+            void ApplyLimits()
+            {
+                slider.lowLimit = Mathf.Min(Min.Value, Max.Value);
+                slider.highLimit = Mathf.Max(Min.Value, Max.Value);
+                // UI だけが範囲に収まり、Value が範囲の外に残らないようにする
+                Value.Value = ClampToOrder(Value.Value.x, Value.Value.y);
+                ShowValue();
+            }
+
+            Disposables.Add(Min.Subscribe(_ => ApplyLimits()));
+            Disposables.Add(Max.Subscribe(_ => ApplyLimits()));
             // Value を直接書かれて範囲の外になったときも、UI と同じく範囲に収める
-            Value.Subscribe(value =>
+            Disposables.Add(Value.Subscribe(value =>
+            {
+                var clamped = ClampToOrder(value.x, value.y);
+                if (clamped != value)
                 {
-                    var clamped = ClampToOrder(value.x, value.y);
-                    if (clamped != value)
-                    {
-                        Value.Value = clamped;
-                    }
-                })
-                .AddTo(Disposables);
-            Value.Subscribe(_ => ShowValue()).AddTo(Disposables);
+                    Value.Value = clamped;
+                }
+            }));
+            Disposables.Add(Value.Subscribe(_ => ShowValue()));
 
             slider.RegisterValueChangedCallback(changeEvent => SetValueFromSlider(changeEvent.newValue));
             lowerField.AddManipulator(NumberDragManipulator.ForInt(lowerField));
             upperField.AddManipulator(NumberDragManipulator.ForInt(upperField));
             lowerField.RegisterValueChangedCallback(changeEvent => SetValueFromUi(changeEvent.newValue, Value.Value.y));
             upperField.RegisterValueChangedCallback(changeEvent => SetValueFromUi(Value.Value.x, changeEvent.newValue));
-            BindCurrent(() => FormattableString.Invariant($"{Value.Value.x} - {Value.Value.y}"), Value.AsUnitObservable());
+            BindCurrent(() => FormattableString.Invariant($"{Value.Value.x} - {Value.Value.y}"));
+            RefreshCurrentOn(Value);
         }
 
         // MinMaxSlider は float なので、整数へ丸める。

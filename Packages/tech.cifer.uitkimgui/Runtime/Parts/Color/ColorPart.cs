@@ -1,4 +1,3 @@
-using R3;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -25,8 +24,9 @@ namespace UitkImgui
                 field.RegisterValueChangedCallback(_ => Value.Value = ReadChannels());
             }
 
-            Value.Subscribe(ShowColor).AddTo(Disposables);
-            BindCurrent(() => "#" + ColorUtility.ToHtmlStringRGBA(Value.Value), Value.AsUnitObservable());
+            Disposables.Add(Value.Subscribe(ShowColor));
+            BindCurrent(() => "#" + ColorUtility.ToHtmlStringRGBA(Value.Value));
+            RefreshCurrentOn(Value);
         }
 
         private Color ReadChannels()
